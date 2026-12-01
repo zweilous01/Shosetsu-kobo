@@ -1526,25 +1526,29 @@ function paneWorld(w, pane){
 
 /* タブ「ネタ帳」 */
 let hideUsed = false;
+const ideaQ = {};   // v23：作品ごとに、ネタ帳で打った言葉
 function paneIdeas(w, pane){
   const sel = selTags(w);
+  const many = w.ideas.length >= FIND_MIN;
+  if (!many) ideaQ[w.id] = '';
   let list = w.ideas.filter(i => matchSel(i.tags, sel));
   if (hideUsed) list = list.filter(i => !i.used);
   const canSort = !sel.length && !hideUsed;
   pane.innerHTML = `
     <div class="quick"><textarea id="qtext" rows="2" placeholder="思いついたことをすぐメモ（例：終盤であの人物が裏切る）"></textarea><button id="qadd">追加</button></div>
     ${chipBar(w)}
-    <div class="hint"><span>${list.length} 件${sel.length ? `（${selNames(w)}のタグ）` : ''} ${list.length ? bulkLink() : ''}</span>
+    ${many ? `<div class="wbar"><input type="search" id="iq" value="${esc(ideaQ[w.id] || '')}" placeholder="ネタの中をさがす" enterkeyhint="search"></div>` : ''}
+    <div class="hint"><span><span id="icnt">${list.length}</span> 件${sel.length ? `（${selNames(w)}のタグ）` : ''} ${list.length ? bulkLink() : ''}</span>
       <button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></div>
     ${list.length ? `<div class="card"><div class="sortbox" id="ilist">${list.map(i => `
-      <div class="row ${i.used ? 'used' : ''}" data-id="${i.id}">
+      <div class="row ${i.used ? 'used' : ''}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
         <button class="main" data-i="${i.id}">
           <div class="pv" style="color:var(--ink);font-size:15px;margin-top:0;-webkit-line-clamp:3">${esc(i.text.trim()) || '（空のメモ）'}</div>
           <div class="m">${i.used ? '<span>✓ 使った</span>' : ''}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span>${tagsHtml(w, i.tags)}</div>
         </button>
         <button class="act" data-itag="${i.id}" aria-label="タグを付ける">${I.tag}</button>
         ${delBtn(`data-deli="${i.id}"`)}
-      </div>`).join('')}</div></div>`
+      </div>`).join('')}</div></div><div class="note" id="inone" style="display:none">当てはまるネタはありません</div>`
     : `<div class="empty">${sel.length || hideUsed ? '当てはまるネタはありません' : '「未来のこの話でこうしたい」などを、<br>ここにどんどん放り込めます。'}</div>`}`;
   const rerender = () => paneIdeas(w, pane);
   const q = document.getElementById('qtext');
@@ -1560,6 +1564,13 @@ function paneIdeas(w, pane){
     const it = w.ideas.find(i => i.id === b.dataset.itag); tagSheet(w, it, () => { touch(w); save(); rerender(); });
   });
   pane.querySelectorAll('[data-deli]').forEach(b => twoTap(b, () => { rec(); w.ideas = w.ideas.filter(i => i.id !== b.dataset.deli); touch(w); save(); rerender(); }));
+  const iq = document.getElementById('iq');
+  if (iq){
+    const filt = () => { const k = kanaN((ideaQ[w.id] || '').trim()); let n = 0;
+      pane.querySelectorAll('#ilist > .row').forEach(r => { const hit = !k || r.dataset.q.includes(k); r.style.display = hit ? '' : 'none'; if (hit) n++; });
+      document.getElementById('icnt').textContent = n; const no = document.getElementById('inone'); if (no) no.style.display = n || !k ? 'none' : ''; };
+    iq.oninput = () => { ideaQ[w.id] = iq.value; filt(); }; filt();
+  }
   const il = document.getElementById('ilist');
   if (il && canSort) sortable(il, { item:'.row', box:'#ilist', onEnd:() => { w.ideas = reorderBy(w.ideas, idsIn(il, ':scope > .row')); touch(w); save(); rerender(); } });
 }
@@ -1778,8 +1789,9 @@ async function addCheckRoom(){
 　この話の行の 🏷 を押す。同じ検索欄が出て、「じーく」で「ジーク」が出れば成功。
 　（書く画面の「資料」の窓にも同じ欄が出ます）
 
-②の2 人物の一覧の検索
+②の2 人物の一覧・ネタ帳の検索
 　作品の画面の「人物」タブ。上に「さがす（名前・役割・設定）」の欄があり、「ふぁる」で「ファルコ」だけ残れば成功。
+　ネタ帳にも、ネタが8件以上あると「ネタの中をさがす」の欄が出ます。
 　（人物が8人以上のときだけ出ます。世界観の検索も、ひらがな・カタカナを同じに扱うようにしました）
 
 ③ 小さい文字のボタンが押しやすくなったか
