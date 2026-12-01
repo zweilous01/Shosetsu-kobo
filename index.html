@@ -235,7 +235,7 @@ const COLORS = ['#8a3b2e','#c0763a','#b59a2a','#4f7d3a','#2f7a78','#3a5f9a','#6b
 function emptyData(){ return { app:'shosetsu-kobo', version:4, works:[], lastBackupAt:null }; }
 function newWork(){
   return { id:uid(), title:'無題の作品', createdAt:now(), updatedAt:now(),
-    chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[] };
+    chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[], epGoal:0 };
 }
 function newChapter(title){ return { id:uid(), title, episodes:[] }; }
 function newEpisode(title){ return { id:uid(), title, body:'', tags:[], updatedAt:now() }; }
@@ -254,6 +254,7 @@ function migrate(d){
     w.ideas = (w.ideas || []).map(i => typeof i === 'string' ? { id:uid(), text:i, tags:[], used:false, createdAt:now() } : i);
     w.ideas.forEach(i => { i.tags = i.tags || []; i.epIds = i.epIds || (i.epId ? [i.epId] : []); delete i.epId; });
     w.characters = w.characters || [];
+    w.epGoal = w.epGoal || 0;
   });
   d.version = 4;
   return d;
@@ -610,6 +611,7 @@ function helpSheet(){
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} さがす：本文の中の言葉をさがす・置きかえる<br>
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
+    ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
     ・傍点：文字を選んで押すと《《文字》》になります（カクヨムの書き方）<br>
     <br><b>作品の画面の右上</b><br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 作品の中をさがす：全部の話・人物・世界観・ネタ・あらすじから。押すとその場所へ飛びます<br>
@@ -945,7 +947,7 @@ function paneBody(w, pane){
     return;
   }
   pane.innerHTML = `${chipBar(w)}
-    <div class="hint"><span>合計 ${fmtN(workChars(w))} 字</span><span>長押しで並べ替え</span></div>
+    <div class="hint"><span>合計 ${fmtN(workChars(w))} 字 ・ <button class="link" id="goalBtn">${w.epGoal ? `1話の目標 ${fmtN(w.epGoal)}字` : '1話の目標を決める'}</button></span><span>長押しで並べ替え</span></div>
     <div id="chaps" class="sortbox">${w.chapters.map(c => `
       <div class="card chap" data-id="${c.id}">
         <div class="chap-head">
@@ -991,13 +993,28 @@ function paneBody(w, pane){
   sortable(chaps, { item:'.chap', box:'#chaps', handle:'.grip', onEnd:() => {
     w.chapters = reorderBy(w.chapters, idsIn(chaps, ':scope > .chap')); touch(w); save(); rerender();
   }});
+  const gb = document.getElementById('goalBtn'); if (gb) gb.onclick = () => goalSheet(w, () => paneBody(w, pane));
+}
+/* v8：部品「1話の目標字数」（作品ごと。0＝決めない） */
+function goalMark(w, body){
+  if (!w.epGoal) return '';
+  const left = w.epGoal - count(body);
+  return left <= 0 ? ' <b style="color:var(--accent);font-weight:600">✓目標</b>' : `（残り ${fmtN(left)}）`;
+}
+function goalSheet(w, after){
+  const set = v => { rec(); w.epGoal = v; touch(w); save(); toast(v ? `1話の目標：${fmtN(v)}字` : '目標をなしにしました'); after(); };
+  sheet('1話の目標字数', [
+    ...[1000, 2000, 3000, 5000, 10000].map(v => ({ label:`${fmtN(v)} 字`, on:w.epGoal === v, fn:() => set(v) })),
+    { label:'数字を入れる', fn:() => { const t = prompt('1話の目標字数（数字）', w.epGoal || ''); const v = parseInt(String(t || '').replace(/[^0-9０-９]/g, '').replace(/[０-９]/g, d => '０１２３４５６７８９'.indexOf(d)), 10); if (v > 0) set(v); } },
+    { label:'目標なし', on:!w.epGoal, fn:() => set(0) },
+  ], 'この作品の全部の話で使います。話の一覧に「残り◯字」、書く画面の右下に「◯ / 目標」が出ます。');
 }
 function epRow(w, e, chapName){
   const n = w.ideas.filter(i => i.epIds.includes(e.id)).length;
   return `<div class="row" data-id="${e.id}">
     <button class="main" data-ep="${e.id}">
       <div class="t">${esc(e.title)}</div>
-      <div class="m">${chapName ? `<span>${esc(chapName)}</span>` : ''}<span>${fmtN(count(e.body))} 字 ・ ${fmtDate(e.updatedAt)}</span>${n ? `<span>💡${n}</span>` : ''}${tagsHtml(w, e.tags)}</div>
+      <div class="m">${chapName ? `<span>${esc(chapName)}</span>` : ''}<span>${fmtN(count(e.body))} 字${goalMark(w, e.body)} ・ ${fmtDate(e.updatedAt)}</span>${n ? `<span>💡${n}</span>` : ''}${tagsHtml(w, e.tags)}</div>
     </button>
     <button class="act" data-etag="${e.id}" aria-label="タグを付ける">${I.tag}</button>
     ${delBtn(`data-dele="${e.id}"`)}
@@ -1182,7 +1199,8 @@ function renderEpisode(wid, eid, caret){
     bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true });
   bindSymbar(body);
   const foot = document.querySelector('.foot');
-  const upd = () => { const c = document.getElementById('cnt'); if (c) c.textContent = `${fmtN(count(body.value))} 字`; };
+  const upd = () => { const c = document.getElementById('cnt'); if (!c) return; const n = count(body.value);
+    c.textContent = w.epGoal ? `${fmtN(n)} / ${fmtN(w.epGoal)} 字` : `${fmtN(n)} 字`; c.style.color = w.epGoal && n >= w.epGoal ? 'var(--accent)' : ''; };
   const bindFoot = () => {
     document.getElementById('findBtn').onclick = () => findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); });
     document.getElementById('refBtn').onclick = () => { curRefTags = ep.tags; refSheet(w, ep.tags); };
