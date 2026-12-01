@@ -469,12 +469,13 @@ function cName(c){
   return b ? b.slice(0, 12) + (b.length > 12 ? '…' : '') : '（名前なし）';
 }
 function tagOf(w, id){
+  if (String(id).startsWith('cat:')){ const c = id.slice(4); return w.worldItems.some(x => catsOf(x).includes(c)) ? { id, name:c, color:catCol(w, c), cat:true } : null; }   // v28：絞り込みで使う「分類」
   const c = charOf(w, id); if (c) return { id, name:cName(c), color:c.color, sq:false };
   const x = w.worldItems.find(x => x.id === id); if (x) return { id, name:xName(x), color:x.color, sq:true };
   return null;
 }
 const dotStyle = c => c ? `background:${c}` : 'background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--sub);outline:1.5px dashed var(--paper);outline-offset:-1.5px';   // v28：色なしは点線（○がラジオボタンに見える、と見直し役）
-const dotHtml = t => `<span class="dot ${t.sq ? 'sq' : ''}" style="${dotStyle(t.color)}"></span>`;
+const dotHtml = t => t.cat ? `<span class="cmark big" style="${t.color ? `--c:${t.color}` : ''}"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/></svg></span>` : `<span class="dot ${t.sq ? 'sq' : ''}" style="${dotStyle(t.color)}"></span>`;
 /* v20：部品「色ころころ」：押すたびに 白→赤→…→灰→白 */
 const colorNext = c => { const L = ['', ...COLORS]; return L[(L.indexOf(c || '') + 1) % L.length]; };
 /* v24：部品「色えらび」：印を長押し（約0.45秒）すると色の一覧から選べる。押すだけなら今まで通り次の色へ */
@@ -670,7 +671,10 @@ function epSheet(w, it, onChange){
 /* 部品「タグで絞り込み」：複数選ぶと「どれか1つでも当てはまる」ものを出す */
 const filters = {};   // 作品ごとに、選んでいるタグ
 function selTags(w){ return (filters[w.id] = (filters[w.id] || []).filter(id => tagOf(w, id))); }
-const matchSel = (tags, sel) => !sel.length || sel.some(id => tags.includes(id));
+/* v28：分類（cat:名前）を選んだときは、その分類の世界観の項目がタグに付いているものも当たる */
+const matchSel = (tags, sel, w) => !sel.length || sel.some(id => String(id).startsWith('cat:')
+  ? tags.some(t => { const x = w && w.worldItems.find(y => y.id === t); return x && catsOf(x).includes(id.slice(4)); })
+  : tags.includes(id));
 /* v22：部品「タグで絞り込み」：いつも並べず、ボタン1つ→窓で選ぶ（複数＝どれか1つでも） */
 function chipBar(w){
   if (!w.characters.length && !w.worldItems.length) return '';
@@ -684,6 +688,7 @@ function bindChips(w, rerender){
     sheet('タグで絞り込み（どれか1つでも）', [
       w.characters.length ? { head:'人物' } : null, ...w.characters.map(c => it(tagOf(w, c.id))),
       w.worldItems.length ? { head:'世界観' } : null, ...w.worldItems.map(x => it(tagOf(w, x.id))),
+      ...(cs => cs.length ? [{ head:'世界観の分類（その分類の項目が付いたもの）' }, ...cs.map(c => it(tagOf(w, 'cat:' + c)))] : [])([...new Set(w.worldItems.flatMap(catsOf))]),
       { stay:true, keep:true, get:() => ({ label:'すべて解除', off:!selTags(w).length }), fn:() => { filters[w.id] = []; rerender(); } },
     ], '押すたびに選ぶ・はずすが切り替わります。', find);
   };
@@ -889,6 +894,8 @@ function helpSheet(){
     <br><b>⋮→使う機能</b>：ネタ帳・資料・さがす・縦書き・目標字数・記号の帯・今日の読みものを、出す・隠すを選べます（中身は消えません）<br>
     <br><b>⋮→🐞 気になる</b>：今の画面について一言メモをこの端末にためます。「気になる一覧をコピー」でまとめてClaudeに貼れます（原稿とは別。バックアップには入りません）<br>
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
+    <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
+    <br><b>タグで絞り込み</b>：窓のいちばん下の「世界観の分類」を選ぶと、その分類の項目が付いた話・ネタが出ます<br>
     <br><b>作品一覧の「今日の読みもの」</b>：毎朝5時半ごろ、Claudeがえらんだ記事が5本届きます。押すと記事が開き、💡でネタ帳に入れられます。▾でたたむ、⋮で隠す<br>
     <br><b>一覧の「選んで削除」</b>：話・人物・世界観・ネタの一覧の上にあります（作品は作品一覧の ⋮）。押してチェックを付け、「削除」を2回押すとまとめて消えます。↶ 1回で全部戻ります<br>
     ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える<br>
@@ -1159,7 +1166,8 @@ function openPendingFind(body, onReplace){ // 「作品の中をさがす」か�
 }
 
 /* ===== v6：部品「資料を見る」（書きながら人物・世界観を見る。本文から離れない） ===== */
-function refSheet(w, firstTags){
+let editFrom = null, curRefEp = null;   // v28：書く画面の資料から人物・項目を作ったとき、← でその話へ戻る { id, ep }
+function refSheet(w, firstTags, ep){
   /* v28：印をほかの画面と同じ色の ●／◆ に（前は文字の ●■ だけで色が無かった）。この話のタグは上の「この話に出る」にまとめる */
   const on = id => firstTags.includes(id);
   const cIt = c => ({ html:`${dotHtml(tagOf(w, c.id))}<span>${esc(cName(c) + (c.role ? `（${c.role}）` : ''))}</span>`, fn:() => refOne(w, c, true) });
@@ -1171,6 +1179,13 @@ function refSheet(w, firstTags){
   const oc = w.characters.filter(c => !on(c.id)), ox = w.worldItems.filter(x => !on(x.id));
   if (oc.length) items.push({ head:'人物' }, ...oc.map(cIt));
   if (ox.length) items.push({ head:'世界観' }, ...ox.map(xIt));
+  /* v28：書きながら新しい人物・設定を足す（戻る→タブ→＋→…の遠回りをなくす。見直し役「流れ」） */
+  if (ep){
+    const mk = isChar => () => { rec(); const id = uid();
+      if (isChar) w.characters.push({ id, name:'', role:'', color:'', body:'' }); else w.worldItems.push({ id, title:'', cat:'', color:'', body:'', tags:[] });
+      ep.tags.push(id); touch(w); save(); editFrom = { id, ep:ep.id }; go(`#/${isChar ? 'c' : 'x'}/${w.id}/${id}?new`); };
+    items.push({ head:'新しく作る' }, { keep:true, label:'＋ 新しい人物（この話に付く）', fn:mk(true) }, { keep:true, label:'＋ 新しい世界観の項目（この話に付く）', fn:mk(false) });
+  }
   sheet('資料（見るだけ）', items, items.length ? null : 'まだ人物・世界観がありません。作品の画面のタブから作れます。', { q:'' });
 }
 function refOne(w, it, isChar){
@@ -1178,7 +1193,7 @@ function refOne(w, it, isChar){
   const sub = isChar ? it.role : it.cat;
   bg.innerHTML = `<div class="sheet"><h3>${esc(isChar ? cName(it) : xName(it))}</h3><div class="refbox">${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${esc(it.body || '（まだ何も書いていません）')}</div></div>`;
   const back = document.createElement('button'); back.textContent = '← 資料の一覧へ'; back.style.color = 'var(--accent)';
-  back.onclick = () => { bg.remove(); refSheet(w, curRefTags); };
+  back.onclick = () => { bg.remove(); refSheet(w, curRefTags, curRefEp); };
   const c = document.createElement('button'); c.textContent = '閉じる'; c.style.color = 'var(--sub)'; c.onclick = () => bg.remove();
   bg.firstChild.append(back, c);
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
@@ -1521,7 +1536,7 @@ function swipeTabs(el, w, tab){
 function paneBody(w, pane){
   const sel = selTags(w);
   if (sel.length){
-    const hits = allEpisodes(w).filter(x => matchSel(x.e.tags, sel));
+    const hits = allEpisodes(w).filter(x => matchSel(x.e.tags, sel, w));
     pane.innerHTML = `${chipBar(w)}
       <div class="hint"><span>${selNames(w)}が出る話：${hits.length} 話</span>${hits.length ? bulkLink() : ''}</div>
       <div class="card">${hits.map(({ c, e }) => epRow(w, e, c.title)).join('') || '<div class="empty">当てはまる話はありません</div>'}</div>`;
@@ -1757,7 +1772,7 @@ function paneIdeas(w, pane){
   const sel = selTags(w);
   const many = w.ideas.length >= FIND_MIN;
   if (!many) ideaQ[w.id] = '';
-  let list = w.ideas.filter(i => matchSel(i.tags, sel));
+  let list = w.ideas.filter(i => matchSel(i.tags, sel, w));
   if (hideUsed) list = list.filter(i => !i.used);
   const canSort = !sel.length && !hideUsed;
   pane.innerHTML = `
@@ -1780,7 +1795,7 @@ function paneIdeas(w, pane){
   const q = document.getElementById('qtext');
   document.getElementById('qadd').onclick = () => {
     const t = q.value.trim(); if (!t) { q.focus(); return; }
-    rec(); w.ideas.unshift({ id:uid(), text:t, tags:[...sel], used:false, epIds:[], createdAt:now() });
+    rec(); w.ideas.unshift({ id:uid(), text:t, tags:sel.filter(id => !String(id).startsWith('cat:')), used:false, epIds:[], createdAt:now() });
     touch(w); save(); rerender(); toast('ネタを追加しました');
   };
   document.getElementById('hideUsed').onclick = () => { hideUsed = !hideUsed; rerender(); };
@@ -1856,7 +1871,7 @@ function renderEpisode(wid, eid, caret){
       ], '字数は、空白と改行を数えません。');
     };
     (document.getElementById('findBtn') || {}).onclick = () => findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
-    (document.getElementById('refBtn') || {}).onclick = () => { curRefTags = ep.tags; refSheet(w, ep.tags); };
+    (document.getElementById('refBtn') || {}).onclick = () => { curRefTags = ep.tags; curRefEp = ep; refSheet(w, ep.tags, ep); };
     (document.getElementById('tateBtn') || {}).onclick = () => { flushSave(); vertView(ep.title, body.value); };
     document.getElementById('tagBtn').onclick = () => tagSheet(w, ep, () => { touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); upd(); });
     (document.getElementById('ideaBtn') || {}).onclick = () => {
@@ -1897,11 +1912,12 @@ function renderTagItem(wid, id, kind){
   const isChar = kind === 'c';
   const it = isChar ? charOf(w, id) : w.worldItems.find(x => x.id === id);
   const backTab = isChar ? 'chars' : 'world';
+  const fromEp = editFrom && editFrom.id === id ? editFrom.ep : null;
   if (!it){ go(`#/w/${wid}/${backTab}`); return; }
   const eps = allEpisodes(w).filter(x => x.e.tags.includes(id));
   const nIdeas = ideaCount(w, id);
   const nameKey = isChar ? 'name' : 'title';
-  const { body, ttl, del } = editorShell({ back:`#/w/${wid}/${backTab}`, title:isChar ? (C_DEFAULT.includes((it.name || '').trim()) ? '' : it.name) : (X_DEFAULT.includes((it.title || '').trim()) ? '' : it.title), titlePh:isChar ? '名前（空なら設定の書き出し）' : '項目名（空なら中身の書き出し）',
+  const { body, ttl, del } = editorShell({ back:fromEp ? `#/e/${wid}/${fromEp}` : `#/w/${wid}/${backTab}`, title:isChar ? (C_DEFAULT.includes((it.name || '').trim()) ? '' : it.name) : (X_DEFAULT.includes((it.title || '').trim()) ? '' : it.title), titlePh:isChar ? '名前（空なら設定の書き出し）' : '項目名（空なら中身の書き出し）',
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
@@ -2045,6 +2061,12 @@ async function addCheckRoom(){
 ⑦ 行の札が入りきらないとき
 　行の右はしに「＋2」のように、見えていない札の数が出ます。札の段を横にスワイプすると見えます。
 　札は枠をなくして、前より多く見えるようにしました。色の付いていない人物・項目の印は点線です。
+
+⑧ 分類で話をさがす
+　本文の「タグで絞り込み」の窓のいちばん下に「世界観の分類」。たとえば「地名」を選ぶと、地名の項目（王都・北の森…）が付いた話が出ます。ネタ帳も同じです。
+
+⑨ 書きながら新しい人物を作る
+　話を開く → 下の「資料」→ いちばん下の「＋ 新しい人物（この話に付く）」。名前を打って ← で、もとの話に戻ります（その人物のタグも付いています）。
 
 この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
 `;
