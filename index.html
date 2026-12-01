@@ -623,7 +623,8 @@ function helpSheet(){
   bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v10）</h3><div class="help">
     <b>本文の画面の下</b><br>
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
-    ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）<br>
+    ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）。選ばずに押したときは、漢字を打ってから<b>もう一度「ルビ」</b>で《》の中へ飛びます<br>
+    ・帯の右はしの「設定」：文字の大きさ・画面の明るさ・字下げ・帯を隠す<br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} さがす：本文の中の言葉をさがす・置きかえる<br>
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
@@ -651,14 +652,24 @@ function helpSheet(){
 const SYMS = [['「」','「','」'],['『』','『','』'],['（）','（','）'],['……','……'],['――','――'],['　','　','', '空白'],['！','！'],['？','？'],['・','・'],['ルビ','｜','《》','ルビ'],['傍点','《《','》》','傍点']];
 function symbarHtml(){
   if (!prefs.sym) return '';
-  return `<div class="symbar" id="symbar">${SYMS.map((x, k) => `<button data-sym="${k}" class="${x[3] === 'ルビ' || x[3] === '傍点' ? 'ruby' : ''}">${x[3] || x[0]}</button>`).join('')}</div>`;
+  return `<div class="symbar" id="symbar">${SYMS.map((x, k) => `<button data-sym="${k}" class="${x[3] === 'ルビ' || x[3] === '傍点' ? 'ruby' : ''}">${x[3] || x[0]}</button>`).join('')}<button id="symset" class="ruby" aria-label="表示の設定">設定</button></div>`;
 }
 function bindSymbar(body){
   const bar = document.getElementById('symbar'); if (!bar) return;
   bar.addEventListener('pointerdown', e => { if (e.target.closest('[data-sym]')) e.preventDefault(); }); // キーボードを閉じない
+  document.getElementById('symset').onclick = () => sheet('表示の設定（この端末だけ）', [
+    { label:'文字の大きさ', fn:() => fontSheet() },
+    { label:'画面の明るさ', fn:themeSheet },
+    { label:`改行したら字下げ（試し中）：いま${prefs.indent ? 'オン' : 'オフ'}`, fn:() => { prefs.indent = !prefs.indent; savePrefs(); toast(prefs.indent ? '改行すると行の頭に全角の空白が入ります' : '自動の字下げをやめます'); } },
+    { label:'記号の帯を隠す（作品一覧の ⋮ から戻せます）', fn:() => { prefs.sym = false; savePrefs(); bar.remove(); toast('記号の帯を隠しました'); } },
+    { label:'便利な操作と試し中の機能', fn:helpSheet },
+  ]);
   bar.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
     const x = SYMS[+b.dataset.sym];
     const s0 = body.selectionStart ?? body.value.length, s1 = body.selectionEnd ?? s0, sel = body.value.slice(s0, s1);
+    // ルビ：文字を選ばずに打ったあと、もう一度「ルビ」を押すと《》の中へ飛ぶ
+    if (x[3] === 'ルビ' && s0 === s1){ const k = body.value.indexOf('《》', s0); const bar = body.value.lastIndexOf('｜', s0);
+      if (k >= 0 && bar >= 0 && bar < s0 && !body.value.slice(bar, k).includes('\n') && !body.value.slice(s0, k).includes('｜')){ body.focus(); body.setSelectionRange(k + 1, k + 1); return; } }
     let text, caret;
     if (x[3] === 'ルビ'){ text = `｜${sel}《》`; caret = s0 + text.length - 1; if (!sel) caret = s0 + 1; }
     else if (x[2]){ text = x[1] + sel + x[2]; caret = sel ? s0 + text.length : s0 + x[1].length; }
