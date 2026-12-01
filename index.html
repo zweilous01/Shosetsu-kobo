@@ -1991,9 +1991,15 @@ function renderTagItem(wid, id, kind){
   document.getElementById('seeIdeas').onclick = () => { filters[wid] = [id]; go(`#/w/${wid}/ideas`); };
   /* v28：人物の画面から、この人物を 👤 で付けた世界観の項目へ（つながり表の「見えない」マス） */
   const sw = document.getElementById('seeWorld');
+  /* 2回目（見直し役「流れ」）：人物の画面からも世界観の項目に付ける・はずす（片方からしか付けられなかった） */
+  const updW = () => { const n = w.worldItems.filter(x => pplOf(x).includes(id)).length; if (sw) sw.innerHTML = `<span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${n}`; };
+  const pickW = () => sheet(`「${cName(it)}」が出てくる世界観（いくつでも）`, w.worldItems.map(x => ({ stay:true, get:() => ({ html:chkHtml(pplOf(x).includes(id), dotHtml(tagOf(w, x.id)), xName(x)) }),
+    fn:() => { rec('xt:' + x.id); const t = x.tags || (x.tags = []), k = t.indexOf(id); if (k >= 0) t.splice(k, 1); else t.push(id); touch(w); save(); updW(); } })),
+    w.worldItems.length ? '押すたびに付ける・はずすが切り替わります（世界観の行の 👤 と同じつながりです）。' : 'まだ世界観の項目がありません。', { q:'' });
   if (sw) sw.onclick = () => { const xs = w.worldItems.filter(x => pplOf(x).includes(id));
-    if (!xs.length){ toast('この人物を付けた世界観の項目はまだありません（世界観の行の 👤 から付けます）'); return; }
-    sheet(`「${cName(it)}」が出てくる世界観`, xs.map(x => ({ html:`${dotHtml(tagOf(w, x.id))}<span>${esc(xName(x))}</span>`, fn:() => { editFrom = { id:x.id, back:`#/c/${wid}/${id}` }; go(`#/x/${wid}/${x.id}`); } }))); };   // ← で人物の画面へ戻る
+    if (!xs.length){ pickW(); return; }
+    sheet(`「${cName(it)}」が出てくる世界観`, [...xs.map(x => ({ html:`${dotHtml(tagOf(w, x.id))}<span>${esc(xName(x))}</span>`, fn:() => { editFrom = { id:x.id, back:`#/c/${wid}/${id}` }; go(`#/x/${wid}/${x.id}`); } })),
+      { keep:true, label:'＋ 世界観に付ける・はずす', fn:pickW }]); };   // ← で人物の画面へ戻る
   twoTap(del, () => { rec(); removeTag(w, id); save(); go(`#/w/${wid}/${backTab}`); });
 }
 
@@ -2104,8 +2110,10 @@ async function addCheckRoom(){
 ⑥ 人物の画面から世界観へ
 　「人物」→ だれか1人を開く → 下の「◇ 世界観 N」。その人を 👤 で付けた世界観の項目が並び、押すと開きます。
 
+　（「＋ 世界観に付ける・はずす」で、人物の画面からも付けられます）
+
 ⑦ 行の札が入りきらないとき
-　行の右はしに「＋2」のように、見えていない札の数が出ます。札の段を横にスワイプすると見えます。
+　行の右はしに「他2」のように、入りきらない札の数が出ます（全部は項目を開くと見えます）。
 　札は枠をなくして、前より多く見えるようにしました。色の付いていない人物・項目の印は点線です。
 
 ⑧ 分類で話をさがす
