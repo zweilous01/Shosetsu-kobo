@@ -709,7 +709,7 @@ function findBar(body, onReplace){
   const fb = document.createElement('div'); fb.className = 'findbar'; fb.id = 'findbar';
   fb.innerHTML = `<div class="r"><input id="fq" placeholder="さがす言葉" enterkeyhint="search"><span class="n" id="fn"></span>
       <button id="fprev" aria-label="前">▲</button><button id="fnext" aria-label="次">▼</button><button id="fclose" aria-label="さがすのをやめる">完了</button></div>
-    <div class="r"><input id="fr" placeholder="置きかえる言葉（この話の中だけ）"><button id="frep">置換</button><button id="fall" class="pri">すべて</button></div>`;
+    <div class="r"><input id="fr" placeholder="置きかえる言葉（この画面の中だけ）"><button id="frep">置換</button><button id="fall" class="pri">すべて</button></div>`;
   body.parentNode.insertBefore(fb, body);
   const q = fb.querySelector('#fq'), r = fb.querySelector('#fr'), n = fb.querySelector('#fn');
   let hits = [], cur = -1;
@@ -755,6 +755,11 @@ function findBar(body, onReplace){
   const s0 = body.selectionStart, s1 = body.selectionEnd;
   if (s1 > s0 && s1 - s0 < 40) q.value = body.value.slice(s0, s1);
   q.focus(); scan();
+}
+
+function openPendingFind(body, onReplace){ // 「作品の中をさがす」から来たとき、その言葉に印を付ける
+  if (!pendingFind) return; const k = pendingFind; pendingFind = null;
+  findBar(body, onReplace); const q = document.getElementById('fq'); q.value = k; q.dispatchEvent(new Event('input')); document.getElementById('fnext').click();
 }
 
 /* ===== v6：部品「資料を見る」（書きながら人物・世界観を見る。本文から離れない） ===== */
@@ -817,9 +822,9 @@ function workFind(w){
     const out = [];
     allEpisodes(w).forEach(({ c, e }) => { const t = e.body; let i = t.indexOf(k), n = 0, first = i; while (i >= 0){ n++; i = t.indexOf(k, i + k.length); }
       if (n || e.title.includes(k)) out.push({ g:'本文', l:`${c.title}　${e.title}${n ? `（${n}か所）` : ''}`, s:n ? snip(t, first, k.length) : '', go:`#/e/${w.id}/${e.id}`, find:n ? k : null }); });
-    w.characters.forEach(x => { if (((x.name || '') + (x.role || '') + (x.body || '')).includes(k)) out.push({ g:'人物', l:x.name, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/c/${w.id}/${x.id}` }); });
-    w.worldItems.forEach(x => { if (((x.title || '') + (x.cat || '') + (x.body || '')).includes(k)) out.push({ g:'世界観', l:x.title, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}` }); });
-    w.ideas.forEach(x => { if (x.text.includes(k)) out.push({ g:'ネタ帳', l:x.text.trim().slice(0, 30), s:'', go:`#/i/${w.id}/${x.id}` }); });
+    w.characters.forEach(x => { if (((x.name || '') + (x.role || '') + (x.body || '')).includes(k)) out.push({ g:'人物', l:x.name, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/c/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
+    w.worldItems.forEach(x => { if (((x.title || '') + (x.cat || '') + (x.body || '')).includes(k)) out.push({ g:'世界観', l:x.title, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
+    w.ideas.forEach(x => { if (x.text.includes(k)) out.push({ g:'ネタ帳', l:x.text.trim().slice(0, 30), s:'', go:`#/i/${w.id}/${x.id}`, find:k }); });
     if (w.synopsis.includes(k)) out.push({ g:'あらすじ', l:'あらすじ', s:snip(w.synopsis, w.synopsis.indexOf(k), k.length), go:`#/w/${w.id}/synopsis` });
     if (!out.length){ res.innerHTML = '<div class="note">見つかりません</div>'; return; }
     let g0 = '';
@@ -1370,6 +1375,7 @@ function renderTagItem(wid, id, kind){
     foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>`, sym:true });
   bindSymbar(body);
   selectAllIfNew(ttl);
+  setTimeout(() => openPendingFind(body, () => { it.body = body.value; touch(w); saveSoon(); }));
   body.addEventListener('input', () => { rec('tb:' + id); it.body = body.value; touch(w); saveSoon(); });
   ttl.addEventListener('input', () => { rec('tn:' + id); it[nameKey] = ttl.value.trim() || (isChar ? '名前なし' : '無題の項目'); touch(w); saveSoon(); });
   const sub = document.getElementById('sub');
@@ -1403,6 +1409,7 @@ function renderIdea(wid, iid, caret){
   };
   bindFoot();
   body.addEventListener('input', () => { rec('id:' + it.id); it.text = body.value; touch(w); saveSoon(); });
+  setTimeout(() => openPendingFind(body, () => { it.text = body.value; touch(w); saveSoon(); }));
   twoTap(del, () => { rec(); w.ideas = w.ideas.filter(y => y !== it); touch(w); save(); go(`#/w/${wid}/ideas`); });
   if (caret != null) keepCaret(body, caret); else if (!it.text) body.focus();
 }
