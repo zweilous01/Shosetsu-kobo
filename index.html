@@ -17,11 +17,16 @@
   --sans:system-ui,-apple-system,"Noto Sans JP","Hiragino Sans",sans-serif;
 }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#1c1b19; --paper:#24231f; --ink:#e8e4da; --sub:#9b968a; --line:#36342f;
     --accent:#e08a74; --accent-soft:#3a2924; --warn:#e3a35e; --warn-soft:#3a2e20; --danger:#ff7b6b;
     --head:#141311; --head-ink:#e8e4da;
   }
+}
+:root[data-theme="dark"]{
+    --bg:#1c1b19; --paper:#24231f; --ink:#e8e4da; --sub:#9b968a; --line:#36342f;
+    --accent:#e08a74; --accent-soft:#3a2924; --warn:#e3a35e; --warn-soft:#3a2e20; --danger:#ff7b6b;
+    --head:#141311; --head-ink:#e8e4da;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overscroll-behavior-x:none}
@@ -145,6 +150,33 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+
+/* v6：部品「記号の帯」 */
+.symbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 8px;border-top:1px solid var(--line);background:var(--bg)}
+.symbar button{flex:none;min-width:44px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-family:var(--serif);font-size:16px}
+.symbar button:active{background:var(--accent-soft)}
+.symbar button.ruby{font-family:var(--sans);font-size:13px}
+/* v6：部品「本文内検索」 */
+.findbar{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.findbar .r{display:flex;gap:6px;align-items:center}
+.findbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 10px;font-size:15px;outline:none}
+.findbar input:focus{border-color:var(--accent)}
+.findbar .n{font-size:12px;color:var(--sub);min-width:44px;text-align:center;white-space:nowrap}
+.findbar button{flex:none;height:40px;min-width:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:14px}
+.findbar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+/* v6：部品「縦書きで見る」 */
+.vview{position:fixed;inset:0;z-index:25;background:var(--paper);display:flex;flex-direction:column}
+.vview .vhead{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;background:var(--head);color:var(--head-ink)}
+.vview .vhead b{flex:1;font-family:var(--serif);font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}
+.vview .vbody{flex:1;overflow-x:auto;overflow-y:hidden;writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;
+  font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;padding:20px 18px;white-space:pre-wrap;letter-spacing:.05em;text-orientation:mixed}
+.vview .vbody h2{font-size:1.2em;margin:0 0 0 1.5em}
+/* v6：部品「資料を見る」 */
+.refbox{padding:4px 20px 16px;font-size:15px;line-height:1.8;white-space:pre-wrap;font-family:var(--serif)}
+.refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
+textarea.body{font-size:var(--fs,17px)}
+.help{padding:0 20px 12px;font-size:14px;line-height:1.8}
+.help b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -161,6 +193,9 @@ const I = {
   page:'<svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>',
   idea:'<svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
   menu:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',
+  find:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>',
+  book:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/></svg>',
+  tate:'<svg class="i" viewBox="0 0 24 24"><path d="M17 4v16M12 4v10M7 4v13"/></svg>',
   back:'<svg class="i" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>',
 };
 
@@ -543,6 +578,165 @@ function backupBar(){
   return `<div class="bk ${warn ? 'warn' : ''}"><b>${msg}</b><button id="bkNow">書き出す</button></div>`;
 }
 
+/* ===== v6：部品「表示の設定」（端末に覚える。原稿データには入れない） ===== */
+const PREF_KEY = 'kobo-prefs';
+let prefs = { fs:17, sym:true, theme:'auto', indent:false };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch {}
+function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} applyPrefs(); }
+function applyPrefs(){
+  const r = document.documentElement; r.style.setProperty('--fs', prefs.fs + 'px');
+  if (prefs.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', prefs.theme);
+  const dark = prefs.theme === 'dark' || (prefs.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#141311' : '#3b3a36');
+}
+const THEMES = [['auto','スマホに合わせる'],['light','明るい（紙の色）'],['dark','暗い（夜向け）']];
+function themeSheet(){
+  sheet('画面の明るさ', THEMES.map(([v, l]) => ({ label:l, on:prefs.theme === v, fn:() => { prefs.theme = v; savePrefs(); toast(`画面の明るさ：${l}`); } })), 'この端末だけの設定です。');
+}
+applyPrefs();
+const FS = [[15,'小'],[17,'ふつう'],[19,'大'],[22,'特大']];
+function fontSheet(after){
+  sheet('本文の文字の大きさ', FS.map(([v, l]) => ({ label:`${l}（${v}）`, on:prefs.fs === v, fn:() => { prefs.fs = v; savePrefs(); toast(`文字の大きさ：${l}`); after && after(); } })),
+    '書く画面と「縦書きで見る」の文字の大きさです。この端末だけの設定です。');
+}
+function helpSheet(){
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v6）</h3><div class="help">
+    <b>本文の画面の下</b><br>
+    ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
+    ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）<br>
+    ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} さがす：本文の中の言葉をさがす・置きかえる<br>
+    ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
+    ・${I.tate.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 縦書きで見る：今の話を縦書きで読み返す（見るだけ）<br>
+    <br><b>メニュー（⋮）</b><br>
+    ・文字の大きさ：小・ふつう・大・特大<br>
+    ・記号の帯を出す／隠す<br>
+    ・画面の明るさ：スマホに合わせる・明るい・暗い<br>
+    ・改行したら字下げ（初めはオフ）：改行すると行の頭に全角の空白。すぐ「を打つと空白は消えます<br>
+    <br><b>前からある操作</b><br>
+    ・長押しで並べ替え、左右スワイプでタブ移動、✕は2回押しで削除、↶↷で戻す・進む<br>
+    <br><b>試し中（仮）</b>：記号の帯の並び・ルビの書き方・文字の大きさの段階・自動字下げ。合わなければ言ってください。
+  </div></div>`;
+  const c = document.createElement('button'); c.textContent = '閉じる'; c.style.color = 'var(--sub)';
+  c.onclick = () => bg.remove(); bg.firstChild.appendChild(c);
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  document.body.appendChild(bg);
+}
+
+/* ===== v6：部品「記号の帯」 ===== */
+const SYMS = [['「」','「','」'],['『』','『','』'],['（）','（','）'],['……','……'],['――','――'],['　','　','', '空白'],['！','！'],['？','？'],['・','・'],['ルビ','｜','《》','ルビ']];
+function symbarHtml(){
+  if (!prefs.sym) return '';
+  return `<div class="symbar" id="symbar">${SYMS.map((x, k) => `<button data-sym="${k}" class="${x[3] === 'ルビ' ? 'ruby' : ''}">${x[3] || x[0]}</button>`).join('')}</div>`;
+}
+function bindSymbar(body){
+  const bar = document.getElementById('symbar'); if (!bar) return;
+  bar.addEventListener('pointerdown', e => { if (e.target.closest('[data-sym]')) e.preventDefault(); }); // キーボードを閉じない
+  bar.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
+    const x = SYMS[+b.dataset.sym];
+    const s0 = body.selectionStart ?? body.value.length, s1 = body.selectionEnd ?? s0, sel = body.value.slice(s0, s1);
+    let text, caret;
+    if (x[3] === 'ルビ'){ text = `｜${sel}《》`; caret = s0 + text.length - 1; if (!sel) caret = s0 + 1; }
+    else if (x[2]){ text = x[1] + sel + x[2]; caret = sel ? s0 + text.length : s0 + x[1].length; }
+    else { text = x[1]; caret = s0 + text.length; }
+    body.focus();
+    body.setRangeText(text, s0, s1, 'end');
+    body.setSelectionRange(caret, caret);
+    body.dispatchEvent(new Event('input', { bubbles:true }));
+  });
+}
+
+/* ===== v6：部品「本文内検索」（さがす・置きかえる） ===== */
+function caretTop(ta, pos){ // 文字の位置が、textarea の上から何pxかを測る（見えない写しで）
+  const st = getComputedStyle(ta), m = document.createElement('div');
+  ['fontFamily','fontSize','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','borderWidth','boxSizing','wordBreak'].forEach(k => m.style[k] = st[k]);
+  Object.assign(m.style, { position:'absolute', visibility:'hidden', whiteSpace:'pre-wrap', overflowWrap:'break-word', width:ta.clientWidth + 'px', top:0, left:0 });
+  m.textContent = ta.value.slice(0, pos); const sp = document.createElement('span'); sp.textContent = '|'; m.appendChild(sp);
+  document.body.appendChild(m); const t = sp.offsetTop; m.remove(); return t;
+}
+function findBar(body, onReplace){
+  const old = document.getElementById('findbar'); if (old){ old.remove(); return; }
+  const fb = document.createElement('div'); fb.className = 'findbar'; fb.id = 'findbar';
+  fb.innerHTML = `<div class="r"><input id="fq" placeholder="さがす言葉" enterkeyhint="search"><span class="n" id="fn"></span>
+      <button id="fprev" aria-label="前">▲</button><button id="fnext" aria-label="次">▼</button><button id="fclose" aria-label="閉じる">${I.x}</button></div>
+    <div class="r"><input id="fr" placeholder="置きかえる言葉（空なら消す）"><button id="frep">置換</button><button id="fall" class="pri">すべて</button></div>`;
+  body.parentNode.insertBefore(fb, body);
+  const q = fb.querySelector('#fq'), r = fb.querySelector('#fr'), n = fb.querySelector('#fn');
+  let hits = [], cur = -1;
+  const scan = () => {
+    hits = []; const t = q.value; if (t){ let i = body.value.indexOf(t); while (i >= 0){ hits.push(i); i = body.value.indexOf(t, i + t.length); } }
+    if (cur >= hits.length) cur = hits.length - 1;
+    n.textContent = !t ? '' : hits.length ? `${cur < 0 ? '-' : cur + 1}/${hits.length}` : '0件';
+  };
+  const show = k => {
+    if (!hits.length) return; cur = (k + hits.length) % hits.length; scan();
+    const a = hits[cur];
+    body.focus(); body.setSelectionRange(a, a + q.value.length);
+    const y = caretTop(body, a); body.scrollTop = Math.max(0, y - body.clientHeight / 3);
+  };
+  const nearest = () => { const c = body.selectionEnd || 0; const k = hits.findIndex(h => h >= c - q.value.length); return k < 0 ? 0 : k; };
+  q.addEventListener('input', () => { cur = -1; scan(); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); scan(); show(cur < 0 ? nearest() : cur + 1); } });
+  ['fprev','fnext','frep','fall'].forEach(id => fb.querySelector('#' + id).addEventListener('pointerdown', e => e.preventDefault()));
+  fb.querySelector('#fnext').onclick = () => { scan(); show(cur < 0 ? nearest() : cur + 1); };
+  fb.querySelector('#fprev').onclick = () => { scan(); show(cur < 0 ? nearest() - 1 : cur - 1); };
+  fb.querySelector('#frep').onclick = () => {
+    scan(); if (!hits.length){ toast('見つかりません'); return; }
+    if (cur < 0){ show(nearest()); return; } // 1回目は場所を見せるだけ
+    const a = hits[cur]; rec();
+    body.value = body.value.slice(0, a) + r.value + body.value.slice(a + q.value.length);
+    body.setSelectionRange(a + r.value.length, a + r.value.length);
+    onReplace(); scan(); if (hits.length){ const k = hits.findIndex(h => h >= a + r.value.length); show(k < 0 ? 0 : k); }
+  };
+  fb.querySelector('#fall').onclick = () => {
+    scan(); if (!hits.length){ toast('見つかりません'); return; }
+    const k = hits.length; rec();
+    body.value = body.value.split(q.value).join(r.value);
+    onReplace(); cur = -1; scan(); toast(`${k}か所を置きかえました（↶で戻せます）`);
+  };
+  fb.querySelector('#fclose').onclick = () => fb.remove();
+  const s0 = body.selectionStart, s1 = body.selectionEnd;
+  if (s1 > s0 && s1 - s0 < 40) q.value = body.value.slice(s0, s1);
+  q.focus(); scan();
+}
+
+/* ===== v6：部品「資料を見る」（書きながら人物・世界観を見る。本文から離れない） ===== */
+function refSheet(w, firstTags){
+  const items = [];
+  const ch = [...w.characters].sort((a, b) => (firstTags.includes(b.id) ? 1 : 0) - (firstTags.includes(a.id) ? 1 : 0));
+  const wi = [...w.worldItems].sort((a, b) => (firstTags.includes(b.id) ? 1 : 0) - (firstTags.includes(a.id) ? 1 : 0));
+  if (ch.length) items.push({ head:'人物' }, ...ch.map(c => ({ label:(firstTags.includes(c.id) ? '● ' : '') + (c.name || '名前なし') + (c.role ? `（${c.role}）` : ''), fn:() => refOne(w, c, true) })));
+  if (wi.length) items.push({ head:'世界観' }, ...wi.map(x => ({ label:(firstTags.includes(x.id) ? '■ ' : '') + (x.title || '無題の項目') + (x.cat ? `（${x.cat}）` : ''), fn:() => refOne(w, x, false) })));
+  if (w.synopsis.trim()) items.unshift({ label:'あらすじ', fn:() => refOne(w, { name:'あらすじ', body:w.synopsis }, true) });
+  sheet('資料（見るだけ）', items, items.length ? 'この話にタグを付けた人物・項目が上に来ます（●■）。' : 'まだ人物・世界観がありません。作品の画面のタブから作れます。');
+}
+function refOne(w, it, isChar){
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  const sub = isChar ? it.role : it.cat;
+  bg.innerHTML = `<div class="sheet"><h3>${esc(isChar ? it.name : it.title)}</h3><div class="refbox">${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${esc(it.body || '（まだ何も書いていません）')}</div></div>`;
+  const back = document.createElement('button'); back.textContent = '← 資料の一覧へ'; back.style.color = 'var(--accent)';
+  back.onclick = () => { bg.remove(); refSheet(w, curRefTags); };
+  const c = document.createElement('button'); c.textContent = '閉じる'; c.style.color = 'var(--sub)'; c.onclick = () => bg.remove();
+  bg.firstChild.append(back, c);
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  document.body.appendChild(bg);
+}
+let curRefTags = [];
+
+/* ===== v6：部品「縦書きで見る」（見るだけ） ===== */
+function vertView(title, text){
+  const v = document.createElement('div'); v.className = 'vview';
+  v.innerHTML = `<div class="vhead"><b>${esc(title)}（縦書き・見るだけ）</b><button class="ibtn" id="vfs" aria-label="文字の大きさ" style="font-size:15px">あ</button><button class="ibtn" id="vclose" aria-label="閉じる">${I.x}</button></div>
+    <div class="vbody"><h2>${esc(title)}</h2>${esc(text)}</div>`;
+  document.body.appendChild(v);
+  v.querySelector('#vclose').onclick = () => v.remove();
+  v.querySelector('#vfs').onclick = () => fontSheet();
+  history.pushState({ vview:1 }, '', location.hash);
+  const onPop = () => { v.remove(); window.removeEventListener('popstate', onPop); };
+  window.addEventListener('popstate', onPop);
+  v.querySelector('#vclose').onclick = () => history.back();
+}
+
 /* ===== 画面「作品一覧」 ===== */
 function renderHome(){
   const ws = [...data.works].sort((a, b) => b.updatedAt - a.updatedAt);
@@ -575,6 +769,12 @@ function renderHome(){
     { label:'バックアップを書き出す', fn:exportBackup },
     { label:'バックアップを読み込む', fn:importBackup },
     { label:'読み込み前の状態に戻す', fn:restoreBeforeImport },
+    { head:'表示' },
+    { label:'文字の大きさ', fn:() => fontSheet() },
+    { label:'画面の明るさ（明るい・暗い）', fn:themeSheet },
+    { label:prefs.indent ? '改行したら字下げ：オン → オフにする' : '改行したら字下げ：オフ → オンにする（試し中）', fn:() => { prefs.indent = !prefs.indent; savePrefs(); toast(prefs.indent ? '改行すると行の頭に全角の空白が入ります' : '自動の字下げをやめます'); } },
+    { label:prefs.sym ? '記号の帯を隠す' : '記号の帯を出す', fn:() => { prefs.sym = !prefs.sym; savePrefs(); toast(prefs.sym ? '記号の帯を出します' : '記号の帯を隠します'); } },
+    { label:'便利な操作と試し中の機能', fn:helpSheet },
   ], 'バックアップは全作品を1つのファイルにまとめます。こまめに書き出して、Googleドライブなどにも置いておくと安心です。');
   const bk = document.getElementById('bkNow'); if (bk) bk.onclick = exportBackup;
 }
@@ -898,7 +1098,7 @@ function paneIdeas(w, pane){
 }
 
 /* ===== 部品「書く画面」（話・人物・世界観・ネタ 共通） ===== */
-function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot }){
+function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym }){
   $app.innerHTML = `
     <div class="editor">
       <header class="bar">
@@ -910,6 +1110,7 @@ function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot }){
       </header>
       ${fields || ''}
       <textarea class="body" id="body" placeholder="${bodyPh}" spellcheck="false">${esc(bodyText)}</textarea>
+      ${sym ? symbarHtml() : ''}
       <div class="foot">${foot}</div>
     </div>`;
   bindUndo();
@@ -925,14 +1126,21 @@ function renderEpisode(wid, eid, caret){
   const x = findEp(w, eid); if (!x){ go(`#/w/${wid}/body`); return; }
   const ep = x.e;
   const ideas = () => w.ideas.filter(i => i.epIds.includes(ep.id));
-  const footHtml = () => `<button class="fbtn" id="tagBtn">${I.tag}${ep.tags.length || ''}</button>
-    <button class="fbtn" id="ideaBtn">${I.idea}${ideas().length || ''}</button>
+  const footHtml = () => `<button class="fbtn" id="tagBtn" aria-label="タグ">${I.tag}${ep.tags.length || ''}</button>
+    <button class="fbtn" id="ideaBtn" aria-label="ネタ">${I.idea}${ideas().length || ''}</button>
+    <button class="fbtn" id="findBtn" aria-label="さがす">${I.find}</button>
+    <button class="fbtn" id="refBtn" aria-label="資料">${I.book}資料</button>
+    <button class="fbtn" id="tateBtn" aria-label="縦書きで見る" style="font-family:var(--serif)">縦</button>
     <div class="grow">${tagsHtml(w, ep.tags)}</div><span id="cnt"></span>`;
   const { body, ttl, del } = editorShell({ back:`#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
-    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml() });
+    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true });
+  bindSymbar(body);
   const foot = document.querySelector('.foot');
   const upd = () => { const c = document.getElementById('cnt'); if (c) c.textContent = `${fmtN(count(body.value))} 字`; };
   const bindFoot = () => {
+    document.getElementById('findBtn').onclick = () => findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); });
+    document.getElementById('refBtn').onclick = () => { curRefTags = ep.tags; refSheet(w, ep.tags); };
+    document.getElementById('tateBtn').onclick = () => { flushSave(); vertView(ep.title, body.value); };
     document.getElementById('tagBtn').onclick = () => tagSheet(w, ep, () => { touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); upd(); });
     document.getElementById('ideaBtn').onclick = () => {
       const list = ideas();
@@ -946,6 +1154,18 @@ function renderEpisode(wid, eid, caret){
     };
   };
   bindFoot(); upd();
+  let lastLen = body.value.length;
+  body.addEventListener('input', e => {
+    // v6：部品「自動字下げ」（試し中・初めはオフ）。改行したら全角の空白を入れ、すぐ「や『を打ったら空白を消す
+    if (prefs.indent){
+      const c = body.selectionStart, v = body.value;
+      if (body.selectionEnd === c && v.length === lastLen + 1 && v[c - 1] === '\n'){ body.setRangeText('　', c, c, 'end'); }
+      else if ((v.length === lastLen + 1 || v.length === lastLen + 2) && '「『（'.includes(v[c - 1]) && v[c - 2] === '　' && (c < 3 || v[c - 3] === '\n')){
+        body.setRangeText('', c - 2, c - 1, 'preserve');
+      }
+    }
+    lastLen = body.value.length;
+  });
   body.addEventListener('input', () => { rec('ep:' + ep.id); ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); });
   ttl.addEventListener('input', () => { rec('et:' + ep.id); ep.title = ttl.value.trim() || '無題'; ep.updatedAt = now(); touch(w); saveSoon(); });
   twoTap(del, () => { rec(); x.c.episodes = x.c.episodes.filter(e => e !== ep); touch(w); save(); go(`#/w/${wid}/body`); });
@@ -1050,11 +1270,49 @@ function restoreSpot(sp){
   if (sp.sy) window.scrollTo(0, sp.sy);
 }
 
+/* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
+const ROOM_VER = 'v6';
+async function addCheckRoom(){
+  try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
+  const w = newWork(); w.title = `確認部屋 ${ROOM_VER}（消してOK）`;
+  const c1 = { id:uid(), name:'ミナ', role:'確かめ用の人物', color:COLORS[5], body:'書きながら「資料」ボタンで、この設定が見えれば成功です。' };
+  w.characters.push(c1);
+  w.worldItems.push({ id:uid(), title:'灯台の町', cat:'地名', color:COLORS[2], body:'確かめ用の世界観の項目です。' });
+  const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [c1.id];
+  ep.body = `確認部屋 ${ROOM_VER}　5分で終わります。下から順に試してください。
+
+① 記号の帯（画面の下、キーボードの上）
+　ここ→　←にカーソルを置いて「「」」を押す。カギカッコの中にカーソルが入れば成功。
+　「ミナ」の文字を選んでから「ルビ」を押す。｜ミナ《》になり、《》の中にふりがなを打てれば成功。
+
+② さがす（虫めがね）
+　虫めがねを押して「灯台」とさがす。▼で次の「灯台」へ飛べれば成功。
+　灯台　灯台　灯台
+　置きかえる言葉に「とうだい」と入れて「すべて」→ ↶ で元に戻れば成功。
+
+③ 資料（本のマーク）
+　本のマークを押す。「● ミナ」が一番上にあり、押すと設定が読めれば成功。本文からは離れません。
+
+④ 縦書きで見る（縦線3本のマーク）
+　押すと、この話が縦書きで出ます。左にスクロールで読み進め、✕ かスマホの戻るで閉じられれば成功。
+
+⑤ 文字の大きさ
+　作品一覧の右上（⋮）→「文字の大きさ」→「大」。この本文の字が大きくなれば成功。
+
+⑥ 合わない所があれば、Claudeに一言ください（例：「記号の帯がじゃま」「ルビは別の書き方がいい」）。
+　この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
+`;
+  w.chapters[0].episodes.push(ep);
+  data.works.push(w); await save();
+  try { localStorage.setItem('kobo-room', ROOM_VER); } catch {}
+}
+
 (async () => {
   try { data = await dbGet('data'); } catch (e) { alert('データを読み込めませんでした：' + e); }
   const wasOld = data && data.version !== 4;
   data = migrate(data);
   if (wasOld) await save();
+  await addCheckRoom();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const sp = loadSpot(), bare = !location.hash || location.hash === '#' || location.hash === '#/';
   if (bare && sp && sp.hash && sp.hash !== '#/'){
