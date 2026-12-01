@@ -335,7 +335,7 @@ const COLORS = ['#8a3b2e','#c0763a','#b59a2a','#4f7d3a','#2f7a78','#3a5f9a','#6b
 function emptyData(){ return { app:'shosetsu-kobo', version:4, works:[], lastBackupAt:null }; }
 function newWork(){
   return { id:uid(), title:'無題の作品', createdAt:now(), updatedAt:now(),
-    chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[], epGoal:0 };
+    chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[], epGoal:0, catColors:{} };
 }
 function newChapter(title){ return { id:uid(), title, episodes:[] }; }
 function newEpisode(title){ return { id:uid(), title, body:'', tags:[], updatedAt:now() }; }
@@ -468,7 +468,7 @@ const catsHtml = (w, x) => catsOf(x).map(c => catChip(w, c)).join('') || '';
 function catColorSheet(w, after, back){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
   sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${catCol(w, c) ? COLOR_NAMES[COLORS.indexOf(catCol(w, c))] || '' : '色なし'}</span>`,
-    fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ if (v) w.catColors[c] = v; else delete w.catColors[c]; } }, 'cat', () => { after && after(); catColorSheet(w, after, back); }) })),
+    fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ const m = w.catColors || (w.catColors = {}); if (v) m[c] = v; else delete m[c]; } }   /* 新しく作った作品で色が付かなかった（確認部屋で見つけた） */, 'cat', () => { after && after(); catColorSheet(w, after, back); }) })),
     back ? { keep:true, label:'← 分類の窓へ戻る', fn:back } : null],
     cats.length ? '分類の印（🏷の形）の色です。選んだ色はすぐ保存されます。' : 'まだ分類がありません。世界観の行の 🏷 から分類を作ると、ここで色を選べます。', null, '閉じる');
 }
@@ -1759,7 +1759,7 @@ function paneWorld(w, pane){
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addX" aria-label="項目を追加">＋</button>`);
   pane.querySelectorAll('[data-x]').forEach(b => b.onclick = e => {
     const cm = e.target.closest('.ctag');   // v28：行の分類の札を押すと、その分類だけ出す（Keep のラベルと同じ）
-    if (cm){ v.cat = cm.textContent.trim(); paneWorld(w, pane); toast(`分類「${v.cat}」だけ表示（右上の ▾ で戻せます）`); return; }
+    if (cm){ v.cat = cm.textContent.trim(); paneWorld(w, pane); toast(`分類「${v.cat}」だけ表示（「${esc(v.cat)}・手動 ▾」で戻せます）`); return; }
     go(`#/x/${w.id}/${b.dataset.x}`); });
   pane.querySelectorAll('[data-delx]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delx); save(); paneWorld(w, pane); }));
   pane.querySelectorAll('[data-cyc]').forEach(b => { b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (!x) return;
@@ -2089,9 +2089,12 @@ async function addCheckRoom(){
   /* 決定（2026-12-01）：確認部屋には「成功」「失敗」の判定を書かない。試す手順だけ */
   ['アルス','ベルナ','カイル','ディーナ','エルザ','ファルコ','ハルト','イリス','ジーク','ミナ'].forEach(n =>
     w.characters.push({ id:uid(), name:n, role:'確かめ用の人物', color:'', body:'確かめ用の人物です。' }));
-  ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名、組織','組織'][k], color:'', body:'確かめ用の世界観の項目です。', tags:k === 0 ? [w.characters[2].id] : [] }));
+  ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名、組織','組織'][k], color:'', body:'確かめ用の世界観の項目です。', tags:k === 0 ? w.characters.slice(0, 5).map(c => c.id) : [] }));
+  ['港町で休む話', '第1話の冒頭を雨にする', '魔女の名前を決める'].forEach(t => w.ideas.push({ id:uid(), text:t, tags:[w.characters[0].id], used:false, epIds:[], createdAt:now() }));
+  const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
   ep.body = `確認部屋 ${ROOM_VER}　試す手順です。
+（話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
 ① 🐞 気になる（新しい）
 　右上の ⋮ → いちばん上の「🐞 気になる」。今の画面の名前が自動で入ります。一言打って「ためる」。
@@ -2108,7 +2111,7 @@ async function addCheckRoom(){
 　世界観の印は □ から ◇ にしました（白い □ がチェック欄に見える、という声が多かったため・仮）。
 
 ④ 消したあとの「元に戻す」
-　ネタ帳で何か1つを ✕ 2回で消す → 下のお知らせの「元に戻す」。
+　ネタ帳で何か1つ（確かめ用のネタが3つあります）を ✕ 2回で消す → 下のお知らせの「元に戻す」。
 
 ⑤ 選ぶ窓の「完了」
 　行の 人物（👤）を押す → 窓のいちばん下にいつも「完了」が見えています。暗い画面では、付いていないチェック欄に ✓ が薄く見えていたのも直しました。
@@ -2119,27 +2122,27 @@ async function addCheckRoom(){
 　（「＋ 世界観に付ける・はずす」で、人物の画面からも付けられます）
 
 ⑦ 行の札が入りきらないとき
-　行の右はしに「他2」のように、入りきらない札の数が出ます（全部は項目を開くと見えます）。
+　この確認部屋の「世界観」→「王都」の行（人物が5人付いています）。行の右はしに「他2」のように、入りきらない札の数が出ます（全部は項目を開くと見えます）。
 　札は枠をなくして、前より多く見えるようにしました。色の付いていない人物・項目の印は点線です。
 
 ⑧ 分類で話をさがす
-　本文の「タグで絞り込み」の窓のいちばん下に「世界観の分類」。たとえば「地名」を選ぶと、地名の項目（王都・北の森…）が付いた話が出ます。ネタ帳も同じです。
+　本文の「タグで絞り込み」の窓のいちばん上に「世界観の分類」。「地名」を選ぶと、地名の項目（王都）が付いた第2話が出ます。ネタ帳も同じです。
 
 ⑨ 書きながら新しい人物を作る
-　話を開く → 下の 🏷 → 上の欄に名前を打つ →「＋「◯◯」を新しい人物として作って付ける」。話から離れずに作れます（Keep のラベルと同じ形）。
+　話を開く → 下の 🏷 → 上の欄に名前を打つ →「＋ 新しい人物「◯◯」を作って付ける」。話から離れずに作れます（Keep のラベルと同じ形）。
 　「資料」のいちばん下からも作れます（こちらは人物の画面が開き、← で話に戻ります）。
 
 ⑩ 話は前に書いていた所から開く・↶ で飛ばない
-　長い話を下の方まで書いてから一覧に戻り、もう一度開いてください。書いていた所が出ます。
+　第2話（長い話）の途中に何か打ってから一覧に戻り、もう一度開いてください。打っていた所が出ます。
 　「」を押して続けて打ったあと ↶ を1回：「」ごと戻り、画面は先頭に飛びません。
 　長い話のいちばん最後へは、右下の字数（◯字 ▾）→「↓ この話のいちばん最後へ」。
 
 ⑪ 人物の画面から話に付ける
-　人物を開く → 下の「登場する話」→「＋ 話に付ける・はずす」。
+　人物を開く → 下の「登場する話」→「＋ 話に付ける・はずす」（まだ1話も無い人は、すぐ選ぶ窓が出ます）。
 
 この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
 `;
-  w.chapters[0].episodes.push(ep);
+  w.chapters[0].episodes.push(ep, ep2);
   data.works.push(w); await save();
   try { localStorage.setItem('kobo-room', ROOM_VER); } catch {}
 }
