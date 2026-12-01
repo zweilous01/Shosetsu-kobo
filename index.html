@@ -1410,18 +1410,23 @@ const epCount = (w, id) => allEpisodes(w).filter(x => x.e.tags.includes(id)).len
 const ideaCount = (w, id) => w.ideas.filter(i => i.tags.includes(id)).length;
 
 /* タブ「人物」 */
+const charQ = {};   // v23：作品ごとに、人物の一覧で打った言葉
 function paneChars(w, pane){
+  const many = w.characters.length >= FIND_MIN;
+  if (!many) charQ[w.id] = '';
   pane.innerHTML = w.characters.length ? `
-    <div class="hint"><span>${w.characters.length} 人・長押しで並べ替え</span>${bulkLink()}</div>
+    ${many ? `<div class="wbar"><input type="search" id="cq" value="${esc(charQ[w.id] || '')}" placeholder="さがす（名前・役割・設定）" enterkeyhint="search"></div>` : ''}
+    <div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span>${bulkLink()}</div>
     <div class="card"><div class="sortbox" id="clist">${w.characters.map(c => `
-      <div class="row" data-id="${c.id}">
+      <div class="row" data-id="${c.id}" data-q="${esc(kanaN(`${cName(c)} ${c.name || ''} ${c.role || ''} ${c.body || ''}`))}">
         <button class="cdot" data-ccyc="${c.id}" aria-label="色を変える"><span class="dot" style="${dotStyle(c.color)}"></span></button>
         <button class="main" data-c="${c.id}" style="padding-left:10px">
           <div class="t">${esc(cName(c))}</div>
           ${c.role ? `<div class="m"><span>${esc(c.role)}</span></div>` : ''}
         </button>
         ${delBtn(`data-delch="${c.id}"`)}
-      </div>`).join('')}</div></div>`
+      </div>`).join('')}</div></div>
+    <div class="note" id="cnone" style="display:none">当てはまる人物はいません</div>`
     : `<div class="empty">登場人物を追加すると、<br>その人物を話やネタに「タグ」として付けられます。</div>`;
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addChar" aria-label="人物を追加">＋</button>`);
   pane.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go(`#/c/${w.id}/${b.dataset.c}`));
@@ -1433,6 +1438,13 @@ function paneChars(w, pane){
     const c = { id:uid(), name:'', role:'', color:'', body:'' };
     w.characters.push(c); touch(w); save(); go(`#/c/${w.id}/${c.id}?new`);
   };
+  const cq = document.getElementById('cq');
+  if (cq){
+    const filt = () => { const k = kanaN((charQ[w.id] || '').trim()); let n = 0;
+      pane.querySelectorAll('#clist > .row').forEach(r => { const hit = !k || r.dataset.q.includes(k); r.style.display = hit ? '' : 'none'; if (hit) n++; });
+      document.getElementById('ccnt').textContent = n; document.getElementById('cnone').style.display = n ? 'none' : ''; };
+    cq.oninput = () => { charQ[w.id] = cq.value; filt(); }; filt();
+  }
   const cl = document.getElementById('clist');
   if (cl) sortable(cl, { item:'.row', box:'#clist', onEnd:() => { w.characters = reorderBy(w.characters, idsIn(cl, ':scope > .row')); touch(w); save(); paneChars(w, pane); } });
 }
@@ -1455,7 +1467,7 @@ function paneWorld(w, pane){
   if (v.sort === 'name') list = [...list].sort((a, b) => xName(a).localeCompare(xName(b), 'ja'));
   if (v.sort === 'name' || v.sort === 'cat') list = [...list].sort((a, b) => xName(a).localeCompare(xName(b), 'ja'));
   const canSort = v.sort === 'manual' && !v.cat;
-  const hay = x => `${x.title} ${x.cat} ${x.body}`.toLowerCase();
+  const hay = x => kanaN(`${xName(x)} ${x.title} ${x.cat} ${x.body}`);
   const row = x => `<div class="row" data-id="${x.id}" data-q="${esc(hay(x))}">
       <button class="cdot" data-cyc="${x.id}" aria-label="色を変える"><span class="dot sq" style="${dotStyle(x.color)}"></span></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
@@ -1488,7 +1500,7 @@ function paneWorld(w, pane){
   pane.querySelectorAll('[data-xcat]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xcat); if (x) catSheet(w, x, () => paneWorld(w, pane)); });
   const q = document.getElementById('xq');
   const filt = () => {
-    const k = v.q.trim().toLowerCase(); let n = 0;
+    const k = kanaN(v.q.trim()); let n = 0;
     pane.querySelectorAll('#xlist > .row').forEach(r => { const hit = !k || r.dataset.q.includes(k); r.style.display = hit ? '' : 'none'; if (hit) n++; });
     pane.querySelectorAll('#xlist > [data-grp]').forEach(g => { let e = g.nextElementSibling, any = false; while (e && !e.hasAttribute('data-grp')){ if (e.style.display !== 'none') any = true; e = e.nextElementSibling; } g.style.display = any ? '' : 'none'; });
     const c = document.getElementById('xcnt'); if (c) c.textContent = n;
@@ -1765,6 +1777,10 @@ async function addCheckRoom(){
 ② タグを付ける窓・資料の窓
 　この話の行の 🏷 を押す。同じ検索欄が出て、「じーく」で「ジーク」が出れば成功。
 　（書く画面の「資料」の窓にも同じ欄が出ます）
+
+②の2 人物の一覧の検索
+　作品の画面の「人物」タブ。上に「さがす（名前・役割・設定）」の欄があり、「ふぁる」で「ファルコ」だけ残れば成功。
+　（人物が8人以上のときだけ出ます。世界観の検索も、ひらがな・カタカナを同じに扱うようにしました）
 
 ③ 小さい文字のボタンが押しやすくなったか
 　①で選んだあとに出る「解除」、一覧の上の「選んで削除」を、少し下をねらって押してみる。反応すれば成功。
