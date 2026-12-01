@@ -74,7 +74,7 @@ async def run(room, acts, html_path):
     await pg.route('http://app.test/**', lambda r: r.fulfill(body=html, content_type='text/html') if r.request.url.split('#')[0].endswith('/') else (r.fulfill(path=os.path.join(HERE, '..', '..', '..', 'yomimono.json'), content_type='application/json') if 'yomimono.json' in r.request.url else r.fulfill(status=404, body='')))
     await pg.add_init_script(f"try{{localStorage.setItem('kobo-room','{room_ver}');localStorage.setItem('kobo-room-v','{room_ver}')}}catch(e){{}}")
     answers = []
-    cur = {'dlg': None}
+    cur = {'dlg': None, 'changed': False}
     async def on_dialog(d):
       msg = d.message
       if d.type == 'prompt' or d.type == 'confirm':
@@ -110,7 +110,14 @@ async def run(room, acts, html_path):
         for s in range(1, 11):
           await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x1 + (x2 - x1) * s / 10, 'y': y1 + (y2 - y1) * s / 10}]})
           await pg.wait_for_timeout(16)
+        await pg.wait_for_timeout(120)   # 指を止めてから離す（はじく動き＝慣性スクロールを出さない）
         await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        await pg.wait_for_timeout(300)
+        # 2026-12-02：やり直すたびにスクロールの止まる位置が数十pxずれ、使う人役が見た画面と違う行を押していた。
+        # 1回目に止まった位置を覚えておき、やり直しでは同じ位置にそろえる
+        st = await pg.evaluate("[scrollY,(document.querySelector('.sheet')||{}).scrollTop||0]")
+        if 'st' in a: await pg.evaluate("s=>{scrollTo(0,s[0]);const q=document.querySelector('.sheet');if(q)q.scrollTop=s[1]}", a['st'])
+        else: a['st'] = st; cur['changed'] = True
       elif k == 'back':
         await pg.evaluate('history.back()')
       elif k == 'answer':
@@ -123,6 +130,7 @@ async def run(room, acts, html_path):
     path = os.path.join(room, f'shot-{n}.png')
     await pg.screenshot(path=path)
     await b.close()
+  if cur['changed']: json.dump(acts, open(os.path.join(room, 'actions.json'), 'w'), ensure_ascii=False)
   return path, notes
 
 def main():
