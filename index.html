@@ -873,7 +873,7 @@ const FEATS = [
   ['tate', '縦書きで見る', '本文の下の「縦」'],
   ['goal', '1話の目標字数', '目標と残りの字数の表示'],
   ['sym', '記号の帯', '書く画面の下の「」……など'],
-  ['yomi', '今日の読みもの', '作品一覧の上の記事'],
+  ['yomi', '今日の読みもの', '作品一覧の下の記事'],
 ];
 function fon(k){
   if (k === 'sym') return !!prefs.sym;
@@ -1343,7 +1343,6 @@ function renderHome(){
     <div class="top"><header class="bar"><h1>小説工房</h1>${undoBtns()}<button class="ibtn" id="menu" aria-label="メニュー">${I.menu}</button></header></div>
     <main>
       ${backupBar()}
-      ${yomiCard()}
       ${ws.length ? `<div class="sec-title">作品</div><div class="card">${ws.map(w => `
         <div class="row">
           <button class="main" data-open="${w.id}">
@@ -1354,6 +1353,7 @@ function renderHome(){
           ${delBtn(`data-delw="${w.id}"`)}
         </div>`).join('')}</div>`
       : `<div class="empty">まだ作品がありません。<br>右下の ＋ から作品を作りましょう。</div>`}
+      ${yomiCard()}
     </main>
     <button class="fab" id="addWork" aria-label="作品を追加">＋</button>`;
   bindUndo(); bindYomi(); loadYomi();
@@ -1387,7 +1387,7 @@ function renderHome(){
   const bk = document.getElementById('bkNow'); if (bk) bk.onclick = exportBackup;
 }
 
-/* ===== 部品「今日の読みもの」：毎朝Claudeがえらんだ記事（yomimono.json）を作品一覧の上に出す。外に送るものは無い（読みに行くだけ） ===== */
+/* ===== 部品「今日の読みもの」：毎朝Claudeがえらんだ記事（yomimono.json）を作品一覧の下に出す。外に送るものは無い（読みに行くだけ） ===== */
 let yomi = null, yomiDay = 0, yomiLoading = false;
 function yomiRead(){ try { return JSON.parse(localStorage.getItem('kobo-yomi-read') || '[]'); } catch { return []; } }
 function yomiMarkRead(url){ try { const r = yomiRead().filter(u => u !== url); r.unshift(url); localStorage.setItem('kobo-yomi-read', JSON.stringify(r.slice(0, 200))); } catch {} }
