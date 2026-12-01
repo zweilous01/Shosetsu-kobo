@@ -69,6 +69,8 @@ nav.tabs button.on{color:var(--accent);font-weight:700}
 .hint{font-size:12px;color:var(--sub);margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hint .link{color:var(--accent);font-size:12px}
 .sec-title{font-size:12px;color:var(--sub);letter-spacing:.1em;margin:18px 4px 8px}
+.yomi-h{display:flex;justify-content:space-between;align-items:center}.yomi-h button{font-size:12px;color:var(--sub);letter-spacing:.1em;padding:6px 0;min-height:32px}.yomi-h .link{color:var(--accent);letter-spacing:0;padding:6px 4px}
+.row.yread .t{color:var(--sub)}#yomi .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pv.yoi{color:var(--accent)}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
 .sortbox{min-height:6px}
 .row{display:flex;align-items:center;gap:2px;padding:10px 4px 10px 14px;border-top:1px solid var(--line);min-height:56px;
@@ -645,6 +647,7 @@ function helpSheet(){
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
     ・字数は、空白（全角も）と改行を数えません<br>
+    <br><b>作品一覧の「今日の読みもの」</b>：毎朝5時半ごろ、Claudeがえらんだ記事が5本届きます。押すと記事が開き、💡でネタ帳に入れられます。▾でたたむ、⋮で隠す<br>
     <br><b>一覧の「選んで削除」</b>：話・人物・世界観・ネタの一覧の上にあります（作品は作品一覧の ⋮）。押してチェックを付け、「削除」を2回押すとまとめて消えます。↶ 1回で全部戻ります<br>
     ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
@@ -986,6 +989,7 @@ function renderHome(){
     <div class="top"><header class="bar"><h1>小説工房</h1>${undoBtns()}<button class="ibtn" id="menu" aria-label="メニュー">${I.menu}</button></header></div>
     <main>
       ${backupBar()}
+      ${yomiCard()}
       ${ws.length ? `<div class="sec-title">作品</div><div class="card">${ws.map(w => `
         <div class="row">
           <button class="main" data-open="${w.id}">
@@ -998,7 +1002,7 @@ function renderHome(){
       : `<div class="empty">まだ作品がありません。<br>右下の ＋ から作品を作りましょう。</div>`}
     </main>
     <button class="fab" id="addWork" aria-label="作品を追加">＋</button>`;
-  bindUndo();
+  bindUndo(); bindYomi(); loadYomi();
   $app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => go(`#/w/${b.dataset.open}`));
   $app.querySelectorAll('[data-txt]').forEach(b => b.onclick = () => { const w = findWork(b.dataset.txt);
     sheet(`「${w.title}」を書き出す`, [
@@ -1023,9 +1027,69 @@ function renderHome(){
     { label:'画面の明るさ（明るい・暗い）', fn:themeSheet },
     { label:`改行したら字下げ（試し中）：いま${prefs.indent ? 'オン' : 'オフ'}`, fn:() => { prefs.indent = !prefs.indent; savePrefs(); toast(prefs.indent ? '改行すると行の頭に全角の空白が入ります' : '自動の字下げをやめます'); } },
     { label:`記号の帯：いま${prefs.sym ? '出す' : '隠す'}`, fn:() => { prefs.sym = !prefs.sym; savePrefs(); toast(prefs.sym ? '記号の帯を出します' : '記号の帯を隠します'); } },
+    { label:`今日の読みもの：いま${prefs.yomi === false ? '隠す' : '出す'}`, fn:() => { prefs.yomi = prefs.yomi === false; savePrefs(); renderHome(); } },
     { label:'便利な操作と試し中の機能', fn:helpSheet },
   ], 'バックアップは全作品を1つのファイルにまとめます。こまめに書き出して、Googleドライブなどにも置いておくと安心です。');
   const bk = document.getElementById('bkNow'); if (bk) bk.onclick = exportBackup;
+}
+
+/* ===== 部品「今日の読みもの」：毎朝Claudeがえらんだ記事（yomimono.json）を作品一覧の上に出す。外に送るものは無い（読みに行くだけ） ===== */
+let yomi = null, yomiDay = 0, yomiLoading = false;
+function yomiRead(){ try { return JSON.parse(localStorage.getItem('kobo-yomi-read') || '[]'); } catch { return []; } }
+function yomiMarkRead(url){ try { const r = yomiRead().filter(u => u !== url); r.unshift(url); localStorage.setItem('kobo-yomi-read', JSON.stringify(r.slice(0, 200))); } catch {} }
+function loadYomi(){
+  if (yomi || yomiLoading || prefs.yomi === false) return;
+  yomiLoading = true;
+  fetch('yomimono.json?t=' + Date.now(), { cache:'no-store' }).then(r => r.json()).then(j => {
+    if (j && Array.isArray(j.days)) yomi = j; else yomi = { days:[] };
+  }).catch(() => { yomi = { days:[], failed:true }; }).finally(() => { yomiLoading = false; refreshYomi(); });
+}
+function fmtDay(d){ const m = /^(\d+)-(\d+)-(\d+)$/.exec(d || ''); return m ? `${+m[2]}月${+m[3]}日` : (d || ''); }
+function yomiCard(){
+  if (prefs.yomi === false) return '';
+  const fold = !!prefs.yomiFold;
+  const day = yomi && yomi.days[yomiDay];
+  const head = `<div class="sec-title yomi-h"><button id="yomiFold" aria-label="${fold ? '開く' : 'たたむ'}">${fold ? '▸' : '▾'} 今日の読みもの${day ? `（${fmtDay(day.date)}）` : ''}</button>${yomi && yomi.days.length > 1 && !fold ? '<button class="link" id="yomiPast">前の日</button>' : ''}</div>`;
+  if (fold) return `<div id="yomi">${head}</div>`;
+  let body;
+  if (!yomi) body = '<div class="note">読み込み中…</div>';
+  else if (!day) body = `<div class="note">${yomi.failed ? '読み込めませんでした（電波を確かめてください）。' : 'まだ届いていません。毎朝5時半ごろに届きます。'}</div>`;
+  else {
+    const read = yomiRead();
+    body = `<div class="card">${day.items.map((it, i) => `
+      <div class="row${read.includes(it.url) ? ' yread' : ''}">
+        <button class="main" data-yo="${i}">
+          <div class="t">${esc(it.title)}</div>
+          <div class="m">${esc(it.source || '')}${it.kind ? ` ・ ${esc(it.kind)}` : ''}${read.includes(it.url) ? ' ・ 読んだ' : ''}</div>
+          ${it.hint ? `<div class="pv">${esc(it.hint)}</div>` : ''}
+          ${it.toi ? `<div class="pv yoi">問い：${esc(it.toi)}</div>` : ''}
+        </button>
+        <button class="act" data-yn="${i}" aria-label="ネタ帳へ">💡</button>
+      </div>`).join('')}</div>`;
+  }
+  return `<div id="yomi">${head}${body}</div>`;
+}
+function refreshYomi(){ const el = document.getElementById('yomi'); if (!el) return; el.outerHTML = yomiCard(); bindYomi(); }
+function bindYomi(){
+  const f = document.getElementById('yomiFold'); if (f) f.onclick = () => { prefs.yomiFold = !prefs.yomiFold; savePrefs(); refreshYomi(); };
+  const p = document.getElementById('yomiPast');
+  if (p) p.onclick = () => sheet('前の日の読みもの', yomi.days.slice(0, 14).map((d, i) => ({ label:`${fmtDay(d.date)}（${d.items.length}本）`, on:i === yomiDay, fn:() => { yomiDay = i; refreshYomi(); } })));
+  const day = yomi && yomi.days[yomiDay]; if (!day) return;
+  document.querySelectorAll('[data-yo]').forEach(b => b.onclick = () => {
+    const it = day.items[+b.dataset.yo]; yomiMarkRead(it.url); window.open(it.url, '_blank', 'noopener'); setTimeout(refreshYomi, 300);
+  });
+  document.querySelectorAll('[data-yn]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const it = day.items[+b.dataset.yn];
+    if (!data.works.length){ toast('先に作品を作ると、ネタ帳に入れられます'); return; }
+    const put = w => {
+      rec(); w.ideas.unshift({ id:uid(), text:`📰 ${it.title}\n${it.url}${it.toi ? `\n問い：${it.toi}` : ''}`, tags:[], used:false, epIds:[], createdAt:now() });
+      touch(w); save(); toast(`「${w.title}」のネタ帳に入れました（↶で戻せます）`);
+    };
+    const ws = [...data.works].sort((a, b) => b.updatedAt - a.updatedAt);
+    if (ws.length === 1){ put(ws[0]); return; }
+    sheet('どの作品のネタ帳に入れる？', ws.map(w => ({ label:w.title, fn:() => put(w) })));
+  });
 }
 
 /* ===== 画面「作品」（タブ：本文・あらすじ・人物・世界観・ネタ帳。左右スワイプで切り替え） ===== */
