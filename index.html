@@ -177,6 +177,19 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .refbox{padding:4px 20px 16px;font-size:15px;line-height:1.8;white-space:pre-wrap;font-family:var(--serif)}
 .refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
 textarea.body{font-size:var(--fs,17px)}
+.printview .pbody{flex:1;overflow:auto;padding:20px 22px;font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;background:var(--paper);color:var(--ink)}
+.printview.tate .pbody{writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;overflow-y:hidden}
+.printview .pt{white-space:pre-wrap;margin-bottom:2em}
+.printview h1{font-size:1.5em} .printview h2{font-size:1.25em;margin:1.5em 0 .5em} .printview h3{font-size:1.05em;margin:1em 0 .5em}
+.printview em.bt{font-style:normal;text-emphasis:sesame;-webkit-text-emphasis:sesame}
+.printview rt{font-size:.5em}
+@media print{
+  body.printing>*:not(.printview){display:none!important}
+  body.printing .printview{position:static;display:block}
+  body.printing .noprint{display:none!important}
+  body.printing .printview .pbody{overflow:visible;color:#000;background:#fff}
+  body.printing .printview h2{break-before:page}
+}
 .help{padding:0 20px 12px;font-size:14px;line-height:1.8}
 .help b{color:var(--accent)}
 </style>
@@ -612,6 +625,7 @@ function helpSheet(){
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
+    ・作品一覧の ↓：テキスト・PDF（横書き／縦書き）で書き出す（PDFは試し中）<br>
     ・傍点：文字を選んで押すと《《文字》》になります（カクヨムの書き方）<br>
     <br><b>作品の画面の右上</b><br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 作品の中をさがす：全部の話・人物・世界観・ネタ・あらすじから。押すとその場所へ飛びます<br>
@@ -734,7 +748,8 @@ let curRefTags = [];
 function richText(t){ // ｜漢字《かな》→ふりがな、《《文字》》→傍点 で見せる（カクヨムの書き方・仮）
   return esc(t)
     .replace(/《《([^《》\n]+)》》/g, '<em class="bt">$1</em>')
-    .replace(/[｜|]([^｜|《》\n]+?)《([^《》\n]+)》/g, '<ruby>$1<rt>$2</rt></ruby>');
+    .replace(/[｜|]([^｜|《》\n]+?)《([^《》\n]+)》/g, '<ruby>$1<rt>$2</rt></ruby>')
+    .replace(/([一-龠々〆ヵヶ]+)《([^《》\n]+)》/g, '<ruby>$1<rt>$2</rt></ruby>');
 }
 function vertView(title, text){
   const v = document.createElement('div'); v.className = 'vview';
@@ -783,6 +798,18 @@ function workFind(w){
   q.addEventListener('input', draw); draw(); q.focus();
 }
 
+/* ===== v8：部品「PDF・印刷」（作品をまとめて1枚のページにし、スマホの印刷機能でPDFにする。試し中） ===== */
+function printWork(w, tate){
+  const v = document.createElement('div'); v.className = 'vview printview' + (tate ? ' tate' : '');
+  const html = w.chapters.map(c => `<h2>${esc(c.title)}</h2>` + c.episodes.map(e => `<h3>${esc(e.title)}</h3><div class="pt">${richText(e.body)}</div>`).join('')).join('');
+  v.innerHTML = `<div class="vhead noprint"><b>${esc(w.title)}（${tate ? '縦書き' : '横書き'}）</b><button class="ibtn" id="pgo" aria-label="印刷" style="width:auto;padding:0 12px;font-size:14px;border-radius:18px;border:1px solid currentColor">印刷・PDFにする</button><button class="ibtn" id="pclose" aria-label="閉じる">${I.x}</button></div>
+    <div class="pbody"><h1>${esc(w.title)}</h1>${html}</div>`;
+  document.body.appendChild(v); document.body.classList.add('printing');
+  const close = () => { v.remove(); document.body.classList.remove('printing'); };
+  v.querySelector('#pclose').onclick = close;
+  v.querySelector('#pgo').onclick = () => { try { window.print(); } catch (e) { toast('このスマホでは印刷の画面を開けませんでした'); } };
+}
+
 /* ===== 画面「作品一覧」 ===== */
 function renderHome(){
   const ws = [...data.works].sort((a, b) => b.updatedAt - a.updatedAt);
@@ -804,7 +831,12 @@ function renderHome(){
     <button class="fab" id="addWork" aria-label="作品を追加">＋</button>`;
   bindUndo();
   $app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => go(`#/w/${b.dataset.open}`));
-  $app.querySelectorAll('[data-txt]').forEach(b => b.onclick = () => exportText(findWork(b.dataset.txt)));
+  $app.querySelectorAll('[data-txt]').forEach(b => b.onclick = () => { const w = findWork(b.dataset.txt);
+    sheet(`「${w.title}」を書き出す`, [
+      { label:'テキスト（.txt）', fn:() => exportText(w) },
+      { label:'PDF・印刷（横書き）', fn:() => printWork(w, false) },
+      { label:'PDF・印刷（縦書き）', fn:() => printWork(w, true) },
+    ], 'PDFは、開いた画面の「印刷・PDFにする」から、スマホの印刷の画面で「PDFとして保存」を選びます（試し中）。'); });
   $app.querySelectorAll('[data-delw]').forEach(b => twoTap(b, () => {
     rec(); data.works = data.works.filter(x => x.id !== b.dataset.delw); save(); renderHome();
   }));
