@@ -595,7 +595,7 @@ function sheet(title, items, note, find, closeLabel){
   });
   /* v28：押してもその場で切り替わる窓（stay）は、下に「完了」をいつも見せる（なぞらなくても見える・「やめる」だと付けた物が取り消されそうで怖い、と使う人役3人） */
   const stayS = items.some(it => it && it.stay);
-  const c = document.createElement('button'); c.textContent = closeLabel || (stayS ? '完了' : 'やめる'); c.classList.add('keep');
+  const c = document.createElement('button'); c.textContent = closeLabel || (stayS ? '完了' : '閉じる');   // 完了＝選ぶ窓、閉じる＝そのほか（見直し役「決まり」） c.classList.add('keep');
   if (stayS) c.classList.add('done'); else c.style.color = 'var(--sub)';
   c.onclick = () => bg.remove(); s.appendChild(c);
   if (find) sheetFind(s, find);
@@ -1750,9 +1750,9 @@ function paneWorld(w, pane){
   } else listHtml = list.map(row).join('');
   const sortName = { manual:'手動', cat:'分類順', name:'名前順' }[v.sort];
   pane.innerHTML = w.worldItems.length ? `
-    <div class="wbar"><input type="search" id="xq" value="${esc(v.q)}" placeholder="さがす（名前・中身・分類）" enterkeyhint="search">
+    <div class="wbar"><input type="search" id="xq" value="${esc(v.q)}" placeholder="名前・中身でさがす" enterkeyhint="search">
       <button class="wopt ${v.cat || v.sort !== 'manual' ? 'on' : ''}" id="xopt">${v.cat || v.sort !== 'manual' ? `${v.cat ? `${esc(v.cat)}・` : ''}${sortName}` : '絞り込み・並び'} ▾</button></div>
-    <div class="hint"><span><span id="xcnt">${list.length}</span> 項目 ${list.length ? bulkLink() : ''}</span>${canSort ? '<span>長押しで並べ替え</span>' : ''}</div>
+    <div class="hint"><span><span id="xcnt">${list.length}</span> 項目${canSort ? '・長押しで並べ替え' : ''}</span>${list.length ? bulkLink() : ''}</div>
     <div class="card"><div class="sortbox" id="xlist">${listHtml}</div></div>
     <div class="note" id="xnone" style="display:none">当てはまる項目はありません</div>`
     : `<div class="empty">地名・組織・魔法のルールなど、<br>設定を項目ごとにまとめておけます。<br>名前は空でもよく、そのときは中身の書き出しが名前の代わりになります。</div>`;
@@ -1809,8 +1809,8 @@ function paneIdeas(w, pane){
     <div class="quick"><textarea id="qtext" rows="2" placeholder="思いついたことをすぐメモ（例：終盤であの人物が裏切る）"></textarea><button id="qadd">追加</button></div>
     ${chipBar(w)}
     ${many ? `<div class="wbar"><input type="search" id="iq" value="${esc(ideaQ[w.id] || '')}" placeholder="ネタの中をさがす" enterkeyhint="search"></div>` : ''}
-    <div class="hint"><span><span id="icnt">${list.length}</span> 件${sel.length ? `（${selNames(w)}のタグ）` : ''} ${list.length ? bulkLink() : ''}</span>
-      <button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></div>
+    <div class="hint"><span><span id="icnt">${list.length}</span> 件${sel.length ? `（${selNames(w)}のタグ）` : ''}</span>
+      <span style="display:flex;gap:14px">${list.length ? bulkLink() : ''}<button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></span></div>
     ${list.length ? `<div class="card"><div class="sortbox" id="ilist">${list.map(i => `
       <div class="row ${i.used ? 'used' : ''}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
         <button class="main" data-i="${i.id}">
