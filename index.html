@@ -1409,7 +1409,7 @@ function paneWorld(w, pane){
       <button class="cdot" data-cyc="${x.id}" aria-label="色を変える"><span class="dot sq" style="${dotStyle(x.color)}"></span></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
         <div class="t">${esc(xName(x))}</div>
-        <div class="m">${x.cat ? `<span>${esc(x.cat)}</span>` : ''}<span>登場 ${epCount(w, x.id)} 話 ・ ネタ ${ideaCount(w, x.id)}</span></div>
+        ${x.cat ? `<div class="m"><span>${esc(x.cat)}</span></div>` : ''}
       </button>
       <button class="act" data-xcat="${x.id}" aria-label="分類を付ける">${I.tag}</button>
       ${delBtn(`data-delx="${x.id}"`)}
