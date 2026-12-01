@@ -629,7 +629,7 @@ function helpSheet(){
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
     ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）。選ばずに押したときは、漢字を打ってから<b>もう一度「ルビ」</b>で《》の中へ飛びます<br>
     ・帯の左はしの ▾：記号の帯をたたむ。たたむと右下に「」が出て、押すと開きます<br>
-    ・書く画面の右上の ⋮：文字の大きさ・明るさ・字下げ・記号の帯・バックアップ・削除（削除はここに移りました）<br>
+    ・書く画面の右上の ⋮：文字の大きさ・明るさ・字下げ・記号の帯・バックアップ。削除は一覧の ✕ から<br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} さがす：本文の中の言葉をさがす・置きかえる<br>
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
@@ -667,10 +667,7 @@ function editorMenu(delLabel){
     { label:'便利な操作と試し中の機能', fn:helpSheet },
     { head:'そのほか' },
     { label:'バックアップを書き出す', fn:exportBackup },
-    { label:`${delLabel}…`, fn:() => sheet(`${delLabel}？`, [
-      { label:`${delLabel}（↶で戻せます）`, fn:() => { const d = document.getElementById('delBtn'); d.click(); d.click(); } },
-    ]) },
-  ]);
+  ], '削除は、作品の画面の一覧にある ✕（2回押し）からできます。');
 }
 
 /* ===== v6：部品「記号の帯」 ===== */
@@ -1309,7 +1306,6 @@ function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym
         <span class="status" id="status">✓</span>
         ${undoBtns()}
         <button class="ibtn" id="edMenu" aria-label="メニュー">${I.menu}</button>
-        <button class="ibtn del" id="delBtn" aria-label="削除" hidden></button>
       </header>
       ${fields || ''}
       <textarea class="body" id="body" placeholder="${bodyPh}" spellcheck="false">${esc(bodyText)}</textarea>
@@ -1319,7 +1315,8 @@ function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym
   bindUndo();
   document.getElementById('back').onclick = () => { flushSave(); go(back); };
   document.getElementById('edMenu').onclick = () => editorMenu(delLabel || '削除する');
-  return { body:document.getElementById('body'), ttl:document.getElementById('ttl'), del:document.getElementById('delBtn') };
+  // v15：書く画面では削除しない（削除は一覧の ✕ から）。del は画面に出さない入れ物だけ返す
+  return { body:document.getElementById('body'), ttl:document.getElementById('ttl'), del:document.createElement('button') };
 }
 function selectAllIfNew(inp){ if (inp && location.hash.endsWith('?new')){ inp.focus(); inp.select(); history.replaceState(null, '', location.hash.replace('?new', '')); } }
 function keepCaret(body, pos){ if (pos != null){ try { body.focus(); body.setSelectionRange(pos, pos); } catch {} } }
