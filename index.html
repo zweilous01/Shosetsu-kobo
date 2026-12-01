@@ -156,6 +156,17 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .symbar button{flex:none;min-width:44px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-family:var(--serif);font-size:16px}
 .symbar button:active{background:var(--accent-soft)}
 .symbar button.ruby{font-family:var(--sans);font-size:13px}
+.bulkbar{position:fixed;left:0;right:0;bottom:0;z-index:26;display:flex;align-items:center;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.12);font-size:14px}
+.bulkbar #bn{flex:1;min-width:0;color:var(--sub)}
+.bulkbar button{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.bulkbar button.pri{background:var(--danger);border-color:var(--danger);color:#fff}
+.bulkbar button.pri.armed{box-shadow:0 0 0 3px var(--accent-soft)}
+.selecting .row .act,.selecting .fab,.selecting .chap-head .del,.selecting .add,.selecting .wide-btn{display:none}
+.selecting main{padding-bottom:160px}
+.row .bchk{margin-right:8px}
+.row .bchk.on{background:var(--danger);border-color:var(--danger)}
+.row.picked{background:var(--accent-soft)}
+.chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
 .symbar.min{height:0;padding:0;border:0;overflow:visible;position:relative;background:none}
 .symbar.min button{position:absolute;right:10px;bottom:8px;height:40px;min-width:56px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:15px;display:flex;align-items:center;gap:2px;justify-content:center}
 .symbar.min button span{font-family:var(--sans);font-size:11px;color:var(--sub)}
@@ -508,7 +519,7 @@ function sortable(root, { item, box, handle, onEnd }){
     setTimeout(() => { dragging = false; }, 50);
   };
   const down = (e, x, y) => {
-    if (e.target.closest('input,textarea,.act')) return false;
+    if (e.target.closest('input,textarea,.act') || document.body.classList.contains('selecting')) return false;
     const el = e.target.closest(item); if (!el || !root.contains(el)) return false;
     if (handle){
       if (!e.target.closest(handle)) return false;
@@ -634,6 +645,7 @@ function helpSheet(){
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
     ・字数は、空白（全角も）と改行を数えません<br>
+    <br><b>一覧の「選んで削除」</b>：話・人物・世界観・ネタの一覧の上にあります（作品は作品一覧の ⋮）。押してチェックを付け、「削除」を2回押すとまとめて消えます。↶ 1回で全部戻ります<br>
     ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
     ・作品一覧の ↓：テキスト・Word・PDF（横書き／縦書き）で書き出す（Word・PDFは試し中）<br>
@@ -653,6 +665,62 @@ function helpSheet(){
   c.onclick = () => bg.remove(); bg.firstChild.appendChild(c);
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
   document.body.appendChild(bg);
+}
+
+
+/* ===== v16：部品「選んで削除」（一覧でチェックを付けて、まとめて消す。↶で1回で戻せる） ===== */
+const BULK_KEYS = ['delw','dele','delch','delx','deli'];
+const bulkLink = () => `<button class="link" data-bulk>選んで削除</button>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-bulk]'); if (b){ e.preventDefault(); bulkSelect(document.getElementById('pane') || $app); } });
+let bulkState = null;
+function endBulk(){
+  if (!bulkState) return;
+  bulkState.root.removeEventListener('click', bulkState.onClick, true);
+  document.querySelectorAll('.bulkbar,.bchk').forEach(x => x.remove());
+  document.querySelectorAll('.row.picked').forEach(x => x.classList.remove('picked'));
+  document.body.classList.remove('selecting'); bulkState = null;
+}
+function bulkSelect(root){
+  endBulk();
+  const q = BULK_KEYS.map(k => `[data-${k}]`).join(',');
+  const rows = [...root.querySelectorAll('.row')].filter(r => r.querySelector(q));
+  if (!rows.length){ toast('消せるものがありません'); return; }
+  const picked = new Map(); // row → [kind, id]
+  rows.forEach(r => { const c = document.createElement('span'); c.className = 'chk bchk'; c.textContent = '✓'; r.prepend(c); });
+  const bar = document.createElement('div'); bar.className = 'bulkbar';
+  bar.innerHTML = `<span id="bn">選んでください</span><button id="ball">すべて</button><button id="bdel" class="pri" disabled>削除</button><button id="bend">やめる</button>`;
+  document.body.appendChild(bar); document.body.classList.add('selecting');
+  const bn = bar.querySelector('#bn'), bdel = bar.querySelector('#bdel');
+  const disarm = () => { bdel.classList.remove('armed'); bdel.textContent = '削除'; };
+  const upd = () => { bn.textContent = picked.size ? `${picked.size}件を選択中` : '選んでください'; bdel.disabled = !picked.size; disarm(); };
+  const toggle = (r, on) => {
+    const b = r.querySelector(q), kind = BULK_KEYS.find(k => b.dataset[k] !== undefined);
+    on = on ?? !picked.has(r);
+    if (on) picked.set(r, [kind, b.dataset[kind]]); else picked.delete(r);
+    r.classList.toggle('picked', on); r.querySelector('.bchk').classList.toggle('on', on);
+  };
+  const onClick = e => { const r = e.target.closest('.row'); if (!r || !rows.includes(r)) return; e.preventDefault(); e.stopPropagation(); toggle(r); upd(); };
+  root.addEventListener('click', onClick, true);
+  bulkState = { root, onClick };
+  bar.querySelector('#bend').onclick = endBulk;
+  bar.querySelector('#ball').onclick = () => { const all = picked.size < rows.length; rows.forEach(r => toggle(r, all)); upd(); };
+  bdel.onclick = () => {
+    if (!picked.size) return;
+    if (!bdel.classList.contains('armed')){ bdel.classList.add('armed'); bdel.textContent = `${picked.size}件を削除？`; clearTimeout(bdel._t); bdel._t = setTimeout(disarm, 3000); return; }
+    const items = [...picked.values()], n = items.length;
+    const wid = location.hash.replace(/\?.*$/, '').split('/')[2], w = wid ? findWork(wid) : null;
+    rec();
+    items.forEach(([kind, id]) => {
+      if (kind === 'delw') data.works = data.works.filter(x => x.id !== id);
+      else if (!w) return;
+      else if (kind === 'dele'){ const x = findEp(w, id); if (x) x.c.episodes = x.c.episodes.filter(e => e !== x.e); }
+      else if (kind === 'delch' || kind === 'delx') removeTag(w, id);
+      else if (kind === 'deli') w.ideas = w.ideas.filter(i => i.id !== id);
+    });
+    if (w) touch(w);
+    save(); endBulk(); route(true); toast(`${n}件を削除しました（↶で戻せます）`);
+  };
+  upd(); toast('消したいものを押してチェックを付けます');
 }
 
 /* ===== v14：部品「書く画面のメニュー」（右上の ⋮） ===== */
@@ -949,6 +1017,7 @@ function renderHome(){
     { label:'バックアップを書き出す', fn:exportBackup },
     { label:'バックアップを読み込む', fn:importBackup },
     { label:'読み込み前の状態に戻す', fn:restoreBeforeImport },
+    data.works.length ? { label:'作品を選んで削除', fn:() => bulkSelect($app) } : null,
     { head:'表示' },
     { label:'文字の大きさ', fn:() => fontSheet() },
     { label:'画面の明るさ（明るい・暗い）', fn:themeSheet },
@@ -1001,6 +1070,7 @@ window.addEventListener('resize', () => { const t = document.getElementById('pan
 const PANES = { body:'paneBody', synopsis:'paneSynopsis', chars:'paneChars', world:'paneWorld', ideas:'paneIdeas' };
 const tabIndex = t => TABS.findIndex(x => x[0] === t);
 function mountPane(w, tab, dir){
+  endBulk();
   const old = document.getElementById('pane');
   const neu = document.createElement('main'); neu.id = 'pane'; neu.dataset.tab = tab;
   old.replaceWith(neu);
@@ -1034,7 +1104,7 @@ function swipeTabs(el, w, tab){
   const i = tabIndex(tab);
   el.addEventListener('touchstart', e => {
     const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0;
-    mode = (e.touches.length === 1 && !e.target.closest('.chips,.seg')) ? 'wait' : null;
+    mode = (e.touches.length === 1 && !e.target.closest('.chips,.seg') && !document.body.classList.contains('selecting')) ? 'wait' : null;
   }, { passive:true });
   el.addEventListener('touchmove', e => {
     if (!mode || dragging) { mode = null; return; }
@@ -1075,13 +1145,13 @@ function paneBody(w, pane){
   if (sel.length){
     const hits = allEpisodes(w).filter(x => matchSel(x.e.tags, sel));
     pane.innerHTML = `${chipBar(w)}
-      <div class="hint"><span>${selNames(w)}が出る話：${hits.length} 話</span></div>
+      <div class="hint"><span>${selNames(w)}が出る話：${hits.length} 話</span>${hits.length ? bulkLink() : ''}</div>
       <div class="card">${hits.map(({ c, e }) => epRow(w, e, c.title)).join('') || '<div class="empty">当てはまる話はありません</div>'}</div>`;
     bindChips(w, () => paneBody(w, pane)); bindEpRows(w, pane, () => paneBody(w, pane));
     return;
   }
   pane.innerHTML = `${chipBar(w)}
-    <div class="hint"><span>合計 ${fmtN(workChars(w))} 字 ・ <button class="link" id="goalBtn">${w.epGoal ? `1話の目標 ${fmtN(w.epGoal)}字` : '1話の目標を決める'}</button></span><span>長押しで並べ替え</span></div>
+    <div class="hint"><span>合計 ${fmtN(workChars(w))} 字 ・ <button class="link" id="goalBtn">${w.epGoal ? `1話の目標 ${fmtN(w.epGoal)}字` : '1話の目標を決める'}</button></span>${allEpisodes(w).length ? bulkLink() : '<span>長押しで並べ替え</span>'}</div>
     <div id="chaps" class="sortbox">${w.chapters.map(c => `
       <div class="card chap" data-id="${c.id}">
         <div class="chap-head">
@@ -1181,7 +1251,7 @@ const ideaCount = (w, id) => w.ideas.filter(i => i.tags.includes(id)).length;
 /* タブ「人物」 */
 function paneChars(w, pane){
   pane.innerHTML = w.characters.length ? `
-    <div class="hint"><span>${w.characters.length} 人</span><span>長押しで並べ替え</span></div>
+    <div class="hint"><span>${w.characters.length} 人・長押しで並べ替え</span>${bulkLink()}</div>
     <div class="card"><div class="sortbox" id="clist">${w.characters.map(c => `
       <div class="row" data-id="${c.id}">
         <span class="avatar" style="background:${c.color}">${esc((c.name || '？')[0])}</span>
@@ -1237,7 +1307,7 @@ function paneWorld(w, pane){
   } else listHtml = list.map(row).join('');
   pane.innerHTML = w.worldItems.length ? `
     ${cats.length ? `<div class="chips"><button class="chip ${!v.cat ? 'on' : ''}" data-cat="">すべて</button>${cats.map(c => `<button class="chip ${v.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-    <div class="hint"><span>${list.length} 項目</span>
+    <div class="hint"><span>${list.length} 項目 ${list.length ? bulkLink() : ''}</span>
       <span class="seg">${[['manual','手動'],['cat','分類順'],['name','名前順']].map(([k, l]) => `<button data-sort="${k}" class="${v.sort === k ? 'on' : ''}">${l}</button>`).join('')}</span></div>
     <div class="card"><div class="sortbox" id="xlist">${listHtml}</div></div>
     ${canSort ? '<div class="hint"><span></span><span>長押しで並べ替え</span></div>' : ''}`
@@ -1266,7 +1336,7 @@ function paneIdeas(w, pane){
   pane.innerHTML = `
     <div class="quick"><textarea id="qtext" rows="2" placeholder="思いついたことをすぐメモ（例：終盤であの人物が裏切る）"></textarea><button id="qadd">追加</button></div>
     ${chipBar(w)}
-    <div class="hint"><span>${list.length} 件${sel.length ? `（${selNames(w)}のタグ）` : ''}</span>
+    <div class="hint"><span>${list.length} 件${sel.length ? `（${selNames(w)}のタグ）` : ''} ${list.length ? bulkLink() : ''}</span>
       <button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></div>
     ${list.length ? `<div class="card"><div class="sortbox" id="ilist">${list.map(i => `
       <div class="row ${i.used ? 'used' : ''}" data-id="${i.id}">
@@ -1449,7 +1519,7 @@ function renderIdea(wid, iid, caret){
 function route(keep){
   flushSave();
   const ta = document.getElementById('body'), caret = keep && ta ? ta.selectionStart : null, sy = window.scrollY;
-  document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl').forEach(x => x.remove()); document.body.classList.remove('printing');
+  endBulk(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl').forEach(x => x.remove()); document.body.classList.remove('printing');
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
   const same = h === lastHash; lastHash = h;
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
