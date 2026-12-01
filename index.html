@@ -435,7 +435,7 @@ function fitTags(){
     if (m.scrollWidth <= m.clientWidth + 1) return;
     const right = m.getBoundingClientRect().right - 26;
     const hid = [...m.children].filter(c => c.getBoundingClientRect().right > right).length;
-    if (hid){ const b = document.createElement('span'); b.className = 'more'; b.textContent = `＋${hid}`; m.appendChild(b); }
+    if (hid){ const b = document.createElement('span'); b.className = 'more'; b.textContent = `他${hid}`; m.appendChild(b); }
   });
 }
 let fitT = 0;
@@ -1200,7 +1200,7 @@ function refSheet(w, firstTags, ep){
   if (ep){
     const mk = isChar => () => { rec(); const id = uid();
       if (isChar) w.characters.push({ id, name:'', role:'', color:'', body:'' }); else w.worldItems.push({ id, title:'', cat:'', color:'', body:'', tags:[] });
-      ep.tags.push(id); touch(w); save(); editFrom = { id, ep:ep.id }; go(`#/${isChar ? 'c' : 'x'}/${w.id}/${id}?new`); };
+      ep.tags.push(id); touch(w); save(); editFrom = { id, back:`#/e/${w.id}/${ep.id}` }; go(`#/${isChar ? 'c' : 'x'}/${w.id}/${id}?new`); };
     items.push({ head:'新しく作る' }, { keep:true, label:'＋ 新しい人物（この話に付く）', fn:mk(true) }, { keep:true, label:'＋ 新しい世界観の項目（この話に付く）', fn:mk(false) });
   }
   sheet('資料（見るだけ）', items, items.length ? null : 'まだ人物・世界観がありません。作品の画面のタブから作れます。', { q:'' });
@@ -1870,7 +1870,7 @@ function renderEpisode(wid, eid, caret){
     ${fon('ref') ? `<button class="fbtn" id="refBtn" aria-label="資料">${I.book}資料</button>` : ''}
     ${fon('tate') ? `<button class="fbtn" id="tateBtn" aria-label="縦書きで見る" style="font-family:var(--serif)">縦</button>` : ''}
     <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:12px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
-  const { body, ttl, del } = editorShell({ back:`#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
+  const { body, ttl, del } = editorShell({ back:(editFrom && editFrom.id === ep.id && editFrom.back) || `#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
     bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除' });
   bindSymbar(body);
   const foot = document.querySelector('.foot');
@@ -1937,12 +1937,12 @@ function renderTagItem(wid, id, kind){
   const isChar = kind === 'c';
   const it = isChar ? charOf(w, id) : w.worldItems.find(x => x.id === id);
   const backTab = isChar ? 'chars' : 'world';
-  const fromEp = editFrom && editFrom.id === id ? editFrom.ep : null;
+  const fromBack = editFrom && editFrom.id === id ? editFrom.back : null;
   if (!it){ go(`#/w/${wid}/${backTab}`); return; }
   const eps = allEpisodes(w).filter(x => x.e.tags.includes(id));
   const nIdeas = ideaCount(w, id);
   const nameKey = isChar ? 'name' : 'title';
-  const { body, ttl, del } = editorShell({ back:fromEp ? `#/e/${wid}/${fromEp}` : `#/w/${wid}/${backTab}`, title:isChar ? (C_DEFAULT.includes((it.name || '').trim()) ? '' : it.name) : (X_DEFAULT.includes((it.title || '').trim()) ? '' : it.title), titlePh:isChar ? '名前（空なら設定の書き出し）' : '項目名（空なら中身の書き出し）',
+  const { body, ttl, del } = editorShell({ back:fromBack || `#/w/${wid}/${backTab}`, title:isChar ? (C_DEFAULT.includes((it.name || '').trim()) ? '' : it.name) : (X_DEFAULT.includes((it.title || '').trim()) ? '' : it.title), titlePh:isChar ? '名前（空なら設定の書き出し）' : '項目名（空なら中身の書き出し）',
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
@@ -1974,7 +1974,7 @@ function renderTagItem(wid, id, kind){
   document.getElementById('seeEps').onclick = () => {
     const now_ = allEpisodes(w).filter(x => x.e.tags.includes(id));
     if (!now_.length){ pickEps(); return; }
-    sheet(`「${nm()}」が出る話`, [...now_.map(({ c, e }) => ({ label:`${c.title}　${e.title}`, fn:() => go(`#/e/${wid}/${e.id}`) })),
+    sheet(`「${nm()}」が出る話`, [...now_.map(({ c, e }) => ({ label:`${c.title}　${e.title}`, fn:() => { editFrom = { id:e.id, back:`#/${isChar ? 'c' : 'x'}/${wid}/${id}` }; go(`#/e/${wid}/${e.id}`); } })),
       { keep:true, label:'＋ 話に付ける・はずす', fn:pickEps }]);
   };
   document.getElementById('seeIdeas').onclick = () => { filters[wid] = [id]; go(`#/w/${wid}/ideas`); };
@@ -1982,7 +1982,7 @@ function renderTagItem(wid, id, kind){
   const sw = document.getElementById('seeWorld');
   if (sw) sw.onclick = () => { const xs = w.worldItems.filter(x => pplOf(x).includes(id));
     if (!xs.length){ toast('この人物を付けた世界観の項目はまだありません（世界観の行の 👤 から付けます）'); return; }
-    sheet(`「${cName(it)}」が出てくる世界観`, xs.map(x => ({ html:`${dotHtml(tagOf(w, x.id))}<span>${esc(xName(x))}</span>`, fn:() => go(`#/x/${wid}/${x.id}`) }))); };
+    sheet(`「${cName(it)}」が出てくる世界観`, xs.map(x => ({ html:`${dotHtml(tagOf(w, x.id))}<span>${esc(xName(x))}</span>`, fn:() => { editFrom = { id:x.id, back:`#/c/${wid}/${id}` }; go(`#/x/${wid}/${x.id}`); } }))); };   // ← で人物の画面へ戻る
   twoTap(del, () => { rec(); removeTag(w, id); save(); go(`#/w/${wid}/${backTab}`); });
 }
 
@@ -2015,6 +2015,7 @@ function route(keep){
   endBulk(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,.toast:not(.snack)').forEach(x => x.remove());   // v28：お知らせは画面を移ったら消す document.body.classList.remove('printing');
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
   const same = h === lastHash; lastHash = h;
+  if (editFrom && editFrom.id !== p[2]) editFrom = null;   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
   else if (p[0] === 'e' && p[2]) renderEpisode(p[1], p[2], caret);
   else if (p[0] === 'c' && p[2]) renderTagItem(p[1], p[2], 'c');
