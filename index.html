@@ -183,6 +183,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .symbar.min{height:0;padding:0;border:0;overflow:visible;position:relative;background:none}
 .symbar.min button{position:absolute;right:10px;bottom:8px;height:40px;min-width:56px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:15px;display:flex;align-items:center;gap:2px;justify-content:center}
 .symbar.min button span{font-family:var(--sans);font-size:11px;color:var(--sub)}
+.tag .i{width:12px;height:12px}
 .foot .grow .tag{flex:none;white-space:nowrap}
 /* v6：部品「本文内検索」 */
 .findbar{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -232,6 +233,7 @@ textarea.body{font-size:var(--fs,17px)}
 const I = {
   undo:'<svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
   redo:'<svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>',
+  person:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   tag:'<svg class="i" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
   x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   dl:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
@@ -293,12 +295,14 @@ function migrate(d){
     w.synopsis = w.synopsis || '';
     w.worldItems = w.worldItems || [];
     if (typeof w.world === 'string'){ if (w.world.trim()) w.worldItems.push({ id:uid(), title:'世界観メモ', body:w.world }); delete w.world; }
-    w.worldItems.forEach((x, k) => { x.cat = x.cat || ''; x.tags = x.tags || []; if (x.color === undefined) x.color = COLORS[(k + 4) % COLORS.length]; x.body = x.body || ''; });
+    w.worldItems.forEach((x, k) => { x.cat = x.cat || ''; x.tags = x.tags || []; if (x.color === undefined) x.color = ''; x.body = x.body || ''; });
     w.ideas = (w.ideas || []).map(i => typeof i === 'string' ? { id:uid(), text:i, tags:[], used:false, createdAt:now() } : i);
     w.ideas.forEach(i => { i.tags = i.tags || []; i.epIds = i.epIds || (i.epId ? [i.epId] : []); delete i.epId; });
     w.characters = w.characters || [];
     w.epGoal = w.epGoal || 0;
   });
+  /* v25：決定（2026-12-01）：世界観の色は今あるものも全部白に。1回だけ（d.whiteWorld の印）。文章には触れない */
+  if (!d.whiteWorld){ d.works.forEach(w => w.worldItems.forEach(x => { x.color = ''; })); d.whiteWorld = 1; }
   d.version = 4;
   return d;
 }
@@ -422,25 +426,28 @@ function catSheet(w, it, after, find = { q:'' }){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
   const mine = catsOf(it);
   const put = arr => { rec('cat:' + it.id); it.cat = arr.join('、'); touch(w); save(); after(); catSheet(w, it, after, find); };
-  /* v24：世界観の項目にも人物タグ（it.tags に人物の id） */
-  const ppl = it.tags || (it.tags = []);
-  const togP = id => { rec('xt:' + it.id); const i = ppl.indexOf(id); if (i >= 0) ppl.splice(i, 1); else ppl.push(id); touch(w); save(); after(); catSheet(w, it, after, find); };
-  sheet(`分類・人物タグ：${xName(it)}`, [
-    cats.length ? { head:'分類（いくつでも）' } : null,
+  sheet(`分類（いくつでも）：${xName(it)}`, [
     ...cats.map(c => ({ label:`${mine.includes(c) ? '☑' : '☐'} ${c}`, fn:() => put(mine.includes(c) ? mine.filter(x => x !== c) : [...mine, c]) })),
     { label:'＋ 新しい分類を作って付ける', keep:true, fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').replace(/[、,，]/g, ' ').trim(); if (t && !mine.includes(t)) put([...mine, t]); } },
     mine.length ? { label:'分類を全部はずす', keep:true, fn:() => put([]) } : null,
-    w.characters.length ? { head:'人物タグ' } : null,
-    ...w.characters.map(c => ({ label:`${ppl.includes(c.id) ? '☑' : '☐'} ● ${cName(c)}`, fn:() => togP(c.id) })),
   ], '押すたびに付ける・はずすが切り替わります。終わったら「やめる」か外を押してください。', find);
+}
+/* v25：部品「人物タグ」（👤）：世界観の項目に、人物ページにいる人物を付ける（it.tags に人物の id）。分類（🏷）とは別の窓 */
+function pplSheet(w, it, after, find = { q:'' }){
+  const ppl = it.tags || (it.tags = []);
+  const tog = id => { rec('xt:' + it.id); const i = ppl.indexOf(id); if (i >= 0) ppl.splice(i, 1); else ppl.push(id); touch(w); save(); after(); pplSheet(w, it, after, find); };
+  sheet(`人物タグ：${xName(it)}`, [
+    ...w.characters.map(c => ({ label:`${ppl.includes(c.id) ? '☑' : '☐'} ${cName(c)}${c.role ? `（${c.role}）` : ''}`, fn:() => tog(c.id) })),
+    ppl.length ? { label:'人物タグを全部はずす', keep:true, fn:() => { rec('xt:' + it.id); it.tags = []; touch(w); save(); after(); } } : null,
+  ], w.characters.length ? '「人物」タブにいる人物から選びます。押すたびに付ける・はずすが切り替わります。' : 'まだ人物がいません。「人物」タブで追加すると、ここで選べます。', find);
 }
 const pplOf = x => x.tags || [];
 function tagsHtml(w, ids){
   return (ids || []).map(id => tagOf(w, id)).filter(Boolean).map(t => `<span class="tag">${dotHtml(t)}${esc(t.name)}</span>`).join('');
 }
-function catLabel(w, it){
+function pplLabel(w, it){
   const ps = (it.tags || []).map(id => charOf(w, id)).filter(Boolean).map(cName);
-  return [catsOf(it).join('・') || '分類なし', ps.length ? '● ' + ps.join('・') : ''].filter(Boolean).join('　');
+  return ps.length ? ps.join('・') : '人物なし';
 }
 function autoTitle(list, unit){ return `第${list.length + 1}${unit}`; }
 function epLabel(w, ids){
@@ -1504,9 +1511,10 @@ function paneWorld(w, pane){
       <button class="cdot" data-cyc="${x.id}" aria-label="色を変える"><span class="dot sq" style="${dotStyle(x.color)}"></span></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
         <div class="t">${esc(xName(x))}</div>
-        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsOf(x).length ? `<span>${esc(catsOf(x).join('・'))}</span>` : ''}${tagsHtml(w, pplOf(x))}</div>` : ''}
+        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsOf(x).length ? `<span>${esc(catsOf(x).join('・'))}</span>` : ''}${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag">${I.person}${esc(cName(c))}</span>`).join('')}</div>` : ''}
       </button>
-      <button class="act" data-xcat="${x.id}" aria-label="分類・人物タグを付ける">${I.tag}</button>
+      <button class="act" data-xppl="${x.id}" aria-label="人物タグを付ける">${I.person}</button>
+      <button class="act" data-xcat="${x.id}" aria-label="分類を付ける">${I.tag}</button>
       ${delBtn(`data-delx="${x.id}"`)}
     </div>`;
   let listHtml = '';
@@ -1530,6 +1538,7 @@ function paneWorld(w, pane){
   pane.querySelectorAll('[data-cyc]').forEach(b => { b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (!x) return;
     rec('col:' + x.id); x.color = colorNext(x.color); touch(w); saveSoon(); b.firstElementChild.setAttribute('style', dotStyle(x.color)); };
     longPress(b, () => { const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (x) colorSheet(w, x, true, () => b.firstElementChild.setAttribute('style', dotStyle(x.color))); }); });
+  pane.querySelectorAll('[data-xppl]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xppl); if (x) pplSheet(w, x, () => paneWorld(w, pane)); });
   pane.querySelectorAll('[data-xcat]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xcat); if (x) catSheet(w, x, () => paneWorld(w, pane)); });
   const q = document.getElementById('xq');
   const filt = () => {
@@ -1712,7 +1721,7 @@ function renderTagItem(wid, id, kind){
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
-      <div class="frow">${isChar ? '' : `<button class="pill" id="catBtn">${I.tag}<span id="catName">${esc(catLabel(w, it))}</span> ▾</button>`}
+      <div class="frow">${isChar ? '' : `<button class="pill" id="catBtn">${I.tag}<span id="catName">${esc(catsOf(it).join('・') || '分類なし')}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
         <button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色（長押しで選ぶ）</button></div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
@@ -1727,7 +1736,9 @@ function renderTagItem(wid, id, kind){
   document.getElementById('colBtn').onclick = () => { rec('col:' + id); it.color = colorNext(it.color); touch(w); saveSoon(); document.getElementById('colDot').setAttribute('style', dotStyle(it.color)); };
   longPress(document.getElementById('colBtn'), () => colorSheet(w, it, !isChar, () => document.getElementById('colDot').setAttribute('style', dotStyle(it.color))));
   const cb = document.getElementById('catBtn');
-  if (cb) cb.onclick = () => catSheet(w, it, () => { document.getElementById('catName').textContent = catLabel(w, it); });
+  if (cb) cb.onclick = () => catSheet(w, it, () => { document.getElementById('catName').textContent = catsOf(it).join('・') || '分類なし'; });
+  const pb = document.getElementById('pplBtn');
+  if (pb) pb.onclick = () => pplSheet(w, it, () => { document.getElementById('pplName').textContent = pplLabel(w, it); });
   document.getElementById('seeEps').onclick = () => {
     if (!eps.length){ toast('まだこのタグが付いた話はありません'); return; }
     sheet(`「${isChar ? cName(it) : xName(it)}」が出る話`, eps.map(({ c, e }) => ({ label:`${c.title}　${e.title}`, fn:() => go(`#/e/${wid}/${e.id}`) })));
@@ -1775,6 +1786,11 @@ function route(keep){
   saveSpotSoon();
 }
 window.addEventListener('hashchange', () => route());
+/* 部品「閉じない戻る」の続き：作品一覧（base）にいるあいだ、1枚上に積んでおく。
+   Chrome は「押したり触ったりした後」に積んだものしか戻るで止まらないので、触ったときにも積む */
+const guardBase = () => { if (history.state && history.state.base) history.pushState({ guard:1 }, '', location.hash); };
+window.addEventListener('popstate', () => { if (history.state && history.state.base){ guardBase(); toast('アプリを閉じるときはホームボタンで'); } });
+document.addEventListener('pointerdown', guardBase, { capture:true });
 
 /* 部品「続きから」：最後に開いていた画面・スクロール位置・本文の表示位置を覚えておき、次に開いたときに戻る */
 const SPOT_KEY = 'kobo-last-spot';
@@ -1801,7 +1817,7 @@ function restoreSpot(sp){
 }
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v24';
+const ROOM_VER = 'v25';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -1813,17 +1829,16 @@ async function addCheckRoom(){
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
   ep.body = `確認部屋 ${ROOM_VER}　試す手順です。
 
-① 世界観に人物タグ
-　← で作品の画面へ →「世界観」タブ。「王都」の行の 🏷 を押す。
-　窓の下のほうに「人物タグ」があり、名前を押すと付けたり外したりできます。
-　付けた人物は、一覧の行に「● 名前」で出ます。世界観の上の検索欄で人物の名前をさがすと、その項目が出ます。
+① 世界観の 👤 と 🏷
+　← で作品の画面へ →「世界観」タブ。行の右に 👤（人物タグ）と 🏷（分類）が並んでいます。
+　👤 を押すと「人物」タブの人物から選べます。🏷 は分類だけです。
+　項目を開いた画面の上にも、🏷 分類 と 👤 人物 のボタンが2つあります。
 
-② 色を長押しで選ぶ
-　世界観・人物の一覧の左の小さい印を長押し（1秒くらい）。色の一覧から選べます。
-　押すだけなら、今まで通り次の色に変わります。項目の画面の「色」ボタンも同じです。
+② 色
+　世界観の印は全部白になっています。長押しで色を選べます。
 
-③ スマホの戻る（◁）
-　作品の画面（どのタブでも）を開いたままアプリを閉じ、もう一度開く。◁ を押すと作品一覧に戻ります。
+③ 戻る（◁）
+　作品一覧で ◁ を何回か押しても、アプリは閉じません。閉じるときはホームボタンで。
 
 ④ 合わない所があれば、Claudeに一言ください。
 　この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
@@ -1835,21 +1850,21 @@ async function addCheckRoom(){
 
 (async () => {
   try { data = await dbGet('data'); } catch (e) { loadFailed = true; alert('データを読み込めませんでした。原稿を守るため、このまま保存はしません。アプリを開き直してください。\n' + e); }
-  const wasOld = data && data.version !== 4;
+  const wasOld = data && (data.version !== 4 || !data.whiteWorld);
   data = migrate(data);
   if (wasOld) await save();
   await addCheckRoom();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const sp = loadSpot(), bare = !location.hash || location.hash === '#' || location.hash === '#/';
-  if (bare && sp && sp.hash && sp.hash !== '#/'){
-    history.replaceState(null, '', sp.hash);
-    // 戻るボタンで作品一覧へ戻れるよう、一覧を1つ手前に置く
-    // v24：作品の画面から開いたときも、戻るボタンで作品一覧へ（前はアプリが閉じていた）
-    history.replaceState(null, '', '#/');
-    if (!sp.hash.startsWith('#/w/')){ const wid = sp.hash.split('/')[2]; history.pushState(null, '', `#/w/${wid}`); }
-    history.pushState(null, '', sp.hash);
-    route(); requestAnimationFrame(() => restoreSpot(sp));
-  } else route();
+  const target = bare ? (sp && sp.hash) || '#/' : location.hash;
+  // v25：部品「閉じない戻る」：いちばん下に作品一覧（base）を置き、その上に作品・書く画面を積む。
+  // 戻る（◁）で作品一覧まで戻ったら、もう1枚積み直すので、戻るボタンではアプリが閉じない（閉じるときはホームボタンで）
+  history.replaceState({ base:1 }, '', '#/');
+  if (target !== '#/'){
+    if (!target.startsWith('#/w/')){ const wid = target.split('/')[2]; history.pushState(null, '', `#/w/${wid}`); }
+    history.pushState(null, '', target);
+  }
+  route(); if (bare && sp && target === sp.hash) requestAnimationFrame(() => restoreSpot(sp));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
