@@ -179,11 +179,15 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet button .chk ~ span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* v28：窓の長い名前は1行（行の高さがそろう） */
 .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--sub);flex:none;display:grid;place-items:center}.radio.on{border-color:var(--accent)}.radio.on::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--accent)}
 :root[data-theme="dark"] .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+:root[data-theme="dark"] .cmark[style*="--c"] svg{filter:drop-shadow(0 0 .6px rgba(255,255,255,.8))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cmark[style*="--c"] svg{filter:drop-shadow(0 0 .6px rgba(255,255,255,.8))}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}}
 /* v28：行の札は枠なし・すき間小さく（たくさん見える）。はみ出たら右はしに「＋N」 */
 .row .m .tag{border:0;background:none;padding:0;gap:3px;font-size:12px}
 .row .m{gap:4px 10px;position:relative}
-.row .m .more{position:sticky;right:0;margin-left:auto;padding:0 2px 0 14px;background:linear-gradient(90deg,transparent,var(--paper) 12px);color:var(--accent);font-size:11px;font-weight:700}
+.row .m .more{color:var(--accent);font-size:11px;font-weight:700}.row .m .cut{display:none!important}
+.foot .grow{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
+.hint button.link{color:var(--accent)}
 /* v28：行のアイコンの下に小さく名前（👤と🏷の違いが分からない、と使う人役3人） */
 .act.lb{display:flex;flex-direction:column;gap:1px;height:48px;border-radius:12px}.act.lb .i{width:18px;height:18px}.act.lb small{font-size:10px;line-height:1;color:var(--sub);letter-spacing:0}
 /* v28：行の印の名前は短く（長い名前がほかの印を押し出さない） */
@@ -432,12 +436,14 @@ const go = h => { location.hash = h; };
 new MutationObserver(() => document.body.classList.toggle('sheet-open', !!document.querySelector('.sheet-bg'))).observe(document.body, { childList:true });
 /* v28：部品「札のはみ出し」：行の札が右で切れたら、右はしに「＋N」（見えていない札の数）。横にスワイプすると見える */
 function fitTags(){
+  /* 2回目（見直し役「見た目」）：半分だけ見える札・字を残さない。入りきらない物は隠し、隠した札の数を「他N」で出す */
   document.querySelectorAll('.row .m').forEach(m => {
-    m.querySelectorAll('.more').forEach(x => x.remove());
+    m.querySelectorAll('.more').forEach(x => x.remove()); m.querySelectorAll('.cut').forEach(x => x.classList.remove('cut'));
     if (m.scrollWidth <= m.clientWidth + 1) return;
-    const right = m.getBoundingClientRect().right - 26;
-    const hid = [...m.children].filter(c => c.getBoundingClientRect().right > right).length;
-    if (hid){ const b = document.createElement('span'); b.className = 'more'; b.textContent = `他${hid}`; m.appendChild(b); }
+    const right = m.getBoundingClientRect().right - 34;
+    let n = 0;
+    [...m.children].forEach(c => { if (c.getBoundingClientRect().right > right){ c.classList.add('cut'); if (c.matches('.tag,.ctag')) n++; } });
+    if (n){ const b = document.createElement('span'); b.className = 'more'; b.textContent = `他${n}`; m.appendChild(b); }
   });
 }
 let fitT = 0;
@@ -1951,8 +1957,8 @@ function renderTagItem(wid, id, kind){
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
-      <div class="frow">${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
-        <button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button></div>
+      <div class="frow"><button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button>${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
+</div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
     foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
