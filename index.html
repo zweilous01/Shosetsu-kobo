@@ -156,6 +156,10 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .symbar button{flex:none;min-width:44px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-family:var(--serif);font-size:16px}
 .symbar button:active{background:var(--accent-soft)}
 .symbar button.ruby{font-family:var(--sans);font-size:13px}
+.symbar.min{height:0;padding:0;border:0;overflow:visible;position:relative;background:none}
+.symbar.min button{position:absolute;right:10px;bottom:8px;height:40px;min-width:56px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:15px;display:flex;align-items:center;gap:2px;justify-content:center}
+.symbar.min button span{font-family:var(--sans);font-size:11px;color:var(--sub)}
+.foot .grow .tag{flex:none;white-space:nowrap}
 /* v6：部品「本文内検索」 */
 .findbar{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 .findbar .r{display:flex;gap:6px;align-items:center}
@@ -599,7 +603,7 @@ function backupBar(){
 
 /* ===== v6：部品「表示の設定」（端末に覚える。原稿データには入れない） ===== */
 const PREF_KEY = 'kobo-prefs';
-let prefs = { fs:17, sym:true, theme:'auto', indent:false };
+let prefs = { fs:17, sym:true, symMin:false, theme:'auto', indent:false };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch {}
 function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} applyPrefs(); }
 function applyPrefs(){
@@ -624,7 +628,8 @@ function helpSheet(){
     <b>本文の画面の下</b><br>
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
     ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）。選ばずに押したときは、漢字を打ってから<b>もう一度「ルビ」</b>で《》の中へ飛びます<br>
-    ・帯の右はしの「設定」：文字の大きさ・画面の明るさ・字下げ・帯を隠す<br>
+    ・帯の左はしの ▾：記号の帯をたたむ。たたむと右下に「」が出て、押すと開きます<br>
+    ・書く画面の右上の ⋮：文字の大きさ・明るさ・字下げ・記号の帯・バックアップ・削除（削除はここに移りました）<br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} さがす：本文の中の言葉をさがす・置きかえる<br>
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
@@ -650,22 +655,38 @@ function helpSheet(){
   document.body.appendChild(bg);
 }
 
+/* ===== v14：部品「書く画面のメニュー」（右上の ⋮） ===== */
+function editorMenu(delLabel){
+  sheet('メニュー', [
+    { head:'表示（この端末だけ）' },
+    { label:'文字の大きさ', fn:() => fontSheet() },
+    { label:'画面の明るさ（明るい・暗い）', fn:themeSheet },
+    { label:`改行したら字下げ（試し中）：いま${prefs.indent ? 'オン' : 'オフ'}`, fn:() => { prefs.indent = !prefs.indent; savePrefs(); toast(prefs.indent ? '改行すると行の頭に全角の空白が入ります' : '自動の字下げをやめます'); } },
+    { label:`記号の帯：いま${!prefs.sym ? '隠す' : prefs.symMin ? 'たたむ' : '出す'}`, fn:() => {
+      prefs.sym = !prefs.sym || prefs.symMin; prefs.symMin = false; savePrefs(); route(true); toast(prefs.sym ? '記号の帯を出します' : '記号の帯を隠します'); } },
+    { label:'便利な操作と試し中の機能', fn:helpSheet },
+    { head:'そのほか' },
+    { label:'バックアップを書き出す', fn:exportBackup },
+    { label:`${delLabel}…`, fn:() => sheet(`${delLabel}？`, [
+      { label:`${delLabel}（↶で戻せます）`, fn:() => { const d = document.getElementById('delBtn'); d.click(); d.click(); } },
+    ]) },
+  ]);
+}
+
 /* ===== v6：部品「記号の帯」 ===== */
 const SYMS = [['「」','「','」'],['『』','『','』'],['（）','（','）'],['……','……'],['――','――'],['　','　','', '空白'],['！','！'],['？','？'],['・','・'],['ルビ','｜','《》','ルビ'],['傍点','《《','》》','傍点']];
 function symbarHtml(){
   if (!prefs.sym) return '';
-  return `<div class="symbar" id="symbar">${SYMS.map((x, k) => `<button data-sym="${k}" class="${x[3] === 'ルビ' || x[3] === '傍点' ? 'ruby' : ''}">${x[3] || x[0]}</button>`).join('')}<button id="symset" class="ruby" aria-label="表示の設定">設定</button></div>`;
+  if (prefs.symMin) return `<div class="symbar min" id="symbar"><button id="symopen" aria-label="記号の帯を開く">「」<span>▴</span></button></div>`;
+  return `<div class="symbar" id="symbar"><button id="symclose" class="ruby" aria-label="記号の帯をたたむ">▾</button>${SYMS.map((x, k) => `<button data-sym="${k}" class="${x[3] === 'ルビ' || x[3] === '傍点' ? 'ruby' : ''}">${x[3] || x[0]}</button>`).join('')}</div>`;
 }
 function bindSymbar(body){
   const bar = document.getElementById('symbar'); if (!bar) return;
-  bar.addEventListener('pointerdown', e => { if (e.target.closest('[data-sym]')) e.preventDefault(); }); // キーボードを閉じない
-  document.getElementById('symset').onclick = () => sheet('表示の設定（この端末だけ）', [
-    { label:'文字の大きさ', fn:() => fontSheet() },
-    { label:'画面の明るさ', fn:themeSheet },
-    { label:`改行したら字下げ（試し中）：いま${prefs.indent ? 'オン' : 'オフ'}`, fn:() => { prefs.indent = !prefs.indent; savePrefs(); toast(prefs.indent ? '改行すると行の頭に全角の空白が入ります' : '自動の字下げをやめます'); } },
-    { label:'記号の帯を隠す（作品一覧の ⋮ から戻せます）', fn:() => { prefs.sym = false; savePrefs(); bar.remove(); toast('記号の帯を隠しました'); } },
-    { label:'便利な操作と試し中の機能', fn:helpSheet },
-  ]);
+  bar.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); }); // キーボードを閉じない
+  // v14：部品「記号の帯をたたむ」（▾でたたむ → 右下の「」で開く。端末に覚える）
+  const toggle = min => { prefs.symMin = min; savePrefs(); const tmp = document.createElement('div'); tmp.innerHTML = symbarHtml(); bar.replaceWith(tmp.firstChild); bindSymbar(body); };
+  const op = document.getElementById('symopen'); if (op){ op.onclick = () => toggle(false); return; }
+  document.getElementById('symclose').onclick = () => toggle(true);
   bar.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
     const x = SYMS[+b.dataset.sym];
     const s0 = body.selectionStart ?? body.value.length, s1 = body.selectionEnd ?? s0, sel = body.value.slice(s0, s1);
@@ -1279,7 +1300,7 @@ function paneIdeas(w, pane){
 }
 
 /* ===== 部品「書く画面」（話・人物・世界観・ネタ 共通） ===== */
-function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym }){
+function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym, delLabel }){
   $app.innerHTML = `
     <div class="editor">
       <header class="bar">
@@ -1287,7 +1308,8 @@ function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym
         ${title === null ? '<h1 style="font-size:16px">ネタ</h1>' : `<input class="ttl" id="ttl" value="${esc(title)}" placeholder="${titlePh}">`}
         <span class="status" id="status">✓</span>
         ${undoBtns()}
-        <button class="ibtn del" id="delBtn" aria-label="削除">${I.x}</button>
+        <button class="ibtn" id="edMenu" aria-label="メニュー">${I.menu}</button>
+        <button class="ibtn del" id="delBtn" aria-label="削除" hidden></button>
       </header>
       ${fields || ''}
       <textarea class="body" id="body" placeholder="${bodyPh}" spellcheck="false">${esc(bodyText)}</textarea>
@@ -1296,6 +1318,7 @@ function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym
     </div>`;
   bindUndo();
   document.getElementById('back').onclick = () => { flushSave(); go(back); };
+  document.getElementById('edMenu').onclick = () => editorMenu(delLabel || '削除する');
   return { body:document.getElementById('body'), ttl:document.getElementById('ttl'), del:document.getElementById('delBtn') };
 }
 function selectAllIfNew(inp){ if (inp && location.hash.endsWith('?new')){ inp.focus(); inp.select(); history.replaceState(null, '', location.hash.replace('?new', '')); } }
@@ -1314,7 +1337,7 @@ function renderEpisode(wid, eid, caret){
     <button class="fbtn" id="tateBtn" aria-label="縦書きで見る" style="font-family:var(--serif)">縦</button>
     <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:12px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
   const { body, ttl, del } = editorShell({ back:`#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
-    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true });
+    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除' });
   bindSymbar(body);
   const foot = document.querySelector('.foot');
   const upd = () => { const c = document.getElementById('cnt'); if (!c) return; const n = count(body.value);
@@ -1383,7 +1406,7 @@ function renderTagItem(wid, id, kind){
       <label>色<span class="swatches">${COLORS.map(k => `<button class="sw ${k === it.color ? 'on' : ''}" data-col="${k}" style="background:${k};${isChar ? '' : 'border-radius:7px'}" aria-label="色"></button>`).join('')}</span></label>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
-    foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>`, sym:true });
+    foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
   bindSymbar(body);
   selectAllIfNew(ttl);
   setTimeout(() => openPendingFind(body, () => { it.body = body.value; touch(w); saveSoon(); }));
@@ -1410,7 +1433,7 @@ function renderIdea(wid, iid, caret){
   const footHtml = () => `<button class="fbtn" id="tagBtn">${I.tag}${it.tags.length || ''}</button>
     <button class="fbtn" id="epBtn" style="max-width:40%;overflow:hidden;text-overflow:ellipsis">${I.page}${esc(epLabel(w, it.epIds) || '話')}</button>
     <div class="grow">${tagsHtml(w, it.tags)}</div><button class="fbtn ${it.used ? 'on' : ''}" id="usedBtn">${it.used ? '✓ 使った' : '使った'}</button>`;
-  const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'ネタの中身', foot:footHtml(), sym:true });
+  const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'ネタの中身', foot:footHtml(), sym:true, delLabel:'このネタを削除' });
   bindSymbar(body);
   const foot = document.querySelector('.foot');
   const bindFoot = () => {
