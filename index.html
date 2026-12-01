@@ -139,7 +139,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent}
 .tagbar{display:flex;align-items:center;gap:10px;margin:12px 0 2px}.tagbar .pill{max-width:80%;overflow:hidden}.tagbar .link{color:var(--accent);font-size:13px}.tagbar .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.on{color:var(--accent);border-color:var(--accent)}
 .frow{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.frow::-webkit-scrollbar{display:none}.frow .pill{flex:none;max-width:62%}.frow .pill>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;color:var(--ink);background:var(--paper)}.pill .i{width:16px;height:16px}.pill .dot{width:14px;height:14px}
-.cdot{width:40px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:-8px}.cdot small{font-size:9px;line-height:1;color:var(--sub)}.cdot .dot{width:16px;height:16px}
+.cdot{width:40px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:-8px}.cdot small{font-size:10px;line-height:1;color:var(--sub)}.cdot .dot{width:16px;height:16px}
 .sw.on{border-color:var(--ink)}
 .foot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);min-height:48px}
 .foot .grow{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -176,6 +176,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .toast.snack{display:flex;align-items:center;gap:14px;text-align:left;padding:6px 6px 6px 16px}
 .toast.snack button{color:var(--snack);font-weight:700;padding:8px 10px;min-height:36px;white-space:nowrap}
 .selecting .row .cdot{display:none}
+.sheet button .chk ~ span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* v28：窓の長い名前は1行（行の高さがそろう） */
 .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--sub);flex:none;display:grid;place-items:center}.radio.on{border-color:var(--accent)}.radio.on::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--accent)}
 :root[data-theme="dark"] .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}}
@@ -184,7 +185,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .row .m{gap:4px 10px;position:relative}
 .row .m .more{position:sticky;right:0;margin-left:auto;padding:0 2px 0 14px;background:linear-gradient(90deg,transparent,var(--paper) 12px);color:var(--accent);font-size:11px;font-weight:700}
 /* v28：行のアイコンの下に小さく名前（👤と🏷の違いが分からない、と使う人役3人） */
-.act.lb{display:flex;flex-direction:column;gap:1px;height:48px;border-radius:12px}.act.lb .i{width:18px;height:18px}.act.lb small{font-size:9px;line-height:1;color:var(--sub);letter-spacing:0}
+.act.lb{display:flex;flex-direction:column;gap:1px;height:48px;border-radius:12px}.act.lb .i{width:18px;height:18px}.act.lb small{font-size:10px;line-height:1;color:var(--sub);letter-spacing:0}
 /* v28：行の印の名前は短く（長い名前がほかの印を押し出さない） */
 .row .m .tag,.row .m .ctag{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 .row .m .tag .dot,.row .m .ctag .cmark{vertical-align:-1px;margin-right:3px}
