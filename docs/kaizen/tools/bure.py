@@ -1,0 +1,79 @@
+"""部品「見た目のブレ点検」（2026-12-02 作成）
+使い方：python3 docs/kaizen/tools/bure.py   （Playwright・/usr/bin/google-chrome）
+見るもの：
+ A. 選ぶ窓（人物タグ・分類・タグで絞り込み・話/ネタのタグ）で、1つ押す前と後で、ほかのボタンの位置が動かないか
+ B. 一覧の行の高さが、印（タグ・分類）が多くても長い名前でもそろっているか
+ C. 人物の印に色が出ているか（白以外の人物の印が、背景だけの丸になっていないか）
+結果：NG が1つでもあれば終わりで「NG」と出る。スクショは /tmp/bure_*.png
+"""
+import asyncio, sys, json
+from playwright.async_api import async_playwright
+HTML = open(sys.argv[1] if len(sys.argv) > 1 else 'index.html', encoding='utf-8').read()
+COL = ['#8a3b2e','#c0763a','#4f7d3a','#3a5f9a','#6b4a9a','#9a4a7a']
+names = ['悠真','詩織','青葉','アルス','ベルナ','カイル','ディーナ','エルザ','ファルコ','長い名前のとても長い人物']
+chars = [{'id':f'p{i}','name':n,'role':'主人公' if i == 0 else '仲間','color':COL[i % 6],'body':'設定'} for i, n in enumerate(names)]
+worlds = [{'id':f'x{i}','title':t,'body':'中身'*30,'cat':c,'color':'','tags':tg} for i,(t,c,tg) in enumerate([
+  ('魔力とは','魔力',[]),('','',['p0','p1','p2','p3','p4']),('ニシンの塩漬けのマリネと長い名前の食べ物','食べ物、地名、組織',['p1']),
+  ('宗教と王様','宗教',['p9']),('家づくり','',[]),('単位、距離','',[]),('【世界に存在する魔法】','魔法',[]),('詩織は軽い宗教','宗教',['p1'])])]
+eps = [{'id':f'e{i}','title':f'第{i+1}話','body':'本文'*100,'tags':(['p0','p1','p2','x0','x1','x3'] if i == 0 else ['p0']),'updatedAt':1} for i in range(8)]
+ideas = [{'id':f'i{i}','text':'ネタ'+str(i),'tags':['p0','p1','p2','p3'] if i == 0 else [],'used':False,'epIds':[],'createdAt':1} for i in range(5)]
+DATA = {'app':'shosetsu-kobo','version':4,'whiteWorld':1,'works':[{'id':'w1','title':'ブレ点検','createdAt':1,'updatedAt':1,
+  'chapters':[{'id':'c1','title':'第1章','episodes':eps}],'synopsis':'','worldItems':worlds,'ideas':ideas,'characters':chars,'epGoal':0}]}
+ng = []
+async def pos(pg):
+  return await pg.evaluate("[...document.querySelectorAll('.sheet button')].filter(b=>!b.hidden).map(b=>{const r=b.getBoundingClientRect();return [b.textContent.trim().slice(-6),Math.round(r.top)]})")
+async def sheet_test(pg, name, opener):
+  await opener(); await pg.wait_for_timeout(250)
+  if not await pg.locator('.sheet').count(): ng.append(f'A {name}: 窓が開かない'); return
+  before = await pos(pg); await pg.screenshot(path=f'/tmp/bure_{name}_1.png')
+  # 2つ目・3つ目の選ぶ項目を続けて押す
+  for k in (1, 2):
+    btn = pg.locator('.sheet button:not(.keep)').nth(k)
+    if not await btn.count(): break
+    await btn.click(); await pg.wait_for_timeout(200)
+    if not await pg.locator('.sheet').count(): ng.append(f'A {name}: 押したら窓が閉じた'); return
+    after = await pos(pg)
+    moved = [f'{a[0]} {a[1]}→{b[1]}' for a, b in zip(before, after) if a[1] != b[1]]
+    if len(before) != len(after): ng.append(f'A {name}: 押したらボタンの数が変わった {len(before)}→{len(after)}')
+    elif moved: ng.append(f'A {name}: 押したら位置が動いた {moved[:3]}')
+  await pg.screenshot(path=f'/tmp/bure_{name}_2.png')
+  await pg.keyboard.press('Escape'); await pg.evaluate("document.querySelectorAll('.sheet-bg').forEach(x=>x.remove())")
+async def rows_test(pg, name, sel):
+  hs = await pg.evaluate(f"[...document.querySelectorAll('{sel}')].map(r=>Math.round(r.getBoundingClientRect().height))")
+  if hs:
+    one = [h for h in hs]; lo = min(one)
+    big = [h for h in one if h > lo + 26]   # 印の段1つ分（約24px）までは許す
+    if big: ng.append(f'B {name}: 行の高さがそろっていない {sorted(set(hs))}')
+async def color_test(pg, name, sel):
+  bad = await pg.evaluate(f"[...document.querySelectorAll('{sel}')].filter(d=>getComputedStyle(d).boxShadow!=='none'&&!d.getAttribute('style').includes('#')).length")
+  total = await pg.evaluate(f"document.querySelectorAll('{sel}').length")
+  if total == 0: ng.append(f'C {name}: 色の印が1つも無い')
+  elif bad: ng.append(f'C {name}: 色の無い印 {bad}/{total}')
+async def main():
+  async with async_playwright() as p:
+    b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+    for theme in ['light', 'dark']:
+      c = await b.new_context(viewport={'width':360,'height':740}, has_touch=True, is_mobile=True, color_scheme=theme)
+      pg = await c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+      await pg.route('http://app.test/**', lambda r: r.fulfill(body=HTML, content_type='text/html') if r.request.url.endswith('/') else r.fulfill(status=404, body=''))
+      await pg.goto('http://app.test/'); await pg.wait_for_timeout(300)
+      await pg.evaluate("""d=>new Promise(res=>{const r=indexedDB.open('shosetsu-kobo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const t=r.result.transaction('kv','readwrite');t.objectStore('kv').put(d,'data');t.oncomplete=()=>res()}})""", DATA)
+      await pg.evaluate("localStorage.setItem('kobo-room','v99')"); await pg.reload(); await pg.wait_for_timeout(800)
+      go = lambda h: pg.evaluate("h=>location.hash=h", h)
+      await go('#/w/w1/world'); await pg.wait_for_timeout(400)
+      await pg.screenshot(path=f'/tmp/bure_world_{theme}.png', full_page=True)
+      await rows_test(pg, f'世界観の行({theme})', '#xlist > .row'); await color_test(pg, f'世界観の人物の印({theme})', '#xlist .m .dot')
+      await sheet_test(pg, f'人物タグ_{theme}', lambda: pg.locator('[data-xppl]').nth(1).click())
+      await sheet_test(pg, f'分類_{theme}', lambda: pg.locator('[data-xcat]').nth(2).click())
+      await go('#/w/w1/body'); await pg.wait_for_timeout(400)
+      await rows_test(pg, f'話の行({theme})', '.ep, [data-ep]')
+      await sheet_test(pg, f'タグで絞り込み_{theme}', lambda: pg.click('#tagFilt'))
+      await sheet_test(pg, f'話のタグ_{theme}', lambda: pg.locator('[data-etag]').first.click())
+      await go('#/w/w1/ideas'); await pg.wait_for_timeout(400)
+      await rows_test(pg, f'ネタの行({theme})', '#ilist > .row')
+      await go('#/w/w1/chars'); await pg.wait_for_timeout(400)
+      await rows_test(pg, f'人物の行({theme})', '#clist > .row')
+      if errs: ng.append(f'エラー({theme}): {errs[:2]}')
+    await b.close()
+  print('\n'.join(ng) if ng else 'OK：ブレ・色・行の高さに問題なし'); print('NG' if ng else 'OK')
+asyncio.run(main())
