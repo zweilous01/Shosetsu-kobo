@@ -68,6 +68,8 @@ nav.tabs button.on{color:var(--accent);font-weight:700}
 
 .hint{font-size:12px;color:var(--sub);margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hint .link{color:var(--accent);font-size:12px}
+/* v23：小さい文字のボタンは、見た目はそのまま押せる範囲だけ広げる（縦38px・下の行にかぶらない高さ） */
+button.link{position:relative}button.link::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:38px;transform:translateY(-50%)}
 .sec-title{font-size:12px;color:var(--sub);letter-spacing:.1em;margin:18px 4px 8px}
 .yomi-h{display:flex;justify-content:space-between;align-items:center}.yomi-h button{font-size:12px;color:var(--sub);letter-spacing:.1em;padding:6px 0;min-height:32px}.yomi-h .link{color:var(--accent);letter-spacing:0;padding:6px 4px}
 .wbar{display:flex;gap:8px;margin:12px 0 4px}.wbar input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:20px;padding:0 14px;background:var(--paper);color:var(--ink);font-size:15px}.wopt{flex:none;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--paper);font-size:13px;color:var(--sub)}.wopt.on{color:var(--accent);border-color:var(--accent)}
@@ -153,6 +155,10 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet button.on{color:var(--accent);font-weight:700}
 .sheet .note{font-size:12px;color:var(--sub);padding:0 20px 8px;line-height:1.6}
 .sheet .chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
+.sheet .sfind{position:sticky;top:-8px;z-index:1;background:var(--paper);display:flex;align-items:center;gap:8px;padding:6px 16px 8px}
+.sheet .sfind input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.sheet .sfind-n{font-size:12px;color:var(--sub);flex:none}
+.sheet button[hidden],.sheet h4[hidden]{display:none}
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:20px;font-size:14px;z-index:32;max-width:90vw;text-align:center}
@@ -393,15 +399,15 @@ const dotHtml = t => `<span class="dot ${t.sq ? 'sq' : ''}" style="${dotStyle(t.
 /* v20：部品「色ころころ」：押すたびに 白→赤→…→灰→白 */
 const colorNext = c => { const L = ['', ...COLORS]; return L[(L.indexOf(c || '') + 1) % L.length]; };
 /* v20：部品「分類えらび」：今ある分類から選ぶ／新しく作る／なし */
-function catSheet(w, it, after){
+function catSheet(w, it, after, find = { q:'' }){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
   const mine = catsOf(it);
-  const put = arr => { rec('cat:' + it.id); it.cat = arr.join('、'); touch(w); save(); after(); catSheet(w, it, after); };
+  const put = arr => { rec('cat:' + it.id); it.cat = arr.join('、'); touch(w); save(); after(); catSheet(w, it, after, find); };
   sheet(`分類（いくつでも）：${xName(it)}`, [
     ...cats.map(c => ({ label:`${mine.includes(c) ? '☑' : '☐'} ${c}`, fn:() => put(mine.includes(c) ? mine.filter(x => x !== c) : [...mine, c]) })),
-    { label:'＋ 新しい分類を作って付ける', fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').replace(/[、,，]/g, ' ').trim(); if (t && !mine.includes(t)) put([...mine, t]); } },
-    mine.length ? { label:'分類を全部はずす', fn:() => put([]) } : null,
-  ], '押すたびに付ける・はずすが切り替わります。終わったら「やめる」か外を押してください。');
+    { label:'＋ 新しい分類を作って付ける', keep:true, fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').replace(/[、,，]/g, ' ').trim(); if (t && !mine.includes(t)) put([...mine, t]); } },
+    mine.length ? { label:'分類を全部はずす', keep:true, fn:() => put([]) } : null,
+  ], '押すたびに付ける・はずすが切り替わります。終わったら「やめる」か外を押してください。', find);
 }
 function tagsHtml(w, ids){
   return (ids || []).map(id => tagOf(w, id)).filter(Boolean).map(t => `<span class="tag">${dotHtml(t)}${esc(t.name)}</span>`).join('');
@@ -426,7 +432,7 @@ function twoTap(btn, fn){
 }
 
 /* 部品「下メニュー」 */
-function sheet(title, items, note){
+function sheet(title, items, note, find){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet">${title ? `<h3>${esc(title)}</h3>` : ''}${note ? `<div class="note">${esc(note)}</div>` : ''}</div>`;
   const s = bg.firstChild;
@@ -434,18 +440,45 @@ function sheet(title, items, note){
     if (it.head){ const h = document.createElement('h4'); h.textContent = it.head; s.appendChild(h); return; }
     const b = document.createElement('button'); b.textContent = it.label;
     if (it.on) b.className = 'on';
+    if (it.keep) b.classList.add('keep');
     b.onclick = () => { bg.remove(); it.fn(); };
     s.appendChild(b);
   });
-  const c = document.createElement('button'); c.textContent = 'やめる'; c.style.color = 'var(--sub)';
+  const c = document.createElement('button'); c.textContent = 'やめる'; c.style.color = 'var(--sub)'; c.classList.add('keep');
   c.onclick = () => bg.remove(); s.appendChild(c);
+  if (find) sheetFind(s, find);
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
   document.body.appendChild(bg);
+}
+/* v23：部品「窓の中をさがす」：選ぶものが8つ以上ある窓の上に検索欄（ひらがな・カタカナは同じ扱い）。
+   find は { q:'' } の入れ物。押して窓が開き直っても、打った言葉は残る */
+const FIND_MIN = 8;
+const kanaN = t => String(t).toLowerCase().replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+function sheetFind(s, find){
+  const opts = [...s.querySelectorAll('button')].filter(b => !b.classList.contains('keep'));
+  if (opts.length < FIND_MIN) return;
+  const box = document.createElement('div'); box.className = 'sfind';
+  box.innerHTML = `<input type="search" placeholder="名前でさがす（${opts.length}個）" enterkeyhint="search"><span class="sfind-n"></span>`;
+  const head = s.querySelector('.note') || s.querySelector('h3');
+  head ? head.after(box) : s.prepend(box);
+  const inp = box.querySelector('input'), n = box.querySelector('.sfind-n');
+  inp.value = find.q || '';
+  const run = () => {
+    find.q = inp.value; const q = kanaN(inp.value.trim()); let hit = 0;
+    opts.forEach(b => { const ok = !q || kanaN(b.textContent).includes(q); b.hidden = !ok; if (ok) hit++; });
+    s.querySelectorAll('h4').forEach(h => {
+      let x = h.nextElementSibling, any = false;
+      while (x && x.tagName !== 'H4'){ if (x.tagName === 'BUTTON' && !x.hidden && !x.classList.contains('keep')) any = true; x = x.nextElementSibling; }
+      h.hidden = !any;
+    });
+    n.textContent = q ? (hit ? `${hit}件` : '見つかりません') : '';
+  };
+  inp.oninput = run; inp.onclick = e => e.stopPropagation(); run();
 }
 
 /* 部品「タグ選び」：人物と世界観の項目から、チェックを付けたり外したり */
 function tagSheet(w, target, onChange){
-  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; const find = { q:'' };
   const opt = t => `<button data-id="${t.id}"><span class="chk ${target.tags.includes(t.id) ? 'on' : ''}">✓</span>${dotHtml(t)}${esc(t.name)}</button>`;
   const draw = () => {
     const chars = w.characters.map(c => tagOf(w, c.id)), worlds = w.worldItems.map(x => tagOf(w, x.id));
@@ -453,7 +486,8 @@ function tagSheet(w, target, onChange){
       ${chars.length || worlds.length ? '' : '<div class="note">まだタグがありません。「人物」「世界観」タブで追加すると、ここで選べます。</div>'}
       ${chars.length ? `<h4>人物</h4>${chars.map(opt).join('')}` : ''}
       ${worlds.length ? `<h4>世界観</h4>${worlds.map(opt).join('')}` : ''}
-      <button id="done" style="justify-content:center;color:var(--accent);font-weight:600">完了</button></div>`;
+      <button id="done" class="keep" style="justify-content:center;color:var(--accent);font-weight:600">完了</button></div>`;
+    sheetFind(bg.firstElementChild, find);
     bg.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
       rec();
       const id = b.dataset.id, i = target.tags.indexOf(id);
@@ -500,14 +534,15 @@ function chipBar(w){
   return `<div class="tagbar"><button class="pill ${sel.length ? 'on' : ''}" id="tagFilt">${I.tag}<span>${sel.length ? esc(sel.map(id => tagOf(w, id).name).join('・')) : 'タグで絞り込み'}</span> ▾</button>${sel.length ? '<button class="link" data-chipclear>解除</button>' : ''}</div>`;
 }
 function bindChips(w, rerender){
+  const find = { q:'' };
   const open = () => {
     const sel = selTags(w);
     const it = t => ({ label:`${sel.includes(t.id) ? '☑' : '☐'} ${t.sq ? '■' : '●'} ${t.name}`, fn:() => { const i = sel.indexOf(t.id); if (i >= 0) sel.splice(i, 1); else sel.push(t.id); rerender(); open(); } });
     sheet('タグで絞り込み（どれか1つでも）', [
       w.characters.length ? { head:'人物' } : null, ...w.characters.map(c => it(tagOf(w, c.id))),
       w.worldItems.length ? { head:'世界観' } : null, ...w.worldItems.map(x => it(tagOf(w, x.id))),
-      sel.length ? { label:'すべて解除', fn:() => { filters[w.id] = []; rerender(); } } : null,
-    ], '押すたびに選ぶ・はずすが切り替わります。');
+      sel.length ? { label:'すべて解除', keep:true, fn:() => { filters[w.id] = []; rerender(); } } : null,
+    ], '押すたびに選ぶ・はずすが切り替わります。', find);
   };
   const b = $app.querySelector('#tagFilt'); if (b) b.onclick = open;
   const cl = $app.querySelector('[data-chipclear]'); if (cl) cl.onclick = () => { filters[w.id] = []; rerender(); };
@@ -922,7 +957,7 @@ function refSheet(w, firstTags){
   if (ch.length) items.push({ head:'人物' }, ...ch.map(c => ({ label:(firstTags.includes(c.id) ? '● ' : '') + cName(c) + (c.role ? `（${c.role}）` : ''), fn:() => refOne(w, c, true) })));
   if (wi.length) items.push({ head:'世界観' }, ...wi.map(x => ({ label:(firstTags.includes(x.id) ? '■ ' : '') + xName(x) + (x.cat ? `（${x.cat}）` : ''), fn:() => refOne(w, x, false) })));
   if (w.synopsis.trim()) items.unshift({ label:'あらすじ', fn:() => refOne(w, { name:'あらすじ', body:w.synopsis }, true) });
-  sheet('資料（見るだけ）', items, items.length ? 'この話にタグを付けた人物・項目が上に来ます（●■）。' : 'まだ人物・世界観がありません。作品の画面のタブから作れます。');
+  sheet('資料（見るだけ）', items, items.length ? 'この話にタグを付けた人物・項目が上に来ます（●■）。' : 'まだ人物・世界観がありません。作品の画面のタブから作れます。', { q:'' });
 }
 function refOne(w, it, isChar){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
@@ -1709,51 +1744,32 @@ function restoreSpot(sp){
 }
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v10';
+const ROOM_VER = 'v23';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
   const w = newWork(); w.title = `確認部屋 ${ROOM_VER}（消してOK）`;
-  const c1 = { id:uid(), name:'ミナ', role:'確かめ用の人物', color:COLORS[5], body:'書きながら「資料」ボタンで、この設定が見えれば成功です。' };
-  w.characters.push(c1);
-  w.worldItems.push({ id:uid(), title:'灯台の町', cat:'地名', color:COLORS[2], body:'確かめ用の世界観の項目です。' });
-  const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [c1.id];
-  ep.body = `確認部屋 ${ROOM_VER}　5分で終わります。上から順に試してください。
+  /* 窓の中の検索は、選ぶものが8つ以上のときに出るので、人物を10人入れておく */
+  ['アルス','ベルナ','カイル','ディーナ','エルザ','ファルコ','ハルト','イリス','ジーク','ミナ'].forEach((n, k) =>
+    w.characters.push({ id:uid(), name:n, role:'確かめ用の人物', color:'', body:'確かめ用の人物です。' }));
+  ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名・組織','組織'][k].split('・').join('、'), color:'', body:'確かめ用の世界観の項目です。' }));
+  const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
+  ep.body = `確認部屋 ${ROOM_VER}　3分で終わります。上から順に試してください。
 
-① 記号の帯（画面の下、キーボードの上）
-　ここ→　←にカーソルを置いて「「」」を押す。カギカッコの中にカーソルが入れば成功。
-　「ミナ」の文字を選んでから「ルビ」を押す。｜ミナ《》になり、《》の中にふりがなを打てれば成功。
+① タグで絞り込みの窓をさがす
+　左上の ← で作品の画面に戻る →「🏷 タグで絞り込み ▾」を押す。
+　窓の上に「名前でさがす」の欄が出ていれば成功。
+　「かいる」とひらがなで打つ。「カイル」だけ残れば成功。
+　「カイル」を押す → 窓が開き直っても「かいる」が残っていれば成功。「やめる」で閉じる。
 
-② さがす（虫めがね）
-　虫めがねを押して「灯台」とさがす。▼で次の「灯台」へ飛べれば成功。
-　灯台　灯台　灯台
-　置きかえる言葉に「とうだい」と入れて「すべて」→ ↶ で元に戻れば成功。
+② タグを付ける窓・資料の窓
+　この話の行の 🏷 を押す。同じ検索欄が出て、「じーく」で「ジーク」が出れば成功。
+　（書く画面の「資料」の窓にも同じ欄が出ます）
 
-③ 資料（本のマーク）
-　本のマークを押す。「● ミナ」が一番上にあり、押すと設定が読めれば成功。本文からは離れません。
+③ 小さい文字のボタンが押しやすくなったか
+　①で選んだあとに出る「解除」、一覧の上の「選んで削除」を、少し下をねらって押してみる。反応すれば成功。
 
-④ 縦書きで見る（「縦」のボタン）
-　押すと、この話が縦書きで出ます。左にスクロールで読み進め、✕ かスマホの戻るで閉じられれば成功。
-　①で付けたルビが、文字の横に小さく出ていれば成功。
-　こちらは傍点の見本→《《ここ》》（縦書きで点が付けば成功）
-
-⑤ 文字の大きさ
-　作品一覧の右上（⋮）→「文字の大きさ」→「大」。この本文の字が大きくなれば成功。
-
-⑥ 作品の中をさがす
-　左上の ← で作品の画面に戻り、右上の虫めがねを押して「ミナ」と入れる。本文・人物の両方が出て、押すとそこへ飛べれば成功。
-
-⑦ 1話の目標字数
-　作品の画面の「本文」タブ →「1話の目標を決める」→「1,000字」。話の一覧に（残り◯◯）、この画面の右下に「◯ / 1,000 字」が出れば成功。
-
-⑧ 書き出し（Word・PDF）
-　作品一覧で、この作品の ↓ →「Word」。ファイルが保存され、Word（またはGoogleドキュメント）で開ければ成功。
-　「PDF・印刷（縦書き）」→「印刷・PDFにする」→ スマホの画面で「PDFとして保存」が選べれば成功（ここはこちらで確かめられていません）。
-
-⑨ 画面の明るさ・字下げ（試してみたい人だけ）
-　作品一覧の ⋮ →「画面の明るさ」「改行したら字下げ」。
-
-⑩ 合わない所があれば、Claudeに一言ください（例：「記号の帯がじゃま」「ルビは別の書き方がいい」）。
+④ 合わない所があれば、Claudeに一言ください（例：「検索欄はいらない」「8人より少なくても出してほしい」）。
 　この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
 `;
   w.chapters[0].episodes.push(ep);
