@@ -213,8 +213,8 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .bulkbar button{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;white-space:nowrap}
 .bulkbar #bdel{min-width:112px}
 .bulkbar button.pri{background:var(--danger);border-color:var(--danger);color:#fff}
-.bulkbar button.pri.armed{box-shadow:0 0 0 3px var(--accent-soft)}
-.selecting .row .act{visibility:hidden}   /* v28：選ぶ間も行の形を変えない（右のボタンは見えなくするだけ） */
+.bulkbar button.pri.armed{box-shadow:0 0 0 3px var(--accent-soft);background:#7d1f14;border-color:#7d1f14;font-weight:700}
+.selecting .row .act{visibility:hidden;width:16px}   /* v28：選ぶ間も行の形を変えない（右のボタンは見えなくするだけ） */
 .selecting .fab,.selecting .chap-head .del,.selecting .add,.selecting .wide-btn{display:none}
 .selecting main{padding-bottom:160px}
 .row .bchk{margin-right:8px}
@@ -467,7 +467,7 @@ const catChip = (w, c) => `<span class="ctag">${catMark(w, c)}${esc(c)}</span>`;
 const catsHtml = (w, x) => catsOf(x).map(c => catChip(w, c)).join('') || '';
 function catColorSheet(w, after, back){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
-  sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${catCol(w, c) ? COLOR_NAMES[COLORS.indexOf(catCol(w, c))] || '' : '白'}</span>`,
+  sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${catCol(w, c) ? COLOR_NAMES[COLORS.indexOf(catCol(w, c))] || '' : '色なし'}</span>`,
     fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ if (v) w.catColors[c] = v; else delete w.catColors[c]; } }, 'cat', () => { after && after(); catColorSheet(w, after, back); }) })),
     back ? { keep:true, label:'← 分類の窓へ戻る', fn:back } : null],
     cats.length ? '分類の印（🏷の形）の色です。選んだ色はすぐ保存されます。' : 'まだ分類がありません。世界観の行の 🏷 から分類を作ると、ここで色を選べます。', null, '閉じる');
@@ -496,7 +496,7 @@ function colorSheet(w, it, sq, after, row){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   const name = it.label || (sq ? xName(it) : cName(it));
   const mk = c => sq === 'cat' ? `<span class="cmark big" style="${c ? `--c:${c}` : ''}"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/></svg></span>` : `<span class="dot ${sq ? 'sq' : ''}" style="${dotStyle(c)}"></span>`;
-  const L = [['', '白'], ...COLORS.map((c, k) => [c, COLOR_NAMES[k]])];
+  const L = [['', '色なし'], ...COLORS.map((c, k) => [c, COLOR_NAMES[k]])];
   bg.innerHTML = `<div class="sheet csheet"><h3>色：${esc(name)}</h3><div class="cgrid">${L.map(([c, l]) =>
     `<button data-c="${c}" class="${(it.color || '') === c ? 'on' : ''}" aria-label="${l}">${mk(c)}<small>${l}</small></button>`).join('')}</div></div>`;
   const pad = document.createElement('div');
@@ -544,7 +544,7 @@ function pplSheet(w, it, after, find = { q:'' }){
 }
 const pplOf = x => x.tags || [];
 function tagsHtml(w, ids){
-  return (ids || []).map(id => tagOf(w, id)).filter(Boolean).map(t => `<span class="tag">${dotHtml(t)}${esc(t.name)}</span>`).join('');
+  return [...(ids || [])].reverse().map(id => tagOf(w, id)).filter(Boolean).map(t => `<span class="tag">${dotHtml(t)}${esc(t.name)}</span>`).join('');
 }
 function pplLabel(w, it){
   const ps = (it.tags || []).map(id => charOf(w, id)).filter(Boolean).map(cName);
@@ -1641,8 +1641,8 @@ function epRow(w, e, chapName){
   const n = w.ideas.filter(i => i.epIds.includes(e.id)).length;
   return `<div class="row" data-id="${e.id}">
     <button class="main" data-ep="${e.id}">
-      <div class="t">${esc(e.title)}</div>
-      <div class="m">${tagsHtml(w, e.tags)}${n && fon('neta') ? `<span>💡${n}</span>` : ''}${chapName ? `<span>${esc(chapName)}</span>` : ''}<span>${fmtN(count(e.body))} 字${goalMark(w, e.body)} ・ ${fmtDate(e.updatedAt)}</span></div>
+      <div class="t">${chapName ? `<span style="font-size:12px;color:var(--sub);font-family:var(--sans)">${esc(chapName)}　</span>` : ''}${esc(e.title)}</div>
+      <div class="m">${tagsHtml(w, e.tags)}${n && fon('neta') ? `<span>💡${n}</span>` : ''}<span>${fmtN(count(e.body))} 字${goalMark(w, e.body)} ・ ${fmtDate(e.updatedAt)}</span></div>
     </button>
     <button class="act lb" data-etag="${e.id}" aria-label="タグを付ける">${I.tag}<small>タグ</small></button>
     ${delBtn(`data-dele="${e.id}"`)}
@@ -1735,7 +1735,7 @@ function paneWorld(w, pane){
       <button class="cdot" data-cyc="${x.id}" aria-label="色を変える"><span class="dot sq" style="${dotStyle(x.color)}"></span><small>色</small></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
         <div class="t">${esc(xName(x))}</div>
-        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsHtml(w, x)}${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</span>`).join('')}</div>` : ''}
+        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsHtml(w, x)}${[...pplOf(x)].reverse().map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</span>`).join('')}</div>` : ''}
       </button>
       <button class="act lb" data-xppl="${x.id}" aria-label="人物タグを付ける">${I.person}<small>人物</small></button>
       <button class="act lb" data-xcat="${x.id}" aria-label="分類を付ける">${I.tag}<small>分類</small></button>
@@ -1780,8 +1780,9 @@ function paneWorld(w, pane){
   if (opt) opt.onclick = () => sheet('並び・分類', [
     { head:'並び' },
     ...[['manual','手動（長押しで並べ替え）'],['cat','分類ごと'],['name','名前順']].map(([k, l]) => ({ radio:true, label:l, on:v.sort === k, fn:() => { v.sort = k; paneWorld(w, pane); } })),
-    cats.length ? { head:'分類で絞り込み' } : null,
+    cats.length ? { head:'分類の色' } : null,
     cats.length ? { label:'🎨 分類の色を変える', fn:() => catColorSheet(w, () => paneWorld(w, pane)) } : null,
+    cats.length ? { head:'分類で絞り込み' } : null,
     cats.length ? { radio:true, label:'すべて', on:!v.cat, fn:() => { v.cat = null; paneWorld(w, pane); } } : null,
     ...cats.map(c => ({ radio:true, html:`${catMark(w, c, true)}<span>${esc(c)}</span>`, on:v.cat === c, fn:() => { v.cat = c; paneWorld(w, pane); } })),
   ]);
@@ -1814,7 +1815,7 @@ function paneIdeas(w, pane){
       <div class="row ${i.used ? 'used' : ''}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
         <button class="main" data-i="${i.id}">
           <div class="pv" style="color:var(--ink);font-size:15px;margin-top:0;-webkit-line-clamp:3">${esc(i.text.trim()) || '（空のメモ）'}</div>
-          <div class="m">${i.used ? '<span>✓ 使った</span>' : ''}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span>${tagsHtml(w, i.tags)}</div>
+          <div class="m">${i.used ? '<span>✓ 使った</span>' : ''}${tagsHtml(w, i.tags)}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span></div>
         </button>
         <button class="act lb" data-itag="${i.id}" aria-label="タグを付ける">${I.tag}<small>タグ</small></button>
         ${delBtn(`data-deli="${i.id}"`)}
