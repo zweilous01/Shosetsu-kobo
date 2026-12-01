@@ -131,7 +131,7 @@ header .del.armed{background:var(--danger)}
 /* 書く画面 */
 .editor{height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
 textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var(--paper);color:var(--ink);
-  font-family:var(--serif);font-size:17px;line-height:1.9;padding:16px 18px 40px;letter-spacing:.02em}
+  font-family:var(--serif);font-size:17px;line-height:1.9;padding:16px 18px 96px;letter-spacing:.02em}
 .fields{padding:12px 16px 4px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
 .fields label{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:10px}
 .fields input{flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;outline:none;font-size:15px;padding:6px 2px}
@@ -171,7 +171,8 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet button[hidden],.sheet h4[hidden]{display:none}
 .sheet .dot{width:18px;height:18px;flex:none}
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
-.sheet button.mk{color:var(--accent);font-size:15px}
+.sheet button.mk{color:var(--accent);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.sheet button.flash{background:var(--accent-soft)}
 .sheet button.done{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));justify-content:center;color:var(--accent);font-weight:600;background:var(--paper);border-top:1px solid var(--line);margin-top:4px}
 .toast.snack{display:flex;align-items:center;gap:14px;text-align:left;padding:6px 6px 6px 16px}
 .toast.snack button{color:var(--snack);font-weight:700;padding:8px 10px;min-height:36px;white-space:nowrap}
@@ -370,7 +371,7 @@ function flushSave(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = null;
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
 window.addEventListener('pagehide', flushSave);
 
-let lastHash = null;
+let lastHash = null; const listScroll = {};
 /* ===== 部品「戻る・進む」 =====
    変更の直前の状態を控えておき、↶で1つ戻す・↷で1つ進める。
    文字入力は、続けて打っている間はまとめて1つ扱い（2.5秒手が止まったら区切り）。
@@ -464,10 +465,11 @@ const catCol = (w, c) => (w.catColors || {})[c] || '';
 const catMark = (w, c, big) => `<span class="cmark ${big ? 'big' : ''}" data-cm="${esc(c)}" style="${catCol(w, c) ? `--c:${catCol(w, c)}` : ''}"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/></svg></span>`;
 const catChip = (w, c) => `<span class="ctag">${catMark(w, c)}${esc(c)}</span>`;
 const catsHtml = (w, x) => catsOf(x).map(c => catChip(w, c)).join('') || '';
-function catColorSheet(w, after){
+function catColorSheet(w, after, back){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
-  sheet('分類の色（押すと色の一覧）', cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${catCol(w, c) ? COLOR_NAMES[COLORS.indexOf(catCol(w, c))] || '' : '白'}</span>`,
-    fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ if (v) w.catColors[c] = v; else delete w.catColors[c]; } }, 'cat', () => { after && after(); catColorSheet(w, after); }) })),
+  sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${catCol(w, c) ? COLOR_NAMES[COLORS.indexOf(catCol(w, c))] || '' : '白'}</span>`,
+    fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ if (v) w.catColors[c] = v; else delete w.catColors[c]; } }, 'cat', () => { after && after(); catColorSheet(w, after, back); }) })),
+    back ? { keep:true, label:'← 分類の窓へ戻る', fn:back } : null],
     cats.length ? '分類の印（🏷の形）の色です。選んだ色はすぐ保存されます。' : 'まだ分類がありません。世界観の行の 🏷 から分類を作ると、ここで色を選べます。', null, '閉じる');
 }
 /* v22：人物の名前が空（や古い「新しい人物」）なら、設定の書き出しを名前の代わりに */
@@ -526,7 +528,7 @@ function catSheet(w, it, after, find = { q:'' }){
   const put = arr => { rec('cat:' + it.id); it.cat = arr.join('、'); touch(w); save(); after(); };
   sheet(`分類（いくつでも）：${xName(it)}`, [
     ...cats.map(c => ({ stay:true, get:() => ({ html:chkHtml(catsOf(it).includes(c), catMark(w, c, true), c) }), fn:() => { const m = catsOf(it); put(m.includes(c) ? m.filter(x => x !== c) : [...m, c]); } })),
-    cats.length ? { keep:true, label:'🎨 分類の色を変える', fn:() => catColorSheet(w, after) } : null,
+    cats.length ? { keep:true, label:'🎨 分類の色を変える', fn:() => catColorSheet(w, after, () => catSheet(w, it, after, find)) } : null,
     { label:'＋ 新しい分類を作って付ける', keep:true, fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').replace(/[、,，]/g, ' ').trim(); const m = catsOf(it); if (t && !m.includes(t)){ put([...m, t]); catSheet(w, it, after, find); } } },
     { stay:true, keep:true, get:() => ({ label:'分類を全部はずす', off:!catsOf(it).length }), fn:() => put([]) },
   ], '押すたびに付ける・はずすが切り替わります。終わったら「完了」を押してください。', find);
@@ -644,14 +646,16 @@ function tagSheet(w, target, onChange){
     sheetFind(bg.firstElementChild, find); bg.firstElementChild.scrollTop = st;
     /* v28：部品「その場で作る」：打った名前で、新しい人物・世界観の項目を作ってすぐ付ける（Keep のラベルの「作成」と同じ。使う人役3人が、ここで作れると思った） */
     const lab = () => { const q = (find.q || '').trim();
-      bg.querySelector('#mkC').textContent = q ? `＋「${q}」を新しい人物として作って付ける` : '＋ 新しい人物を作って付ける';
-      bg.querySelector('#mkX').textContent = q ? `＋「${q}」を新しい世界観の項目として作って付ける` : '＋ 新しい世界観の項目を作って付ける'; };
+      bg.querySelector('#mkC').textContent = q ? `＋ 新しい人物「${q}」を作って付ける` : '＋ 新しい人物を作って付ける';
+      bg.querySelector('#mkX').textContent = q ? `＋ 新しい世界観「${q}」を作って付ける` : '＋ 新しい世界観の項目を作って付ける'; };
     lab(); const fi = bg.querySelector('.sfind input'); if (fi) fi.addEventListener('input', lab);
     const mk = isChar => () => {
       const q = (find.q || '').trim() || (prompt(isChar ? '新しい人物の名前' : '新しい世界観の項目の名前') || '').trim(); if (!q) return;
       rec(); const id = uid();
       if (isChar) w.characters.push({ id, name:q, role:'', color:'', body:'' }); else w.worldItems.push({ id, title:q, cat:'', color:'', body:'', tags:[] });
-      target.tags.push(id); touch(w); find.q = ''; onChange(); draw(); toast(`「${q}」を作って付けました（中身は「${isChar ? '人物' : '世界観'}」タブで書けます）`);
+      target.tags.push(id); touch(w); find.q = ''; onChange(); draw();
+      const nb = bg.querySelector(`[data-id="${id}"]`); if (nb){ nb.scrollIntoView({ block:'center' }); nb.classList.add('flash'); }   // 作った物（☑ 付き）を見せる
+      toast(`「${q}」を作って付けました（中身は「${isChar ? '人物' : '世界観'}」タブで書けます）`);
     };
     bg.querySelector('#mkC').onclick = mk(true); bg.querySelector('#mkX').onclick = mk(false);
     bg.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
@@ -975,7 +979,7 @@ function bugSheet(scr){
     const l = bugList();
     bg.innerHTML = `<div class="sheet bugsheet"><h3>🐞 気になる（この端末にためる）</h3>
       <div class="bugin"><div class="bugscr">画面：<b>${esc(scr)}</b></div>
-        <textarea id="bugT" rows="2" placeholder="気になったことを一言（例：押したら窓の高さが変わった）"></textarea>
+        <textarea id="bugT" rows="3" placeholder="気になったことを一言（例：押したら窓の高さが変わった）"></textarea>
         <button id="bugAdd" class="pri">ためる</button></div>
       <h4>ためた分（${l.length}件）</h4>
       ${l.length ? l.map((b, k) => `<div class="bugrow"><div class="bugtx"><small>${fmtDate(b.t)}［${esc(b.scr)}］</small>${esc(b.text)}</div>${delBtn(`data-bdel="${k}"`)}</div>`).join('') : '<div class="note">まだありません。上に一言打って「ためる」を押すと、ここにたまります。</div>'}
@@ -1938,6 +1942,7 @@ function renderEpisode(wid, eid, caret){
   if (caret != null) keepCaret(body, caret);
   else if (pp && !location.hash.includes('?') && !pendingFind){ try { body.setSelectionRange(Math.min(pp[0], body.value.length), Math.min(pp[0], body.value.length)); } catch {} body.scrollTop = pp[1]; }
   else if (!ep.body) body.focus();
+  else { const n = body.value.length; try { body.setSelectionRange(n, n); } catch {} body.scrollTop = body.scrollHeight; }   // 初めて開く話は、いちばん最後から（続きを書くことが多い。使う人役4人が最後まで探してなぞった）
   if (pendingFind){ const k = pendingFind; pendingFind = null; findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
     const q = document.getElementById('fq'); q.value = k; q.dispatchEvent(new Event('input')); document.getElementById('fnext').click(); }
 }
@@ -2031,7 +2036,7 @@ function route(keep){
   const ta = document.getElementById('body'), caret = keep && ta ? ta.selectionStart : null, sy = window.scrollY, taTop = keep && ta ? ta.scrollTop : null;
   endBulk(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,.toast:not(.snack)').forEach(x => x.remove());   // v28：お知らせは画面を移ったら消す document.body.classList.remove('printing');
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
-  const same = h === lastHash; lastHash = h;
+  const same = h === lastHash; if (lastHash && !same) listScroll[lastHash] = window.scrollY; lastHash = h;
   if (editFrom && editFrom.id !== p[2]) editFrom = null;   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
   else if (p[0] === 'e' && p[2]) renderEpisode(p[1], p[2], caret);
@@ -2039,7 +2044,7 @@ function route(keep){
   else if (p[0] === 'x' && p[2]) renderTagItem(p[1], p[2], 'x');
   else if (p[0] === 'i' && p[2]) renderIdea(p[1], p[2], caret);
   else renderHome();
-  window.scrollTo(0, same ? sy : 0);
+  window.scrollTo(0, same ? sy : (p[0] === 'w' && listScroll[h]) || 0);   // v28：話から一覧へ戻ると、さっき見ていた所から
   if (same && taTop != null){ const t2 = document.getElementById('body'); if (t2) t2.scrollTop = taTop; }   // v28：↶ で本文が先頭に飛ばない
   saveSpotSoon();
 }
