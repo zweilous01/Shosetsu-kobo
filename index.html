@@ -171,6 +171,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet button[hidden],.sheet h4[hidden]{display:none}
 .sheet .dot{width:18px;height:18px;flex:none}
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
+.sheet button.mk{color:var(--accent);font-size:15px}
 .sheet button.done{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));justify-content:center;color:var(--accent);font-weight:600;background:var(--paper);border-top:1px solid var(--line);margin-top:4px}
 .toast.snack{display:flex;align-items:center;gap:14px;text-align:left;padding:6px 6px 6px 16px}
 .toast.snack button{color:var(--snack);font-weight:700;padding:8px 10px;min-height:36px;white-space:nowrap}
@@ -240,7 +241,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 /* v6：部品「資料を見る」 */
 .refbox{padding:4px 20px 16px;font-size:15px;line-height:1.8;white-space:pre-wrap;font-family:var(--serif)}
 .refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
-textarea.body{font-size:var(--fs,17px)}
+textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .printview .pbody{flex:1;overflow:auto;padding:20px 22px;font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;background:var(--paper);color:var(--ink)}
 .printview.tate .pbody{writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;overflow-y:hidden}
 .printview .pt{white-space:pre-wrap;margin-bottom:2em}
@@ -614,7 +615,8 @@ function sheetFind(s, find){
     });
     n.textContent = q ? (hit ? `${hit}件` : '見つかりません') : '';
   };
-  inp.oninput = run; inp.onclick = e => e.stopPropagation(); run();
+  inp.oninput = () => { if (!s.style.minHeight) s.style.minHeight = s.getBoundingClientRect().height + 'px'; run(); };   // v28：打っても窓が縮んで下に落ちない
+  inp.onclick = e => e.stopPropagation(); run();
 }
 
 /* 部品「タグ選び」：人物と世界観の項目から、チェックを付けたり外したり */
@@ -629,8 +631,21 @@ function tagSheet(w, target, onChange){
       ${chars.length || worlds.length ? '' : '<div class="note">まだタグがありません。「人物」「世界観」タブで追加すると、ここで選べます。</div>'}
       ${chars.length ? `<h4>人物</h4>${chars.map(opt).join('')}` : ''}
       ${worlds.length ? `<h4>世界観</h4>${worlds.map(opt).join('')}` : ''}
+      <button id="mkC" class="keep mk"></button><button id="mkX" class="keep mk"></button>
       <button id="done" class="keep done">完了</button></div>`;
     sheetFind(bg.firstElementChild, find); bg.firstElementChild.scrollTop = st;
+    /* v28：部品「その場で作る」：打った名前で、新しい人物・世界観の項目を作ってすぐ付ける（Keep のラベルの「作成」と同じ。使う人役3人が、ここで作れると思った） */
+    const lab = () => { const q = (find.q || '').trim();
+      bg.querySelector('#mkC').textContent = q ? `＋「${q}」を新しい人物として作って付ける` : '＋ 新しい人物を作って付ける';
+      bg.querySelector('#mkX').textContent = q ? `＋「${q}」を新しい世界観の項目として作って付ける` : '＋ 新しい世界観の項目を作って付ける'; };
+    lab(); const fi = bg.querySelector('.sfind input'); if (fi) fi.addEventListener('input', lab);
+    const mk = isChar => () => {
+      const q = (find.q || '').trim() || (prompt(isChar ? '新しい人物の名前' : '新しい世界観の項目の名前') || '').trim(); if (!q) return;
+      rec(); const id = uid();
+      if (isChar) w.characters.push({ id, name:q, role:'', color:'', body:'' }); else w.worldItems.push({ id, title:q, cat:'', color:'', body:'', tags:[] });
+      target.tags.push(id); touch(w); find.q = ''; onChange(); draw(); toast(`「${q}」を作って付けました（中身は「${isChar ? '人物' : '世界観'}」タブで書けます）`);
+    };
+    bg.querySelector('#mkC').onclick = mk(true); bg.querySelector('#mkX').onclick = mk(false);
     bg.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
       rec();
       const id = b.dataset.id, i = target.tags.indexOf(id);
@@ -686,9 +701,9 @@ function bindChips(w, rerender){
   const open = () => {
     const it = t => ({ stay:true, get:() => ({ html:chkHtml(selTags(w).includes(t.id), dotHtml(t), t.name) }), fn:() => { const sel = selTags(w), i = sel.indexOf(t.id); if (i >= 0) sel.splice(i, 1); else sel.push(t.id); rerender(); } });
     sheet('タグで絞り込み（どれか1つでも）', [
+      ...(cs => cs.length ? [{ head:'世界観の分類（その分類の項目が付いたもの）' }, ...cs.map(c => it(tagOf(w, 'cat:' + c)))] : [])([...new Set(w.worldItems.flatMap(catsOf))]),
       w.characters.length ? { head:'人物' } : null, ...w.characters.map(c => it(tagOf(w, c.id))),
       w.worldItems.length ? { head:'世界観' } : null, ...w.worldItems.map(x => it(tagOf(w, x.id))),
-      ...(cs => cs.length ? [{ head:'世界観の分類（その分類の項目が付いたもの）' }, ...cs.map(c => it(tagOf(w, 'cat:' + c)))] : [])([...new Set(w.worldItems.flatMap(catsOf))]),
       { stay:true, keep:true, get:() => ({ label:'すべて解除', off:!selTags(w).length }), fn:() => { filters[w.id] = []; rerender(); } },
     ], '押すたびに選ぶ・はずすが切り替わります。', find);
   };
@@ -895,6 +910,8 @@ function helpSheet(){
     <br><b>⋮→🐞 気になる</b>：今の画面について一言メモをこの端末にためます。「気になる一覧をコピー」でまとめてClaudeに貼れます（原稿とは別。バックアップには入りません）<br>
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
     <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
+    <br><b>🏷 の窓で作る</b>：上の欄に名前を打つと「＋ 新しい人物として作って付ける」が出ます<br>
+    <br><b>話ごとの続きから</b>：話を開くと、前にその話で書いていた所から始まります（この端末に覚えます）<br>
     <br><b>タグで絞り込み</b>：窓のいちばん下の「世界観の分類」を選ぶと、その分類の項目が付いた話・ネタが出ます<br>
     <br><b>作品一覧の「今日の読みもの」</b>：毎朝5時半ごろ、Claudeがえらんだ記事が5本届きます。押すと記事が開き、💡でネタ帳に入れられます。▾でたたむ、⋮で隠す<br>
     <br><b>一覧の「選んで削除」</b>：話・人物・世界観・ネタの一覧の上にあります（作品は作品一覧の ⋮）。押してチェックを付け、「削除」を2回押すとまとめて消えます。↶ 1回で全部戻ります<br>
@@ -1082,7 +1099,7 @@ function bindSymbar(body){
     body.setRangeText(text, s0, s1, 'end');
     body.setSelectionRange(caret, caret);
     body.dispatchEvent(new Event('input', { bubbles:true }));
-    lastGroup = null;
+    // v28：記号のあとに続けて打った文字は、記号と一緒に1回の ↶ で戻る（2回押さないと戻らない、と使う人役3人）
   });
 }
 
@@ -1901,7 +1918,15 @@ function renderEpisode(wid, eid, caret){
   body.addEventListener('input', () => { rec('ep:' + ep.id); ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); });
   ttl.addEventListener('input', () => { rec('et:' + ep.id); ep.title = ttl.value.trim() || '無題'; ep.updatedAt = now(); touch(w); saveSoon(); });
   twoTap(del, () => { rec(); x.c.episodes = x.c.episodes.filter(e => e !== ep); touch(w); save(); go(`#/w/${wid}/body`); });
-  if (caret != null) keepCaret(body, caret); else if (!ep.body) body.focus();
+  /* v28：部品「話ごとの続きから」：話を開くと、前にその話で書いていた所（カーソルと表示位置）から（この端末に覚える） */
+  const POS_KEY = 'kobo-eppos', posAll = () => { try { return JSON.parse(localStorage.getItem(POS_KEY) || '{}'); } catch { return {}; } };
+  let posT = 0; const savePos = () => { clearTimeout(posT); posT = setTimeout(() => { try { const a = posAll(); a[ep.id] = [body.selectionStart, body.scrollTop, now()];
+    const ks = Object.keys(a); if (ks.length > 300) ks.sort((x, y) => a[x][2] - a[y][2]).slice(0, ks.length - 300).forEach(k => delete a[k]); localStorage.setItem(POS_KEY, JSON.stringify(a)); } catch {} }, 400); };
+  body.addEventListener('scroll', savePos, { passive:true }); body.addEventListener('keyup', savePos); body.addEventListener('click', savePos); body.addEventListener('input', savePos);
+  const pp = posAll()[ep.id];
+  if (caret != null) keepCaret(body, caret);
+  else if (pp && !location.hash.includes('?') && !pendingFind){ try { body.setSelectionRange(Math.min(pp[0], body.value.length), Math.min(pp[0], body.value.length)); } catch {} body.scrollTop = pp[1]; }
+  else if (!ep.body) body.focus();
   if (pendingFind){ const k = pendingFind; pendingFind = null; findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
     const q = document.getElementById('fq'); q.value = k; q.dispatchEvent(new Event('input')); document.getElementById('fnext').click(); }
 }
@@ -1940,9 +1965,17 @@ function renderTagItem(wid, id, kind){
   if (cb) cb.onclick = () => catSheet(w, it, () => { const el = document.getElementById('catName'); if (el) el.innerHTML = catsHtml(w, it) || '分類なし'; });
   const pb = document.getElementById('pplBtn');
   if (pb) pb.onclick = () => pplSheet(w, it, () => { document.getElementById('pplName').textContent = pplLabel(w, it); });
+  /* v28：「登場する話」から、話に付ける・はずすもできる（人物の画面から話を付けたい、と使う人役3人） */
+  const nm = () => isChar ? cName(it) : xName(it);
+  const pickEps = () => sheet(`「${nm()}」が出る話（いくつでも）`, w.chapters.flatMap(c => [{ head:c.title },
+    ...c.episodes.map(e => ({ stay:true, get:() => ({ html:chkHtml(e.tags.includes(id), '', e.title) }), fn:() => { rec('ept:' + id); const k = e.tags.indexOf(id); if (k >= 0) e.tags.splice(k, 1); else e.tags.push(id); touch(w); save(); updEps(); } }))]),
+    '押すたびに付ける・はずすが切り替わります。', { q:'' });
+  const updEps = () => { const n = allEpisodes(w).filter(x => x.e.tags.includes(id)).length; const b = document.getElementById('seeEps'); if (b) b.innerHTML = `${I.page}登場する話 ${n}`; };
   document.getElementById('seeEps').onclick = () => {
-    if (!eps.length){ toast('まだこのタグが付いた話はありません'); return; }
-    sheet(`「${isChar ? cName(it) : xName(it)}」が出る話`, eps.map(({ c, e }) => ({ label:`${c.title}　${e.title}`, fn:() => go(`#/e/${wid}/${e.id}`) })));
+    const now_ = allEpisodes(w).filter(x => x.e.tags.includes(id));
+    if (!now_.length){ pickEps(); return; }
+    sheet(`「${nm()}」が出る話`, [...now_.map(({ c, e }) => ({ label:`${c.title}　${e.title}`, fn:() => go(`#/e/${wid}/${e.id}`) })),
+      { keep:true, label:'＋ 話に付ける・はずす', fn:pickEps }]);
   };
   document.getElementById('seeIdeas').onclick = () => { filters[wid] = [id]; go(`#/w/${wid}/ideas`); };
   /* v28：人物の画面から、この人物を 👤 で付けた世界観の項目へ（つながり表の「見えない」マス） */
@@ -1978,8 +2011,8 @@ function renderIdea(wid, iid, caret){
 /* ===== 画面の切り替え（スマホの「戻る」でも戻れる） ===== */
 function route(keep){
   flushSave();
-  const ta = document.getElementById('body'), caret = keep && ta ? ta.selectionStart : null, sy = window.scrollY;
-  endBulk(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl').forEach(x => x.remove()); document.body.classList.remove('printing');
+  const ta = document.getElementById('body'), caret = keep && ta ? ta.selectionStart : null, sy = window.scrollY, taTop = keep && ta ? ta.scrollTop : null;
+  endBulk(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,.toast:not(.snack)').forEach(x => x.remove());   // v28：お知らせは画面を移ったら消す document.body.classList.remove('printing');
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
   const same = h === lastHash; lastHash = h;
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
@@ -1989,6 +2022,7 @@ function route(keep){
   else if (p[0] === 'i' && p[2]) renderIdea(p[1], p[2], caret);
   else renderHome();
   window.scrollTo(0, same ? sy : 0);
+  if (same && taTop != null){ const t2 = document.getElementById('body'); if (t2) t2.scrollTop = taTop; }   // v28：↶ で本文が先頭に飛ばない
   saveSpotSoon();
 }
 window.addEventListener('hashchange', () => route());
@@ -2066,7 +2100,15 @@ async function addCheckRoom(){
 　本文の「タグで絞り込み」の窓のいちばん下に「世界観の分類」。たとえば「地名」を選ぶと、地名の項目（王都・北の森…）が付いた話が出ます。ネタ帳も同じです。
 
 ⑨ 書きながら新しい人物を作る
-　話を開く → 下の「資料」→ いちばん下の「＋ 新しい人物（この話に付く）」。名前を打って ← で、もとの話に戻ります（その人物のタグも付いています）。
+　話を開く → 下の 🏷 → 上の欄に名前を打つ →「＋「◯◯」を新しい人物として作って付ける」。話から離れずに作れます（Keep のラベルと同じ形）。
+　「資料」のいちばん下からも作れます（こちらは人物の画面が開き、← で話に戻ります）。
+
+⑩ 話は前に書いていた所から開く・↶ で飛ばない
+　長い話を下の方まで書いてから一覧に戻り、もう一度開いてください。書いていた所が出ます。
+　「」を押して続けて打ったあと ↶ を1回：「」ごと戻り、画面は先頭に飛びません。
+
+⑪ 人物の画面から話に付ける
+　人物を開く → 下の「登場する話」→「＋ 話に付ける・はずす」。
 
 この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
 `;
