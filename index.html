@@ -170,6 +170,8 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .vview .vhead b{flex:1;font-family:var(--serif);font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}
 .vview .vbody{flex:1;overflow-x:auto;overflow-y:hidden;writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;
   font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;padding:20px 18px;white-space:pre-wrap;letter-spacing:.05em;text-orientation:mixed}
+.vview .vbody em.bt{font-style:normal;text-emphasis:sesame;-webkit-text-emphasis:sesame}
+.vview .vbody rt{font-size:.5em}
 .vview .vbody h2{font-size:1.2em;margin:0 0 0 1.5em}
 /* v6：部品「資料を見る」 */
 .refbox{padding:4px 20px 16px;font-size:15px;line-height:1.8;white-space:pre-wrap;font-family:var(--serif)}
@@ -601,13 +603,16 @@ function fontSheet(after){
 }
 function helpSheet(){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v6）</h3><div class="help">
+  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v7）</h3><div class="help">
     <b>本文の画面の下</b><br>
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
     ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）<br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} さがす：本文の中の言葉をさがす・置きかえる<br>
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
-    ・${I.tate.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 縦書きで見る：今の話を縦書きで読み返す（見るだけ）<br>
+    ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
+    ・傍点：文字を選んで押すと《《文字》》になります（カクヨムの書き方）<br>
+    <br><b>作品の画面の右上</b><br>
+    ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 作品の中をさがす：全部の話・人物・世界観・ネタ・あらすじから。押すとその場所へ飛びます<br>
     <br><b>メニュー（⋮）</b><br>
     ・文字の大きさ：小・ふつう・大・特大<br>
     ・記号の帯を出す／隠す<br>
@@ -624,10 +629,10 @@ function helpSheet(){
 }
 
 /* ===== v6：部品「記号の帯」 ===== */
-const SYMS = [['「」','「','」'],['『』','『','』'],['（）','（','）'],['……','……'],['――','――'],['　','　','', '空白'],['！','！'],['？','？'],['・','・'],['ルビ','｜','《》','ルビ']];
+const SYMS = [['「」','「','」'],['『』','『','』'],['（）','（','）'],['……','……'],['――','――'],['　','　','', '空白'],['！','！'],['？','？'],['・','・'],['ルビ','｜','《》','ルビ'],['傍点','《《','》》','傍点']];
 function symbarHtml(){
   if (!prefs.sym) return '';
-  return `<div class="symbar" id="symbar">${SYMS.map((x, k) => `<button data-sym="${k}" class="${x[3] === 'ルビ' ? 'ruby' : ''}">${x[3] || x[0]}</button>`).join('')}</div>`;
+  return `<div class="symbar" id="symbar">${SYMS.map((x, k) => `<button data-sym="${k}" class="${x[3] === 'ルビ' || x[3] === '傍点' ? 'ruby' : ''}">${x[3] || x[0]}</button>`).join('')}</div>`;
 }
 function bindSymbar(body){
   const bar = document.getElementById('symbar'); if (!bar) return;
@@ -724,10 +729,15 @@ function refOne(w, it, isChar){
 let curRefTags = [];
 
 /* ===== v6：部品「縦書きで見る」（見るだけ） ===== */
+function richText(t){ // ｜漢字《かな》→ふりがな、《《文字》》→傍点 で見せる（カクヨムの書き方・仮）
+  return esc(t)
+    .replace(/《《([^《》\n]+)》》/g, '<em class="bt">$1</em>')
+    .replace(/[｜|]([^｜|《》\n]+?)《([^《》\n]+)》/g, '<ruby>$1<rt>$2</rt></ruby>');
+}
 function vertView(title, text){
   const v = document.createElement('div'); v.className = 'vview';
   v.innerHTML = `<div class="vhead"><b>${esc(title)}（縦書き・見るだけ）</b><button class="ibtn" id="vfs" aria-label="文字の大きさ" style="font-size:15px">あ</button><button class="ibtn" id="vclose" aria-label="閉じる">${I.x}</button></div>
-    <div class="vbody"><h2>${esc(title)}</h2>${esc(text)}</div>`;
+    <div class="vbody"><h2>${esc(title)}</h2>${richText(text)}</div>`;
   document.body.appendChild(v);
   v.querySelector('#vclose').onclick = () => v.remove();
   v.querySelector('#vfs').onclick = () => fontSheet();
@@ -735,6 +745,40 @@ function vertView(title, text){
   const onPop = () => { v.remove(); window.removeEventListener('popstate', onPop); };
   window.addEventListener('popstate', onPop);
   v.querySelector('#vclose').onclick = () => history.back();
+}
+
+/* ===== v6：部品「作品の中をさがす」（全部の話・人物・世界観・ネタ・あらすじから。仮） ===== */
+let pendingFind = null;
+function workFind(w){
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet" style="min-height:60dvh"><h3>作品の中をさがす</h3>
+    <div class="findbar" style="background:none;border:0;padding:0 16px 8px"><div class="r"><input id="wq" placeholder="言葉を入れる（例：灯台）" enterkeyhint="search"></div></div>
+    <div id="wres"></div></div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  const q = bg.querySelector('#wq'), res = bg.querySelector('#wres');
+  const snip = (t, i, n) => { const a = Math.max(0, i - 14); return (a ? '…' : '') + t.slice(a, i) + '【' + t.slice(i, i + n) + '】' + t.slice(i + n, i + n + 18); };
+  const draw = () => {
+    const k = q.value; res.innerHTML = '';
+    if (!k){ res.innerHTML = '<div class="note">本文・あらすじ・人物・世界観・ネタ帳をまとめてさがします。</div>'; return; }
+    const out = [];
+    allEpisodes(w).forEach(({ c, e }) => { const t = e.body; let i = t.indexOf(k), n = 0, first = i; while (i >= 0){ n++; i = t.indexOf(k, i + k.length); }
+      if (n || e.title.includes(k)) out.push({ g:'本文', l:`${c.title}　${e.title}${n ? `（${n}か所）` : ''}`, s:n ? snip(t, first, k.length) : '', go:`#/e/${w.id}/${e.id}`, find:n ? k : null }); });
+    w.characters.forEach(x => { if ((x.name + x.role + x.body).includes(k)) out.push({ g:'人物', l:x.name, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/c/${w.id}/${x.id}` }); });
+    w.worldItems.forEach(x => { if ((x.title + x.cat + x.body).includes(k)) out.push({ g:'世界観', l:x.title, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}` }); });
+    w.ideas.forEach(x => { if (x.text.includes(k)) out.push({ g:'ネタ帳', l:x.text.trim().slice(0, 30), s:'', go:`#/i/${w.id}/${x.id}` }); });
+    if (w.synopsis.includes(k)) out.push({ g:'あらすじ', l:'あらすじ', s:snip(w.synopsis, w.synopsis.indexOf(k), k.length), go:`#/w/${w.id}/synopsis` });
+    if (!out.length){ res.innerHTML = '<div class="note">見つかりません</div>'; return; }
+    let g0 = '';
+    out.forEach(o => {
+      if (o.g !== g0){ g0 = o.g; const h = document.createElement('h4'); h.textContent = o.g; res.appendChild(h); }
+      const b = document.createElement('button'); b.style.cssText = 'flex-direction:column;align-items:flex-start;gap:2px';
+      b.innerHTML = `<span>${esc(o.l)}</span>${o.s ? `<span style="font-size:12px;color:var(--sub)">${esc(o.s)}</span>` : ''}`;
+      b.onclick = () => { bg.remove(); pendingFind = o.find; go(o.go); };
+      res.appendChild(b);
+    });
+  };
+  q.addEventListener('input', draw); draw(); q.focus();
 }
 
 /* ===== 画面「作品一覧」 ===== */
@@ -790,6 +834,7 @@ function renderWork(wid, tab){
         <button class="ibtn" id="back" aria-label="戻る">${I.back}</button>
         <input class="ttl" id="wttl" value="${esc(w.title)}" placeholder="作品のタイトル">
         <span class="status" id="status"></span>
+        <button class="ibtn" id="wfind" aria-label="作品の中をさがす">${I.find}</button>
         ${undoBtns()}
       </header>
       <nav class="tabs"><span class="tab-ind"></span>${TABS.map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</nav>
@@ -797,6 +842,7 @@ function renderWork(wid, tab){
     <main id="pane"></main>`;
   bindUndo();
   document.getElementById('back').onclick = () => go('#/');
+  document.getElementById('wfind').onclick = () => workFind(w);
   const ttl = document.getElementById('wttl');
   ttl.addEventListener('input', () => { rec('wt:' + w.id); w.title = ttl.value.trim() || '無題の作品'; touch(w); saveSoon(); });
   $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => switchTab(w, b.dataset.tab));
@@ -1170,6 +1216,8 @@ function renderEpisode(wid, eid, caret){
   ttl.addEventListener('input', () => { rec('et:' + ep.id); ep.title = ttl.value.trim() || '無題'; ep.updatedAt = now(); touch(w); saveSoon(); });
   twoTap(del, () => { rec(); x.c.episodes = x.c.episodes.filter(e => e !== ep); touch(w); save(); go(`#/w/${wid}/body`); });
   if (caret != null) keepCaret(body, caret); else if (!ep.body) body.focus();
+  if (pendingFind){ const k = pendingFind; pendingFind = null; findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); });
+    const q = document.getElementById('fq'); q.value = k; q.dispatchEvent(new Event('input')); document.getElementById('fnext').click(); }
 }
 
 /* 画面「人物」と「世界観の項目」（ほぼ同じ形） */
@@ -1271,7 +1319,7 @@ function restoreSpot(sp){
 }
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v6';
+const ROOM_VER = 'v7';
 async function addCheckRoom(){
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
   const w = newWork(); w.title = `確認部屋 ${ROOM_VER}（消してOK）`;
@@ -1293,13 +1341,21 @@ async function addCheckRoom(){
 ③ 資料（本のマーク）
 　本のマークを押す。「● ミナ」が一番上にあり、押すと設定が読めれば成功。本文からは離れません。
 
-④ 縦書きで見る（縦線3本のマーク）
+④ 縦書きで見る（「縦」のボタン）
 　押すと、この話が縦書きで出ます。左にスクロールで読み進め、✕ かスマホの戻るで閉じられれば成功。
+　①で付けたルビが、文字の横に小さく出ていれば成功。
+　こちらは傍点の見本→《《ここ》》（縦書きで点が付けば成功）
 
 ⑤ 文字の大きさ
 　作品一覧の右上（⋮）→「文字の大きさ」→「大」。この本文の字が大きくなれば成功。
 
-⑥ 合わない所があれば、Claudeに一言ください（例：「記号の帯がじゃま」「ルビは別の書き方がいい」）。
+⑥ 作品の中をさがす
+　左上の ← で作品の画面に戻り、右上の虫めがねを押して「ミナ」と入れる。本文・人物の両方が出て、押すとそこへ飛べれば成功。
+
+⑦ 画面の明るさ・字下げ（試してみたい人だけ）
+　作品一覧の ⋮ →「画面の明るさ」「改行したら字下げ」。
+
+⑧ 合わない所があれば、Claudeに一言ください（例：「記号の帯がじゃま」「ルビは別の書き方がいい」）。
 　この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
 `;
   w.chapters[0].episodes.push(ep);
