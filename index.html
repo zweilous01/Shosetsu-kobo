@@ -133,6 +133,8 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .fields input{flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;outline:none;font-size:15px;padding:6px 2px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent}
+.frow{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px}.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;color:var(--ink);background:var(--paper)}.pill .i{width:16px;height:16px}.pill .dot{width:14px;height:14px}
+.cdot{width:40px;height:40px;flex:none;display:grid;place-items:center;margin-left:-8px}.cdot .dot{width:16px;height:16px}
 .sw.on{border-color:var(--ink)}
 .foot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);min-height:48px}
 .foot .grow{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -376,7 +378,20 @@ function tagOf(w, id){
   const x = w.worldItems.find(x => x.id === id); if (x) return { id, name:xName(x), color:x.color, sq:true };
   return null;
 }
-const dotHtml = t => `<span class="dot ${t.sq ? 'sq' : ''}" style="background:${t.color}"></span>`;
+const dotStyle = c => c ? `background:${c}` : 'background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--sub)';
+const dotHtml = t => `<span class="dot ${t.sq ? 'sq' : ''}" style="${dotStyle(t.color)}"></span>`;
+/* v20：部品「色ころころ」：押すたびに 白→赤→…→灰→白 */
+const colorNext = c => { const L = ['', ...COLORS]; return L[(L.indexOf(c || '') + 1) % L.length]; };
+/* v20：部品「分類えらび」：今ある分類から選ぶ／新しく作る／なし */
+function catSheet(w, it, after){
+  const cats = [...new Set(w.worldItems.map(x => (x.cat || '').trim()).filter(Boolean))];
+  const set = c => { rec(); it.cat = c; touch(w); save(); after(); };
+  sheet(`分類：${xName(it)}`, [
+    ...cats.map(c => ({ label:c, on:(it.cat || '').trim() === c, fn:() => set(c) })),
+    { label:'＋ 新しい分類を作る', fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').trim(); if (t) set(t); } },
+    { label:'分類なし', on:!(it.cat || '').trim(), fn:() => set('') },
+  ]);
+}
 function tagsHtml(w, ids){
   return (ids || []).map(id => tagOf(w, id)).filter(Boolean).map(t => `<span class="tag">${dotHtml(t)}${esc(t.name)}</span>`).join('');
 }
@@ -1351,7 +1366,7 @@ function paneChars(w, pane){
     <div class="hint"><span>${w.characters.length} 人・長押しで並べ替え</span>${bulkLink()}</div>
     <div class="card"><div class="sortbox" id="clist">${w.characters.map(c => `
       <div class="row" data-id="${c.id}">
-        <span class="avatar" style="background:${c.color}">${esc((c.name || '？')[0])}</span>
+        <span class="avatar" style="background:${c.color || 'var(--sub)'}">${esc((c.name || '？')[0])}</span>
         <button class="main" data-c="${c.id}" style="padding-left:10px">
           <div class="t">${esc(c.name)}</div>
           <div class="m">${c.role ? `<span>${esc(c.role)}</span>` : ''}<span>登場 ${epCount(w, c.id)} 話 ・ ネタ ${ideaCount(w, c.id)}</span></div>
@@ -1391,11 +1406,12 @@ function paneWorld(w, pane){
   const canSort = v.sort === 'manual' && !v.cat;
   const hay = x => `${x.title} ${x.cat} ${x.body}`.toLowerCase();
   const row = x => `<div class="row" data-id="${x.id}" data-q="${esc(hay(x))}">
-      <span class="avatar sq" style="background:${x.color}">${esc(xName(x).replace(/^（/, '')[0] || '？')}</span>
+      <button class="cdot" data-cyc="${x.id}" aria-label="色を変える"><span class="dot sq" style="${dotStyle(x.color)}"></span></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
         <div class="t">${esc(xName(x))}</div>
         <div class="m">${x.cat ? `<span>${esc(x.cat)}</span>` : ''}<span>登場 ${epCount(w, x.id)} 話 ・ ネタ ${ideaCount(w, x.id)}</span></div>
       </button>
+      <button class="act" data-xcat="${x.id}" aria-label="分類を付ける">${I.tag}</button>
       ${delBtn(`data-delx="${x.id}"`)}
     </div>`;
   let listHtml = '';
@@ -1414,6 +1430,9 @@ function paneWorld(w, pane){
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addX" aria-label="項目を追加">＋</button>`);
   pane.querySelectorAll('[data-x]').forEach(b => b.onclick = () => go(`#/x/${w.id}/${b.dataset.x}`));
   pane.querySelectorAll('[data-delx]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delx); save(); paneWorld(w, pane); }));
+  pane.querySelectorAll('[data-cyc]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (!x) return;
+    rec('col:' + x.id); x.color = colorNext(x.color); touch(w); saveSoon(); b.firstElementChild.setAttribute('style', dotStyle(x.color)); });
+  pane.querySelectorAll('[data-xcat]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xcat); if (x) catSheet(w, x, () => paneWorld(w, pane)); });
   const q = document.getElementById('xq');
   const filt = () => {
     const k = v.q.trim().toLowerCase(); let n = 0;
@@ -1433,7 +1452,7 @@ function paneWorld(w, pane){
   ]);
   document.getElementById('addX').onclick = () => {
     rec();
-    const x = { id:uid(), title:'', cat:v.cat || '', color:COLORS[(w.worldItems.length + 4) % COLORS.length], body:'' };
+    const x = { id:uid(), title:'', cat:v.cat || '', color:'', body:'' };
     w.worldItems.push(x); touch(w); save(); go(`#/x/${w.id}/${x.id}?new`);
   };
   const xl = document.getElementById('xlist');
@@ -1583,9 +1602,9 @@ function renderTagItem(wid, id, kind){
   const { body, ttl, del } = editorShell({ back:`#/w/${wid}/${backTab}`, title:isChar ? it.name : (X_DEFAULT.includes((it.title || '').trim()) ? '' : it.title), titlePh:isChar ? '名前' : '項目名（空なら中身の書き出し）',
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
-               : `<label>分類<input id="sub" value="${esc(it.cat)}" placeholder="例：地名／組織／魔法／歴史" list="cats"></label>
-                  <datalist id="cats">${[...new Set(w.worldItems.map(x => x.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>`}
-      <label>色<span class="swatches">${COLORS.map(k => `<button class="sw ${k === it.color ? 'on' : ''}" data-col="${k}" style="background:${k};${isChar ? '' : 'border-radius:7px'}" aria-label="色"></button>`).join('')}</span></label>
+               : ''}
+      <div class="frow">${isChar ? '' : `<button class="pill" id="catBtn">${I.tag}<span id="catName">${esc((it.cat || '').trim() || '分類なし')}</span> ▾</button>`}
+        <button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色（押すと変わる）</button></div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
     foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
@@ -1595,11 +1614,10 @@ function renderTagItem(wid, id, kind){
   body.addEventListener('input', () => { rec('tb:' + id); it.body = body.value; touch(w); saveSoon(); });
   ttl.addEventListener('input', () => { rec('tn:' + id); it[nameKey] = ttl.value.trim() || (isChar ? '名前なし' : ''); touch(w); saveSoon(); });
   const sub = document.getElementById('sub');
-  sub.addEventListener('input', () => { rec('ts:' + id); if (isChar) it.role = sub.value; else it.cat = sub.value; touch(w); saveSoon(); });
-  document.querySelectorAll('[data-col]').forEach(b => b.onclick = () => {
-    rec(); it.color = b.dataset.col; touch(w); save();
-    document.querySelectorAll('[data-col]').forEach(x => x.classList.toggle('on', x === b));
-  });
+  if (sub) sub.addEventListener('input', () => { rec('ts:' + id); it.role = sub.value; touch(w); saveSoon(); });
+  document.getElementById('colBtn').onclick = () => { rec('col:' + id); it.color = colorNext(it.color); touch(w); saveSoon(); document.getElementById('colDot').setAttribute('style', dotStyle(it.color)); };
+  const cb = document.getElementById('catBtn');
+  if (cb) cb.onclick = () => catSheet(w, it, () => { document.getElementById('catName').textContent = (it.cat || '').trim() || '分類なし'; });
   document.getElementById('seeEps').onclick = () => {
     if (!eps.length){ toast('まだこのタグが付いた話はありません'); return; }
     sheet(`「${it[nameKey]}」が出る話`, eps.map(({ c, e }) => ({ label:`${c.title}　${e.title}`, fn:() => go(`#/e/${wid}/${e.id}`) })));
