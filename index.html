@@ -159,6 +159,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet .sfind input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .sheet .sfind-n{font-size:12px;color:var(--sub);flex:none}
 .sheet button[hidden],.sheet h4[hidden]{display:none}
+.sheet .dot{width:18px;height:18px;flex:none}
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:20px;font-size:14px;z-index:32;max-width:90vw;text-align:center}
@@ -292,7 +293,7 @@ function migrate(d){
     w.synopsis = w.synopsis || '';
     w.worldItems = w.worldItems || [];
     if (typeof w.world === 'string'){ if (w.world.trim()) w.worldItems.push({ id:uid(), title:'世界観メモ', body:w.world }); delete w.world; }
-    w.worldItems.forEach((x, k) => { x.cat = x.cat || ''; if (x.color === undefined) x.color = COLORS[(k + 4) % COLORS.length]; x.body = x.body || ''; });
+    w.worldItems.forEach((x, k) => { x.cat = x.cat || ''; x.tags = x.tags || []; if (x.color === undefined) x.color = COLORS[(k + 4) % COLORS.length]; x.body = x.body || ''; });
     w.ideas = (w.ideas || []).map(i => typeof i === 'string' ? { id:uid(), text:i, tags:[], used:false, createdAt:now() } : i);
     w.ideas.forEach(i => { i.tags = i.tags || []; i.epIds = i.epIds || (i.epId ? [i.epId] : []); delete i.epId; });
     w.characters = w.characters || [];
@@ -398,19 +399,48 @@ const dotStyle = c => c ? `background:${c}` : 'background:var(--paper);box-shado
 const dotHtml = t => `<span class="dot ${t.sq ? 'sq' : ''}" style="${dotStyle(t.color)}"></span>`;
 /* v20：部品「色ころころ」：押すたびに 白→赤→…→灰→白 */
 const colorNext = c => { const L = ['', ...COLORS]; return L[(L.indexOf(c || '') + 1) % L.length]; };
+/* v24：部品「色えらび」：印を長押し（約0.45秒）すると色の一覧から選べる。押すだけなら今まで通り次の色へ */
+const COLOR_NAMES = ['赤茶','だいだい','黄土','緑','青緑','青','紫','赤紫','灰'];
+function colorSheet(w, it, sq, after){
+  const sw = c => `<span class="dot ${sq ? 'sq' : ''}" style="${dotStyle(c)}"></span>`;
+  sheet('色をえらぶ', [['', '白（色なし）'], ...COLORS.map((c, k) => [c, COLOR_NAMES[k]])].map(([c, l]) => ({ html:`${sw(c)}${l}`, on:(it.color || '') === c,
+    fn:() => { rec('col:' + it.id); it.color = c; touch(w); saveSoon(); after(); } })));
+}
+function longPress(el, fn){
+  let t = null, sx = 0, sy = 0;
+  const stop = () => { clearTimeout(t); t = null; };
+  el.addEventListener('touchstart', e => { e.stopPropagation(); sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    t = setTimeout(() => { t = null; suppressClickUntil = Date.now() + 500; if (navigator.vibrate) navigator.vibrate(15); fn(); }, 450); }, { passive:true });
+  el.addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientX - sx) > 8 || Math.abs(e.touches[0].clientY - sy) > 8) stop(); }, { passive:true });
+  el.addEventListener('touchend', stop); el.addEventListener('touchcancel', stop);
+  el.addEventListener('mousedown', e => { e.stopPropagation(); t = setTimeout(() => { t = null; suppressClickUntil = Date.now() + 500; fn(); }, 450); });
+  el.addEventListener('mouseup', stop); el.addEventListener('mouseleave', stop);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
 /* v20：部品「分類えらび」：今ある分類から選ぶ／新しく作る／なし */
 function catSheet(w, it, after, find = { q:'' }){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
   const mine = catsOf(it);
   const put = arr => { rec('cat:' + it.id); it.cat = arr.join('、'); touch(w); save(); after(); catSheet(w, it, after, find); };
-  sheet(`分類（いくつでも）：${xName(it)}`, [
+  /* v24：世界観の項目にも人物タグ（it.tags に人物の id） */
+  const ppl = it.tags || (it.tags = []);
+  const togP = id => { rec('xt:' + it.id); const i = ppl.indexOf(id); if (i >= 0) ppl.splice(i, 1); else ppl.push(id); touch(w); save(); after(); catSheet(w, it, after, find); };
+  sheet(`分類・人物タグ：${xName(it)}`, [
+    cats.length ? { head:'分類（いくつでも）' } : null,
     ...cats.map(c => ({ label:`${mine.includes(c) ? '☑' : '☐'} ${c}`, fn:() => put(mine.includes(c) ? mine.filter(x => x !== c) : [...mine, c]) })),
     { label:'＋ 新しい分類を作って付ける', keep:true, fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').replace(/[、,，]/g, ' ').trim(); if (t && !mine.includes(t)) put([...mine, t]); } },
     mine.length ? { label:'分類を全部はずす', keep:true, fn:() => put([]) } : null,
+    w.characters.length ? { head:'人物タグ' } : null,
+    ...w.characters.map(c => ({ label:`${ppl.includes(c.id) ? '☑' : '☐'} ● ${cName(c)}`, fn:() => togP(c.id) })),
   ], '押すたびに付ける・はずすが切り替わります。終わったら「やめる」か外を押してください。', find);
 }
+const pplOf = x => x.tags || [];
 function tagsHtml(w, ids){
   return (ids || []).map(id => tagOf(w, id)).filter(Boolean).map(t => `<span class="tag">${dotHtml(t)}${esc(t.name)}</span>`).join('');
+}
+function catLabel(w, it){
+  const ps = (it.tags || []).map(id => charOf(w, id)).filter(Boolean).map(cName);
+  return [catsOf(it).join('・') || '分類なし', ps.length ? '● ' + ps.join('・') : ''].filter(Boolean).join('　');
 }
 function autoTitle(list, unit){ return `第${list.length + 1}${unit}`; }
 function epLabel(w, ids){
@@ -438,7 +468,7 @@ function sheet(title, items, note, find){
   const s = bg.firstChild;
   items.filter(Boolean).forEach(it => {
     if (it.head){ const h = document.createElement('h4'); h.textContent = it.head; s.appendChild(h); return; }
-    const b = document.createElement('button'); b.textContent = it.label;
+    const b = document.createElement('button'); if (it.html) b.innerHTML = it.html; else b.textContent = it.label;
     if (it.on) b.className = 'on';
     if (it.keep) b.classList.add('keep');
     b.onclick = () => { bg.remove(); it.fn(); };
@@ -1431,8 +1461,9 @@ function paneChars(w, pane){
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addChar" aria-label="人物を追加">＋</button>`);
   pane.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go(`#/c/${w.id}/${b.dataset.c}`));
   pane.querySelectorAll('[data-delch]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delch); save(); paneChars(w, pane); }));
-  pane.querySelectorAll('[data-ccyc]').forEach(b => b.onclick = e => { e.stopPropagation(); const c = charOf(w, b.dataset.ccyc); if (!c) return;
-    rec('col:' + c.id); c.color = colorNext(c.color); touch(w); saveSoon(); b.firstElementChild.setAttribute('style', dotStyle(c.color)); });
+  pane.querySelectorAll('[data-ccyc]').forEach(b => { b.onclick = e => { e.stopPropagation(); const c = charOf(w, b.dataset.ccyc); if (!c) return;
+    rec('col:' + c.id); c.color = colorNext(c.color); touch(w); saveSoon(); b.firstElementChild.setAttribute('style', dotStyle(c.color)); };
+    longPress(b, () => { const c = charOf(w, b.dataset.ccyc); if (c) colorSheet(w, c, false, () => b.firstElementChild.setAttribute('style', dotStyle(c.color))); }); });
   document.getElementById('addChar').onclick = () => {
     rec();
     const c = { id:uid(), name:'', role:'', color:'', body:'' };
@@ -1454,6 +1485,7 @@ function removeTag(w, id){
   w.worldItems = w.worldItems.filter(x => x.id !== id);
   allEpisodes(w).forEach(x => x.e.tags = x.e.tags.filter(t => t !== id));
   w.ideas.forEach(i => i.tags = i.tags.filter(t => t !== id));
+  w.worldItems.forEach(x => x.tags = (x.tags || []).filter(t => t !== id));
   touch(w);
 }
 
@@ -1467,14 +1499,14 @@ function paneWorld(w, pane){
   if (v.sort === 'name') list = [...list].sort((a, b) => xName(a).localeCompare(xName(b), 'ja'));
   if (v.sort === 'name' || v.sort === 'cat') list = [...list].sort((a, b) => xName(a).localeCompare(xName(b), 'ja'));
   const canSort = v.sort === 'manual' && !v.cat;
-  const hay = x => kanaN(`${xName(x)} ${x.title} ${x.cat} ${x.body}`);
+  const hay = x => kanaN(`${xName(x)} ${x.title} ${x.cat} ${x.body} ${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(cName).join(' ')}`);
   const row = x => `<div class="row" data-id="${x.id}" data-q="${esc(hay(x))}">
       <button class="cdot" data-cyc="${x.id}" aria-label="色を変える"><span class="dot sq" style="${dotStyle(x.color)}"></span></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
         <div class="t">${esc(xName(x))}</div>
-        ${catsOf(x).length ? `<div class="m"><span>${esc(catsOf(x).join('・'))}</span></div>` : ''}
+        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsOf(x).length ? `<span>${esc(catsOf(x).join('・'))}</span>` : ''}${tagsHtml(w, pplOf(x))}</div>` : ''}
       </button>
-      <button class="act" data-xcat="${x.id}" aria-label="分類を付ける">${I.tag}</button>
+      <button class="act" data-xcat="${x.id}" aria-label="分類・人物タグを付ける">${I.tag}</button>
       ${delBtn(`data-delx="${x.id}"`)}
     </div>`;
   let listHtml = '';
@@ -1495,8 +1527,9 @@ function paneWorld(w, pane){
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addX" aria-label="項目を追加">＋</button>`);
   pane.querySelectorAll('[data-x]').forEach(b => b.onclick = () => go(`#/x/${w.id}/${b.dataset.x}`));
   pane.querySelectorAll('[data-delx]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delx); save(); paneWorld(w, pane); }));
-  pane.querySelectorAll('[data-cyc]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (!x) return;
-    rec('col:' + x.id); x.color = colorNext(x.color); touch(w); saveSoon(); b.firstElementChild.setAttribute('style', dotStyle(x.color)); });
+  pane.querySelectorAll('[data-cyc]').forEach(b => { b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (!x) return;
+    rec('col:' + x.id); x.color = colorNext(x.color); touch(w); saveSoon(); b.firstElementChild.setAttribute('style', dotStyle(x.color)); };
+    longPress(b, () => { const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (x) colorSheet(w, x, true, () => b.firstElementChild.setAttribute('style', dotStyle(x.color))); }); });
   pane.querySelectorAll('[data-xcat]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xcat); if (x) catSheet(w, x, () => paneWorld(w, pane)); });
   const q = document.getElementById('xq');
   const filt = () => {
@@ -1679,8 +1712,8 @@ function renderTagItem(wid, id, kind){
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
-      <div class="frow">${isChar ? '' : `<button class="pill" id="catBtn">${I.tag}<span id="catName">${esc(catsOf(it).join('・') || '分類なし')}</span> ▾</button>`}
-        <button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色（押すと変わる）</button></div>
+      <div class="frow">${isChar ? '' : `<button class="pill" id="catBtn">${I.tag}<span id="catName">${esc(catLabel(w, it))}</span> ▾</button>`}
+        <button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色（長押しで選ぶ）</button></div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
     foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
@@ -1692,8 +1725,9 @@ function renderTagItem(wid, id, kind){
   const sub = document.getElementById('sub');
   if (sub) sub.addEventListener('input', () => { rec('ts:' + id); it.role = sub.value; touch(w); saveSoon(); });
   document.getElementById('colBtn').onclick = () => { rec('col:' + id); it.color = colorNext(it.color); touch(w); saveSoon(); document.getElementById('colDot').setAttribute('style', dotStyle(it.color)); };
+  longPress(document.getElementById('colBtn'), () => colorSheet(w, it, !isChar, () => document.getElementById('colDot').setAttribute('style', dotStyle(it.color))));
   const cb = document.getElementById('catBtn');
-  if (cb) cb.onclick = () => catSheet(w, it, () => { document.getElementById('catName').textContent = catsOf(it).join('・') || '分類なし'; });
+  if (cb) cb.onclick = () => catSheet(w, it, () => { document.getElementById('catName').textContent = catLabel(w, it); });
   document.getElementById('seeEps').onclick = () => {
     if (!eps.length){ toast('まだこのタグが付いた話はありません'); return; }
     sheet(`「${isChar ? cName(it) : xName(it)}」が出る話`, eps.map(({ c, e }) => ({ label:`${c.title}　${e.title}`, fn:() => go(`#/e/${wid}/${e.id}`) })));
@@ -1767,37 +1801,31 @@ function restoreSpot(sp){
 }
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v23';
+const ROOM_VER = 'v24';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
   const w = newWork(); w.title = `確認部屋 ${ROOM_VER}（消してOK）`;
-  /* 窓の中の検索は、選ぶものが8つ以上のときに出るので、人物を10人入れておく */
-  ['アルス','ベルナ','カイル','ディーナ','エルザ','ファルコ','ハルト','イリス','ジーク','ミナ'].forEach((n, k) =>
+  /* 決定（2026-12-01）：確認部屋には「成功」「失敗」の判定を書かない。試す手順だけ */
+  ['アルス','ベルナ','カイル','ディーナ','エルザ','ファルコ','ハルト','イリス','ジーク','ミナ'].forEach(n =>
     w.characters.push({ id:uid(), name:n, role:'確かめ用の人物', color:'', body:'確かめ用の人物です。' }));
-  ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名・組織','組織'][k].split('・').join('、'), color:'', body:'確かめ用の世界観の項目です。' }));
+  ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名、組織','組織'][k], color:'', body:'確かめ用の世界観の項目です。', tags:k === 0 ? [w.characters[2].id] : [] }));
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　3分で終わります。上から順に試してください。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です。
 
-① タグで絞り込みの窓をさがす
-　左上の ← で作品の画面に戻る →「🏷 タグで絞り込み ▾」を押す。
-　窓の上に「名前でさがす」の欄が出ていれば成功。
-　「かいる」とひらがなで打つ。「カイル」だけ残れば成功。
-　「カイル」を押す → 窓が開き直っても「かいる」が残っていれば成功。「やめる」で閉じる。
+① 世界観に人物タグ
+　← で作品の画面へ →「世界観」タブ。「王都」の行の 🏷 を押す。
+　窓の下のほうに「人物タグ」があり、名前を押すと付けたり外したりできます。
+　付けた人物は、一覧の行に「● 名前」で出ます。世界観の上の検索欄で人物の名前をさがすと、その項目が出ます。
 
-② タグを付ける窓・資料の窓
-　この話の行の 🏷 を押す。同じ検索欄が出て、「じーく」で「ジーク」が出れば成功。
-　（書く画面の「資料」の窓にも同じ欄が出ます）
+② 色を長押しで選ぶ
+　世界観・人物の一覧の左の小さい印を長押し（1秒くらい）。色の一覧から選べます。
+　押すだけなら、今まで通り次の色に変わります。項目の画面の「色」ボタンも同じです。
 
-②の2 人物の一覧・ネタ帳の検索
-　作品の画面の「人物」タブ。上に「さがす（名前・役割・設定）」の欄があり、「ふぁる」で「ファルコ」だけ残れば成功。
-　ネタ帳にも、ネタが8件以上あると「ネタの中をさがす」の欄が出ます。
-　（人物が8人以上のときだけ出ます。世界観の検索も、ひらがな・カタカナを同じに扱うようにしました）
+③ スマホの戻る（◁）
+　作品の画面（どのタブでも）を開いたままアプリを閉じ、もう一度開く。◁ を押すと作品一覧に戻ります。
 
-③ 小さい文字のボタンが押しやすくなったか
-　①で選んだあとに出る「解除」、一覧の上の「選んで削除」を、少し下をねらって押してみる。反応すれば成功。
-
-④ 合わない所があれば、Claudeに一言ください（例：「検索欄はいらない」「8人より少なくても出してほしい」）。
+④ 合わない所があれば、Claudeに一言ください。
 　この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
 `;
   w.chapters[0].episodes.push(ep);
@@ -1816,10 +1844,10 @@ async function addCheckRoom(){
   if (bare && sp && sp.hash && sp.hash !== '#/'){
     history.replaceState(null, '', sp.hash);
     // 戻るボタンで作品一覧へ戻れるよう、一覧を1つ手前に置く
-    if (!sp.hash.startsWith('#/w/')){
-      const wid = sp.hash.split('/')[2];
-      history.replaceState(null, '', `#/w/${wid}`); history.pushState(null, '', sp.hash);
-    }
+    // v24：作品の画面から開いたときも、戻るボタンで作品一覧へ（前はアプリが閉じていた）
+    history.replaceState(null, '', '#/');
+    if (!sp.hash.startsWith('#/w/')){ const wid = sp.hash.split('/')[2]; history.pushState(null, '', `#/w/${wid}`); }
+    history.pushState(null, '', sp.hash);
     route(); requestAnimationFrame(() => restoreSpot(sp));
   } else route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
