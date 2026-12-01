@@ -4,6 +4,7 @@
  A. 選ぶ窓（人物タグ・分類・タグで絞り込み・話/ネタのタグ）で、1つ押す前と後で、ほかのボタンの位置が動かないか
  B. 一覧の行の高さが、印（タグ・分類）が多くても長い名前でもそろっているか
  C. 人物の印に色が出ているか（白以外の人物の印が、背景だけの丸になっていないか）
+ D. 1つの物について選ぶ窓（色など）が、画面の半分より小さく、対象の行が隠れず見えているか（何を変えているか分かるか）
 結果：NG が1つでもあれば終わりで「NG」と出る。スクショは /tmp/bure_*.png
 """
 import asyncio, sys, json
@@ -49,6 +50,22 @@ async def color_test(pg, name, sel):
   total = await pg.evaluate(f"document.querySelectorAll('{sel}').length")
   if total == 0: ng.append(f'C {name}: 色の印が1つも無い')
   elif bad: ng.append(f'C {name}: 色の無い印 {bad}/{total}')
+async def target_test(pg, name, row_sel, opener):
+  await opener(); await pg.wait_for_timeout(300)
+  r = await pg.evaluate(f"""(()=>{{const s=document.querySelector('.sheet');const row=document.querySelector('{row_sel}');if(!s||!row)return null;
+    const a=s.getBoundingClientRect(),b=row.getBoundingClientRect();const top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+    return {{h:a.height,vh:innerHeight,cover:b.bottom>a.top,onTop:row.contains(top)||(row.classList.contains('editing')&&+getComputedStyle(row).zIndex>28),title:s.querySelector('h3')?.textContent||''}}}})()""")
+  await pg.screenshot(path=f'/tmp/bure_{name}.png')
+  if not r: ng.append(f'D {name}: 窓か対象の行が無い')
+  else:
+    if r['h'] > r['vh'] * 0.5: ng.append(f"D {name}: 窓が大きすぎる {round(r['h'])}/{r['vh']}")
+    if r['cover'] or not r['onTop']: ng.append(f'D {name}: 対象の行が窓や影に隠れている')
+  await pg.evaluate("document.querySelectorAll('.sheet-bg').forEach(x=>x.remove());document.querySelectorAll('.editing').forEach(x=>x.classList.remove('editing'))")
+async def longpress(pg, sel):
+  bb = await pg.locator(sel).bounding_box(); cdp = await pg.context.new_cdp_session(pg)
+  x, y = bb['x'] + bb['width']/2, bb['y'] + bb['height']/2
+  await cdp.send('Input.dispatchTouchEvent', {'type':'touchStart','touchPoints':[{'x':x,'y':y}]}); await pg.wait_for_timeout(650)
+  await cdp.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
 async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
@@ -63,6 +80,8 @@ async def main():
       await go('#/w/w1/world'); await pg.wait_for_timeout(400)
       await pg.screenshot(path=f'/tmp/bure_world_{theme}.png', full_page=True)
       await rows_test(pg, f'世界観の行({theme})', '#xlist > .row'); await color_test(pg, f'世界観の人物の印({theme})', '#xlist .m .dot')
+      await target_test(pg, f'色_世界観_{theme}', '#xlist > .row:nth-child(5)', lambda: longpress(pg, '#xlist > .row:nth-child(5) [data-cyc]'))
+      await target_test(pg, f'色_世界観の下の行_{theme}', '#xlist > .row:nth-child(8)', lambda: longpress(pg, '#xlist > .row:nth-child(8) [data-cyc]'))
       await sheet_test(pg, f'人物タグ_{theme}', lambda: pg.locator('[data-xppl]').nth(1).click())
       await sheet_test(pg, f'分類_{theme}', lambda: pg.locator('[data-xcat]').nth(2).click())
       await go('#/w/w1/body'); await pg.wait_for_timeout(400)

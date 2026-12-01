@@ -154,6 +154,12 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet h4{font-size:12px;color:var(--sub);font-weight:500;margin:10px 20px 2px;letter-spacing:.1em}
 .sheet button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 20px;font-size:16px}
 .sheet button:active{background:var(--line)}
+.csheet{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.csheet h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:20px}
+.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 12px 0}
+.sheet .cgrid button{flex-direction:column;justify-content:center;gap:4px;padding:8px 0;border-radius:12px;width:auto;min-height:56px}
+.sheet .cgrid .dot{width:28px;height:28px}.sheet .cgrid small{font-size:11px;color:var(--sub)}
+.sheet .cgrid button.on{background:var(--line)}.sheet .cgrid button.on small{color:var(--accent);font-weight:700}
+.row.editing{outline:2px solid var(--accent);outline-offset:-2px;position:relative;z-index:29;background:var(--paper);pointer-events:none}
 .sheet button:disabled{opacity:.35}
 .sheet .chk + .dot{width:14px;height:14px}
 .sheet button.on{color:var(--accent);font-weight:700}
@@ -409,10 +415,23 @@ const dotHtml = t => `<span class="dot ${t.sq ? 'sq' : ''}" style="${dotStyle(t.
 const colorNext = c => { const L = ['', ...COLORS]; return L[(L.indexOf(c || '') + 1) % L.length]; };
 /* v24：部品「色えらび」：印を長押し（約0.45秒）すると色の一覧から選べる。押すだけなら今まで通り次の色へ */
 const COLOR_NAMES = ['赤茶','だいだい','黄土','緑','青緑','青','紫','赤紫','灰'];
-function colorSheet(w, it, sq, after){
-  const sw = c => `<span class="dot ${sq ? 'sq' : ''}" style="${dotStyle(c)}"></span>`;
-  sheet('色をえらぶ', [['', '白（色なし）'], ...COLORS.map((c, k) => [c, COLOR_NAMES[k]])].map(([c, l]) => ({ html:`${sw(c)}${l}`, on:(it.color || '') === c,
-    fn:() => { rec('col:' + it.id); it.color = c; touch(w); saveSoon(); after(); } })));
+function colorSheet(w, it, sq, after, row){
+  /* v27：窓は小さく（色を横に並べる）。題に何の色かを出し、一覧の行も光らせる（何に色を付けているか見えるように） */
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  const name = sq ? xName(it) : cName(it);
+  const L = [['', '白'], ...COLORS.map((c, k) => [c, COLOR_NAMES[k]])];
+  bg.innerHTML = `<div class="sheet csheet"><h3>色：${esc(name)}</h3><div class="cgrid">${L.map(([c, l]) =>
+    `<button data-c="${c}" class="${(it.color || '') === c ? 'on' : ''}" aria-label="${l}"><span class="dot ${sq ? 'sq' : ''}" style="${dotStyle(c)}"></span><small>${l}</small></button>`).join('')}</div></div>`;
+  const pad = document.createElement('div');
+  const close = () => { bg.remove(); pad.remove(); if (row) row.classList.remove('editing'); };
+  if (row) requestAnimationFrame(() => {   // 行が窓の上に見えるように、画面を送る（下の方の行は、すき間を足して送る）
+    row.classList.add('editing');
+    const sh = bg.firstElementChild.getBoundingClientRect().height, over = row.getBoundingClientRect().bottom - (innerHeight - sh) + 12;
+    if (over > 0){ pad.style.height = over + 'px'; $app.appendChild(pad); window.scrollBy(0, over); }
+  });
+  bg.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { rec('col:' + it.id); it.color = b.dataset.c; touch(w); saveSoon(); after(); close(); });
+  bg.onclick = e => { if (e.target === bg) close(); };
+  document.body.appendChild(bg);
 }
 function longPress(el, fn){
   let t = null, sx = 0, sy = 0;
@@ -1478,7 +1497,7 @@ function paneChars(w, pane){
   pane.querySelectorAll('[data-delch]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delch); save(); paneChars(w, pane); }));
   pane.querySelectorAll('[data-ccyc]').forEach(b => { b.onclick = e => { e.stopPropagation(); const c = charOf(w, b.dataset.ccyc); if (!c) return;
     rec('col:' + c.id); c.color = colorNext(c.color); touch(w); saveSoon(); b.firstElementChild.setAttribute('style', dotStyle(c.color)); };
-    longPress(b, () => { const c = charOf(w, b.dataset.ccyc); if (c) colorSheet(w, c, false, () => b.firstElementChild.setAttribute('style', dotStyle(c.color))); }); });
+    longPress(b, () => { const c = charOf(w, b.dataset.ccyc); if (c) colorSheet(w, c, false, () => b.firstElementChild.setAttribute('style', dotStyle(c.color)), b.closest('.row')); }); });
   document.getElementById('addChar').onclick = () => {
     rec();
     const c = { id:uid(), name:'', role:'', color:'', body:'' };
@@ -1545,7 +1564,7 @@ function paneWorld(w, pane){
   pane.querySelectorAll('[data-delx]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delx); save(); paneWorld(w, pane); }));
   pane.querySelectorAll('[data-cyc]').forEach(b => { b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (!x) return;
     rec('col:' + x.id); x.color = colorNext(x.color); touch(w); saveSoon(); b.firstElementChild.setAttribute('style', dotStyle(x.color)); };
-    longPress(b, () => { const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (x) colorSheet(w, x, true, () => b.firstElementChild.setAttribute('style', dotStyle(x.color))); }); });
+    longPress(b, () => { const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (x) colorSheet(w, x, true, () => b.firstElementChild.setAttribute('style', dotStyle(x.color)), b.closest('.row')); }); });
   pane.querySelectorAll('[data-xppl]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xppl); if (x) pplSheet(w, x, () => paneWorld(w, pane)); });
   pane.querySelectorAll('[data-xcat]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xcat); if (x) catSheet(w, x, () => paneWorld(w, pane)); });
   const q = document.getElementById('xq');
