@@ -209,7 +209,8 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .bulkbar #bdel{min-width:112px}
 .bulkbar button.pri{background:var(--danger);border-color:var(--danger);color:#fff}
 .bulkbar button.pri.armed{box-shadow:0 0 0 3px var(--accent-soft)}
-.selecting .row .act,.selecting .fab,.selecting .chap-head .del,.selecting .add,.selecting .wide-btn{display:none}
+.selecting .row .act{visibility:hidden}   /* v28：選ぶ間も行の形を変えない（右のボタンは見えなくするだけ） */
+.selecting .fab,.selecting .chap-head .del,.selecting .add,.selecting .wide-btn{display:none}
 .selecting main{padding-bottom:160px}
 .row .bchk{margin-right:8px}
 .row .bchk.on{background:var(--danger);border-color:var(--danger)}
@@ -916,7 +917,7 @@ function helpSheet(){
     <br><b>タグで絞り込み</b>：窓のいちばん下の「世界観の分類」を選ぶと、その分類の項目が付いた話・ネタが出ます<br>
     <br><b>作品一覧の「今日の読みもの」</b>：毎朝5時半ごろ、Claudeがえらんだ記事が5本届きます。押すと記事が開き、💡でネタ帳に入れられます。▾でたたむ、⋮で隠す<br>
     <br><b>一覧の「選んで削除」</b>：話・人物・世界観・ネタの一覧の上にあります（作品は作品一覧の ⋮）。押してチェックを付け、「削除」を2回押すとまとめて消えます。↶ 1回で全部戻ります<br>
-    ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える<br>
+    ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える／この話のいちばん最後・最初へ<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
     ・作品一覧の ↓：テキスト・Word・PDF（横書き／縦書き）で書き出す（Word・PDFは試し中）<br>
     ・傍点：文字を選んで押すと《《文字》》になります（カクヨムの書き方）<br>
@@ -1886,6 +1887,9 @@ function renderEpisode(wid, eid, caret){
         pv ? { label:`← 前の話：${lbl(pv)}`, fn:() => { flushSave(); go(`#/e/${wid}/${pv.e.id}`); } } : null,
         nx ? { label:`次の話 →：${lbl(nx)}`, fn:() => { flushSave(); go(`#/e/${wid}/${nx.e.id}`); } } : null,
         fon('goal') ? { label:w.epGoal ? `1話の目標：${fmtN(w.epGoal)}字（変える）` : '1話の目標を決める', fn:() => goalSheet(w, upd) } : null,
+        /* v28：長い話で、いちばん最後・最初へ（なぞって探す、と使う人役3人） */
+        { label:'↓ この話のいちばん最後へ', fn:() => { body.focus(); body.setSelectionRange(body.value.length, body.value.length); body.scrollTop = body.scrollHeight; } },
+        { label:'↑ この話のいちばん最初へ', fn:() => { body.focus(); body.setSelectionRange(0, 0); body.scrollTop = 0; } },
       ], '字数は、空白と改行を数えません。');
     };
     (document.getElementById('findBtn') || {}).onclick = () => findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
@@ -2108,6 +2112,7 @@ async function addCheckRoom(){
 ⑩ 話は前に書いていた所から開く・↶ で飛ばない
 　長い話を下の方まで書いてから一覧に戻り、もう一度開いてください。書いていた所が出ます。
 　「」を押して続けて打ったあと ↶ を1回：「」ごと戻り、画面は先頭に飛びません。
+　長い話のいちばん最後へは、右下の字数（◯字 ▾）→「↓ この話のいちばん最後へ」。
 
 ⑪ 人物の画面から話に付ける
 　人物を開く → 下の「登場する話」→「＋ 話に付ける・はずす」。
