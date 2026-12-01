@@ -629,6 +629,7 @@ function helpSheet(){
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
     ・字数は、空白（全角も）と改行を数えません<br>
+    ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
     ・作品一覧の ↓：テキスト・Word・PDF（横書き／縦書き）で書き出す（Word・PDFは試し中）<br>
     ・傍点：文字を選んで押すと《《文字》》になります（カクヨムの書き方）<br>
@@ -1311,7 +1312,7 @@ function renderEpisode(wid, eid, caret){
     <button class="fbtn" id="findBtn" aria-label="さがす">${I.find}</button>
     <button class="fbtn" id="refBtn" aria-label="資料">${I.book}資料</button>
     <button class="fbtn" id="tateBtn" aria-label="縦書きで見る" style="font-family:var(--serif)">縦</button>
-    <div class="grow">${tagsHtml(w, ep.tags)}</div><span id="cnt"></span>`;
+    <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:12px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
   const { body, ttl, del } = editorShell({ back:`#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
     bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true });
   bindSymbar(body);
@@ -1319,6 +1320,15 @@ function renderEpisode(wid, eid, caret){
   const upd = () => { const c = document.getElementById('cnt'); if (!c) return; const n = count(body.value);
     c.textContent = w.epGoal ? `${fmtN(n)} / ${fmtN(w.epGoal)} 字` : `${fmtN(n)} 字`; c.style.color = w.epGoal && n >= w.epGoal ? 'var(--accent)' : ''; };
   const bindFoot = () => {
+    document.getElementById('cntBtn').onclick = () => { // v12：前の話・次の話・目標（字数を押すと出る）
+      const all = allEpisodes(w), k = all.findIndex(x => x.e.id === ep.id), pv = all[k - 1], nx = all[k + 1];
+      const lbl = x => `${x.c.title}　${x.e.title}`;
+      sheet(`${x.c.title}　${ep.title}（${fmtN(count(body.value))}字）`, [
+        pv ? { label:`← 前の話：${lbl(pv)}`, fn:() => { flushSave(); go(`#/e/${wid}/${pv.e.id}`); } } : null,
+        nx ? { label:`次の話 →：${lbl(nx)}`, fn:() => { flushSave(); go(`#/e/${wid}/${nx.e.id}`); } } : null,
+        { label:w.epGoal ? `1話の目標：${fmtN(w.epGoal)}字（変える）` : '1話の目標を決める', fn:() => goalSheet(w, upd) },
+      ], '字数は、空白と改行を数えません。');
+    };
     document.getElementById('findBtn').onclick = () => findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
     document.getElementById('refBtn').onclick = () => { curRefTags = ep.tags; refSheet(w, ep.tags); };
     document.getElementById('tateBtn').onclick = () => { flushSave(); vertView(ep.title, body.value); };
