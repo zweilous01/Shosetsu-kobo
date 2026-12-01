@@ -138,7 +138,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .fbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 
 /* 下から出るメニュー */
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:28;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--paper);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));max-height:80dvh;overflow-y:auto}
 .sheet h3{font-size:13px;color:var(--sub);font-weight:500;margin:8px 20px 6px}
 .sheet h4{font-size:12px;color:var(--sub);font-weight:500;margin:10px 20px 2px;letter-spacing:.1em}
@@ -149,7 +149,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet .chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
-  padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+  padding:10px 16px;border-radius:20px;font-size:14px;z-index:32;max-width:90vw;text-align:center}
 
 /* v6：部品「記号の帯」 */
 .symbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 8px;border-top:1px solid var(--line);background:var(--bg)}
@@ -164,6 +164,8 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .findbar .n{font-size:12px;color:var(--sub);min-width:44px;text-align:center;white-space:nowrap}
 .findbar button{flex:none;height:40px;min-width:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:14px}
 .findbar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.findbar button.pri.armed{background:var(--danger);border-color:var(--danger)}
+#fhl{position:fixed;z-index:4;pointer-events:none;background:rgba(224,160,40,.35);border-bottom:2px solid var(--accent);border-radius:2px}
 /* v6：部品「縦書きで見る」 */
 .vview{position:fixed;inset:0;z-index:25;background:var(--paper);display:flex;flex-direction:column}
 .vview .vhead{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;background:var(--head);color:var(--head-ink)}
@@ -274,7 +276,8 @@ function migrate(d){
 }
 
 let saveTimer = null;
-function save(){ return dbSet('data', data).then(() => setStatus('✓')).catch(() => setStatus('!')); }
+let loadFailed = false; // 読み込みに失敗したら、空のデータで原稿を上書きしないよう保存を止める
+function save(){ if (loadFailed){ setStatus('!'); return Promise.resolve(); } return dbSet('data', data).then(() => setStatus('✓')).catch(() => setStatus('!')); }
 function saveSoon(){ setStatus('…'); clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; save(); }, 600); }
 function flushSave(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = null; save(); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
@@ -617,7 +620,7 @@ function fontSheet(after){
 }
 function helpSheet(){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v7）</h3><div class="help">
+  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v10）</h3><div class="help">
     <b>本文の画面の下</b><br>
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
     ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）<br>
@@ -625,7 +628,7 @@ function helpSheet(){
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
-    ・作品一覧の ↓：テキスト・PDF（横書き／縦書き）で書き出す（PDFは試し中）<br>
+    ・作品一覧の ↓：テキスト・Word・PDF（横書き／縦書き）で書き出す（Word・PDFは試し中）<br>
     ・傍点：文字を選んで押すと《《文字》》になります（カクヨムの書き方）<br>
     <br><b>作品の画面の右上</b><br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 作品の中をさがす：全部の話・人物・世界観・ネタ・あらすじから。押すとその場所へ飛びます<br>
@@ -661,13 +664,28 @@ function bindSymbar(body){
     else if (x[2]){ text = x[1] + sel + x[2]; caret = sel ? s0 + text.length : s0 + x[1].length; }
     else { text = x[1]; caret = s0 + text.length; }
     body.focus();
+    lastGroup = null; // 記号は1つの「戻す」単位にする
     body.setRangeText(text, s0, s1, 'end');
     body.setSelectionRange(caret, caret);
     body.dispatchEvent(new Event('input', { bubbles:true }));
+    lastGroup = null;
   });
 }
 
 /* ===== v6：部品「本文内検索」（さがす・置きかえる） ===== */
+function markAt(ta, a, len){ // 見つけた言葉の上に印を出す（本文にはカーソルを移さない＝打ち間違いで消えない）
+  const st = getComputedStyle(ta), m = document.createElement('div');
+  ['fontFamily','fontSize','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','borderWidth','boxSizing','wordBreak'].forEach(k => m.style[k] = st[k]);
+  Object.assign(m.style, { position:'absolute', visibility:'hidden', whiteSpace:'pre-wrap', overflowWrap:'break-word', width:ta.clientWidth + 'px', top:0, left:0 });
+  m.textContent = ta.value.slice(0, a); const sp = document.createElement('span'); sp.textContent = ta.value.slice(a, a + len) || '|'; m.appendChild(sp);
+  document.body.appendChild(m); const box = { top:sp.offsetTop, left:sp.offsetLeft, w:sp.offsetWidth, h:sp.offsetHeight }; m.remove();
+  ta.scrollTop = Math.max(0, box.top - ta.clientHeight / 3);
+  let hl = document.getElementById('fhl'); if (!hl){ hl = document.createElement('div'); hl.id = 'fhl'; document.body.appendChild(hl); }
+  const place = () => { const r = ta.getBoundingClientRect(); Object.assign(hl.style, { top:(r.top + box.top - ta.scrollTop) + 'px', left:(r.left + box.left) + 'px', width:box.w + 'px', height:box.h + 'px',
+    display:(box.top - ta.scrollTop < 0 || box.top - ta.scrollTop > ta.clientHeight) ? 'none' : 'block' }); };
+  place(); ta.onscroll = place;
+}
+function clearMark(ta){ const hl = document.getElementById('fhl'); if (hl) hl.remove(); if (ta) ta.onscroll = null; }
 function caretTop(ta, pos){ // 文字の位置が、textarea の上から何pxかを測る（見えない写しで）
   const st = getComputedStyle(ta), m = document.createElement('div');
   ['fontFamily','fontSize','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','borderWidth','boxSizing','wordBreak'].forEach(k => m.style[k] = st[k]);
@@ -676,11 +694,11 @@ function caretTop(ta, pos){ // 文字の位置が、textarea の上から何px�
   document.body.appendChild(m); const t = sp.offsetTop; m.remove(); return t;
 }
 function findBar(body, onReplace){
-  const old = document.getElementById('findbar'); if (old){ old.remove(); return; }
+  const old = document.getElementById('findbar'); if (old){ old.querySelector('#fclose').click(); return; }
   const fb = document.createElement('div'); fb.className = 'findbar'; fb.id = 'findbar';
   fb.innerHTML = `<div class="r"><input id="fq" placeholder="さがす言葉" enterkeyhint="search"><span class="n" id="fn"></span>
-      <button id="fprev" aria-label="前">▲</button><button id="fnext" aria-label="次">▼</button><button id="fclose" aria-label="閉じる">${I.x}</button></div>
-    <div class="r"><input id="fr" placeholder="置きかえる言葉（空なら消す）"><button id="frep">置換</button><button id="fall" class="pri">すべて</button></div>`;
+      <button id="fprev" aria-label="前">▲</button><button id="fnext" aria-label="次">▼</button><button id="fclose" aria-label="さがすのをやめる">完了</button></div>
+    <div class="r"><input id="fr" placeholder="置きかえる言葉（この話の中だけ）"><button id="frep">置換</button><button id="fall" class="pri">すべて</button></div>`;
   body.parentNode.insertBefore(fb, body);
   const q = fb.querySelector('#fq'), r = fb.querySelector('#fr'), n = fb.querySelector('#fn');
   let hits = [], cur = -1;
@@ -692,11 +710,12 @@ function findBar(body, onReplace){
   const show = k => {
     if (!hits.length) return; cur = (k + hits.length) % hits.length; scan();
     const a = hits[cur];
-    body.focus(); body.setSelectionRange(a, a + q.value.length);
-    const y = caretTop(body, a); body.scrollTop = Math.max(0, y - body.clientHeight / 3);
+    body.setSelectionRange(a, a + q.value.length); // 閉じたあと、この場所から書ける
+    markAt(body, a, q.value.length);
   };
   const nearest = () => { const c = body.selectionEnd || 0; const k = hits.findIndex(h => h >= c - q.value.length); return k < 0 ? 0 : k; };
-  q.addEventListener('input', () => { cur = -1; scan(); });
+  q.addEventListener('input', () => { cur = -1; clearMark(body); scan(); });
+  body.addEventListener('input', () => { if (document.getElementById('findbar')){ cur = -1; clearMark(body); scan(); } }); // 本文を書きかえたら番号をやり直す
   q.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); scan(); show(cur < 0 ? nearest() : cur + 1); } });
   ['fprev','fnext','frep','fall'].forEach(id => fb.querySelector('#' + id).addEventListener('pointerdown', e => e.preventDefault()));
   fb.querySelector('#fnext').onclick = () => { scan(); show(cur < 0 ? nearest() : cur + 1); };
@@ -711,11 +730,17 @@ function findBar(body, onReplace){
   };
   fb.querySelector('#fall').onclick = () => {
     scan(); if (!hits.length){ toast('見つかりません'); return; }
-    const k = hits.length; rec();
-    body.value = body.value.split(q.value).join(r.value);
-    onReplace(); cur = -1; scan(); toast(`${k}か所を置きかえました（↶で戻せます）`);
+    const k = hits.length, all = fb.querySelector('#fall');
+    if (!all.classList.contains('armed')){ // 1回目は件数を見せるだけ（押し間違い防止）
+      all.classList.add('armed'); all.textContent = `${k}件を${r.value ? '置換' : '消す'}？`;
+      clearTimeout(all._t); all._t = setTimeout(() => { all.classList.remove('armed'); all.textContent = 'すべて'; }, 3000); return;
+    }
+    clearTimeout(all._t); all.classList.remove('armed'); all.textContent = 'すべて';
+    rec(); body.value = body.value.split(q.value).join(r.value);
+    onReplace(); cur = -1; clearMark(body); scan(); toast(`${k}か所を置きかえました（↶で戻せます）`);
   };
-  fb.querySelector('#fclose').onclick = () => fb.remove();
+  const sb = document.getElementById('symbar'); if (sb) sb.style.display = 'none'; // さがす間は記号の帯をしまって本文を広く
+  fb.querySelector('#fclose').onclick = () => { fb.remove(); clearMark(body); if (sb) sb.style.display = ''; };
   const s0 = body.selectionStart, s1 = body.selectionEnd;
   if (s1 > s0 && s1 - s0 < 40) q.value = body.value.slice(s0, s1);
   q.focus(); scan();
@@ -781,8 +806,8 @@ function workFind(w){
     const out = [];
     allEpisodes(w).forEach(({ c, e }) => { const t = e.body; let i = t.indexOf(k), n = 0, first = i; while (i >= 0){ n++; i = t.indexOf(k, i + k.length); }
       if (n || e.title.includes(k)) out.push({ g:'本文', l:`${c.title}　${e.title}${n ? `（${n}か所）` : ''}`, s:n ? snip(t, first, k.length) : '', go:`#/e/${w.id}/${e.id}`, find:n ? k : null }); });
-    w.characters.forEach(x => { if ((x.name + x.role + x.body).includes(k)) out.push({ g:'人物', l:x.name, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/c/${w.id}/${x.id}` }); });
-    w.worldItems.forEach(x => { if ((x.title + x.cat + x.body).includes(k)) out.push({ g:'世界観', l:x.title, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}` }); });
+    w.characters.forEach(x => { if (((x.name || '') + (x.role || '') + (x.body || '')).includes(k)) out.push({ g:'人物', l:x.name, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/c/${w.id}/${x.id}` }); });
+    w.worldItems.forEach(x => { if (((x.title || '') + (x.cat || '') + (x.body || '')).includes(k)) out.push({ g:'世界観', l:x.title, s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}` }); });
     w.ideas.forEach(x => { if (x.text.includes(k)) out.push({ g:'ネタ帳', l:x.text.trim().slice(0, 30), s:'', go:`#/i/${w.id}/${x.id}` }); });
     if (w.synopsis.includes(k)) out.push({ g:'あらすじ', l:'あらすじ', s:snip(w.synopsis, w.synopsis.indexOf(k), k.length), go:`#/w/${w.id}/synopsis` });
     if (!out.length){ res.innerHTML = '<div class="note">見つかりません</div>'; return; }
@@ -798,6 +823,44 @@ function workFind(w){
   q.addEventListener('input', draw); draw(); q.focus();
 }
 
+/* ===== v10：部品「Word書き出し」（.docx をその場で組み立てる。外には送らない。試し中） ===== */
+function crc32(u8){ let c, t = crc32.t; if (!t){ t = crc32.t = []; for (let n = 0; n < 256; n++){ c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+  c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = t[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files){ // 圧縮しないzip（Wordが読める最小の形）
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const le = (n, b) => { const a = []; for (let i = 0; i < b; i++) a.push((n >>> (8 * i)) & 255); return a; };
+  files.forEach(([name, text]) => {
+    const nb = enc.encode(name), db = enc.encode(text), crc = crc32(db);
+    const head = [0x50,0x4b,3,4, ...le(20,2), ...le(0x800,2), 0,0, 0,0, 0,0x21, ...le(crc,4), ...le(db.length,4), ...le(db.length,4), ...le(nb.length,2), 0,0];
+    parts.push(new Uint8Array(head), nb, db);
+    cen.push(new Uint8Array([0x50,0x4b,1,2, ...le(20,2), ...le(20,2), ...le(0x800,2), 0,0, 0,0, 0,0x21, ...le(crc,4), ...le(db.length,4), ...le(db.length,4), ...le(nb.length,2), 0,0, 0,0, 0,0, 0,0, 0,0,0,0, ...le(off,4)]), nb);
+    off += head.length + nb.length + db.length;
+  });
+  const cs = cen.reduce((a, x) => a + x.length, 0);
+  return new Blob([...parts, ...cen, new Uint8Array([0x50,0x4b,5,6, 0,0, 0,0, ...le(files.length,2), ...le(files.length,2), ...le(cs,4), ...le(off,4), 0,0])],
+    { type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+function exportDocx(w){
+  const x = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const para = (t, style, brk) => `<w:p>${style || brk ? `<w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${brk ? '<w:pageBreakBefore/>' : ''}</w:pPr>` : ''}<w:r><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p>`;
+  let body = para(w.title, 'Title');
+  w.chapters.forEach((c, ci) => {
+    body += para(c.title, 'Heading1', ci > 0);
+    c.episodes.forEach(e => { body += para(e.title, 'Heading2'); e.body.split('\n').forEach(l => body += para(l)); });
+  });
+  const font = '<w:rPr><w:rFonts w:ascii="游明朝" w:eastAsia="游明朝" w:hAnsi="游明朝"/></w:rPr>';
+  const files = [
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['word/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault>${font}</w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:pPr><w:spacing w:before="240"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style></w:styles>`],
+    ['word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1701" w:right="1701" w:bottom="1701" w:left="1701" w:header="851" w:footer="992" w:gutter="0"/></w:sectPr></w:body></w:document>`],
+  ];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(zipStore(files)); a.download = `${w.title}_${stamp()}.docx`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('Wordの形で書き出しました');
+}
+
 /* ===== v8：部品「PDF・印刷」（作品をまとめて1枚のページにし、スマホの印刷機能でPDFにする。試し中） ===== */
 function printWork(w, tate){
   const v = document.createElement('div'); v.className = 'vview printview' + (tate ? ' tate' : '');
@@ -805,8 +868,10 @@ function printWork(w, tate){
   v.innerHTML = `<div class="vhead noprint"><b>${esc(w.title)}（${tate ? '縦書き' : '横書き'}）</b><button class="ibtn" id="pgo" aria-label="印刷" style="width:auto;padding:0 12px;font-size:14px;border-radius:18px;border:1px solid currentColor">印刷・PDFにする</button><button class="ibtn" id="pclose" aria-label="閉じる">${I.x}</button></div>
     <div class="pbody"><h1>${esc(w.title)}</h1>${html}</div>`;
   document.body.appendChild(v); document.body.classList.add('printing');
-  const close = () => { v.remove(); document.body.classList.remove('printing'); };
-  v.querySelector('#pclose').onclick = close;
+  const close = () => { v.remove(); document.body.classList.remove('printing'); window.removeEventListener('popstate', close); };
+  history.pushState({ pview:1 }, '', location.hash);
+  window.addEventListener('popstate', close);
+  v.querySelector('#pclose').onclick = () => history.back();
   v.querySelector('#pgo').onclick = () => { try { window.print(); } catch (e) { toast('このスマホでは印刷の画面を開けませんでした'); } };
 }
 
@@ -834,6 +899,7 @@ function renderHome(){
   $app.querySelectorAll('[data-txt]').forEach(b => b.onclick = () => { const w = findWork(b.dataset.txt);
     sheet(`「${w.title}」を書き出す`, [
       { label:'テキスト（.txt）', fn:() => exportText(w) },
+      { label:'Word（.docx・横書き）', fn:() => exportDocx(w) },
       { label:'PDF・印刷（横書き）', fn:() => printWork(w, false) },
       { label:'PDF・印刷（縦書き）', fn:() => printWork(w, true) },
     ], 'PDFは、開いた画面の「印刷・PDFにする」から、スマホの印刷の画面で「PDFとして保存」を選びます（試し中）。'); });
@@ -850,8 +916,8 @@ function renderHome(){
     { head:'表示' },
     { label:'文字の大きさ', fn:() => fontSheet() },
     { label:'画面の明るさ（明るい・暗い）', fn:themeSheet },
-    { label:prefs.indent ? '改行したら字下げ：オン → オフにする' : '改行したら字下げ：オフ → オンにする（試し中）', fn:() => { prefs.indent = !prefs.indent; savePrefs(); toast(prefs.indent ? '改行すると行の頭に全角の空白が入ります' : '自動の字下げをやめます'); } },
-    { label:prefs.sym ? '記号の帯を隠す' : '記号の帯を出す', fn:() => { prefs.sym = !prefs.sym; savePrefs(); toast(prefs.sym ? '記号の帯を出します' : '記号の帯を隠します'); } },
+    { label:`改行したら字下げ（試し中）：いま${prefs.indent ? 'オン' : 'オフ'}`, fn:() => { prefs.indent = !prefs.indent; savePrefs(); toast(prefs.indent ? '改行すると行の頭に全角の空白が入ります' : '自動の字下げをやめます'); } },
+    { label:`記号の帯：いま${prefs.sym ? '出す' : '隠す'}`, fn:() => { prefs.sym = !prefs.sym; savePrefs(); toast(prefs.sym ? '記号の帯を出します' : '記号の帯を隠します'); } },
     { label:'便利な操作と試し中の機能', fn:helpSheet },
   ], 'バックアップは全作品を1つのファイルにまとめます。こまめに書き出して、Googleドライブなどにも置いておくと安心です。');
   const bk = document.getElementById('bkNow'); if (bk) bk.onclick = exportBackup;
@@ -1037,7 +1103,9 @@ function goalSheet(w, after){
   const set = v => { rec(); w.epGoal = v; touch(w); save(); toast(v ? `1話の目標：${fmtN(v)}字` : '目標をなしにしました'); after(); };
   sheet('1話の目標字数', [
     ...[1000, 2000, 3000, 5000, 10000].map(v => ({ label:`${fmtN(v)} 字`, on:w.epGoal === v, fn:() => set(v) })),
-    { label:'数字を入れる', fn:() => { const t = prompt('1話の目標字数（数字）', w.epGoal || ''); const v = parseInt(String(t || '').replace(/[^0-9０-９]/g, '').replace(/[０-９]/g, d => '０１２３４５６７８９'.indexOf(d)), 10); if (v > 0) set(v); } },
+    { label:'数字を入れる', fn:() => { const t = prompt('1話の目標字数（数字）', w.epGoal || ''); let u = String(t || '').replace(/[０-９]/g, d => '０１２３４５６７８９'.indexOf(d)).replace(/[,，\s字]/g, '');
+      const m = u.match(/^(\d+(?:\.\d+)?)(千|万)?$/); const v = m ? Math.round(parseFloat(m[1]) * (m[2] === '万' ? 10000 : m[2] === '千' ? 1000 : 1)) : 0;
+      if (v > 0) set(v); else if (t) toast('数字で入れてください（例：3000、3千）'); } },
     { label:'目標なし', on:!w.epGoal, fn:() => set(0) },
   ], 'この作品の全部の話で使います。話の一覧に「残り◯字」、書く画面の右下に「◯ / 目標」が出ます。');
 }
@@ -1234,7 +1302,7 @@ function renderEpisode(wid, eid, caret){
   const upd = () => { const c = document.getElementById('cnt'); if (!c) return; const n = count(body.value);
     c.textContent = w.epGoal ? `${fmtN(n)} / ${fmtN(w.epGoal)} 字` : `${fmtN(n)} 字`; c.style.color = w.epGoal && n >= w.epGoal ? 'var(--accent)' : ''; };
   const bindFoot = () => {
-    document.getElementById('findBtn').onclick = () => findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); });
+    document.getElementById('findBtn').onclick = () => findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
     document.getElementById('refBtn').onclick = () => { curRefTags = ep.tags; refSheet(w, ep.tags); };
     document.getElementById('tateBtn').onclick = () => { flushSave(); vertView(ep.title, body.value); };
     document.getElementById('tagBtn').onclick = () => tagSheet(w, ep, () => { touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); upd(); });
@@ -1253,7 +1321,7 @@ function renderEpisode(wid, eid, caret){
   let lastLen = body.value.length;
   body.addEventListener('input', e => {
     // v6：部品「自動字下げ」（試し中・初めはオフ）。改行したら全角の空白を入れ、すぐ「や『を打ったら空白を消す
-    if (prefs.indent){
+    if (prefs.indent && !e.isComposing){
       const c = body.selectionStart, v = body.value;
       if (body.selectionEnd === c && v.length === lastLen + 1 && v[c - 1] === '\n'){ body.setRangeText('　', c, c, 'end'); }
       else if ((v.length === lastLen + 1 || v.length === lastLen + 2) && '「『（'.includes(v[c - 1]) && v[c - 2] === '　' && (c < 3 || v[c - 3] === '\n')){
@@ -1266,7 +1334,7 @@ function renderEpisode(wid, eid, caret){
   ttl.addEventListener('input', () => { rec('et:' + ep.id); ep.title = ttl.value.trim() || '無題'; ep.updatedAt = now(); touch(w); saveSoon(); });
   twoTap(del, () => { rec(); x.c.episodes = x.c.episodes.filter(e => e !== ep); touch(w); save(); go(`#/w/${wid}/body`); });
   if (caret != null) keepCaret(body, caret); else if (!ep.body) body.focus();
-  if (pendingFind){ const k = pendingFind; pendingFind = null; findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); });
+  if (pendingFind){ const k = pendingFind; pendingFind = null; findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
     const q = document.getElementById('fq'); q.value = k; q.dispatchEvent(new Event('input')); document.getElementById('fnext').click(); }
 }
 
@@ -1288,7 +1356,8 @@ function renderTagItem(wid, id, kind){
       <label>色<span class="swatches">${COLORS.map(k => `<button class="sw ${k === it.color ? 'on' : ''}" data-col="${k}" style="background:${k};${isChar ? '' : 'border-radius:7px'}" aria-label="色"></button>`).join('')}</span></label>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
-    foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>` });
+    foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>`, sym:true });
+  bindSymbar(body);
   selectAllIfNew(ttl);
   body.addEventListener('input', () => { rec('tb:' + id); it.body = body.value; touch(w); saveSoon(); });
   ttl.addEventListener('input', () => { rec('tn:' + id); it[nameKey] = ttl.value.trim() || (isChar ? '名前なし' : '無題の項目'); touch(w); saveSoon(); });
@@ -1313,7 +1382,8 @@ function renderIdea(wid, iid, caret){
   const footHtml = () => `<button class="fbtn" id="tagBtn">${I.tag}${it.tags.length || ''}</button>
     <button class="fbtn" id="epBtn" style="max-width:40%;overflow:hidden;text-overflow:ellipsis">${I.page}${esc(epLabel(w, it.epIds) || '話')}</button>
     <div class="grow">${tagsHtml(w, it.tags)}</div><button class="fbtn ${it.used ? 'on' : ''}" id="usedBtn">${it.used ? '✓ 使った' : '使った'}</button>`;
-  const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'ネタの中身', foot:footHtml() });
+  const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'ネタの中身', foot:footHtml(), sym:true });
+  bindSymbar(body);
   const foot = document.querySelector('.foot');
   const bindFoot = () => {
     document.getElementById('tagBtn').onclick = () => tagSheet(w, it, () => { touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); });
@@ -1330,7 +1400,7 @@ function renderIdea(wid, iid, caret){
 function route(keep){
   flushSave();
   const ta = document.getElementById('body'), caret = keep && ta ? ta.selectionStart : null, sy = window.scrollY;
-  document.querySelectorAll('.sheet-bg,.ghost').forEach(x => x.remove());
+  document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl').forEach(x => x.remove()); document.body.classList.remove('printing');
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
   const same = h === lastHash; lastHash = h;
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
@@ -1369,15 +1439,16 @@ function restoreSpot(sp){
 }
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v7';
+const ROOM_VER = 'v10';
 async function addCheckRoom(){
+  if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
   const w = newWork(); w.title = `確認部屋 ${ROOM_VER}（消してOK）`;
   const c1 = { id:uid(), name:'ミナ', role:'確かめ用の人物', color:COLORS[5], body:'書きながら「資料」ボタンで、この設定が見えれば成功です。' };
   w.characters.push(c1);
   w.worldItems.push({ id:uid(), title:'灯台の町', cat:'地名', color:COLORS[2], body:'確かめ用の世界観の項目です。' });
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [c1.id];
-  ep.body = `確認部屋 ${ROOM_VER}　5分で終わります。下から順に試してください。
+  ep.body = `確認部屋 ${ROOM_VER}　5分で終わります。上から順に試してください。
 
 ① 記号の帯（画面の下、キーボードの上）
 　ここ→　←にカーソルを置いて「「」」を押す。カギカッコの中にカーソルが入れば成功。
@@ -1402,10 +1473,17 @@ async function addCheckRoom(){
 ⑥ 作品の中をさがす
 　左上の ← で作品の画面に戻り、右上の虫めがねを押して「ミナ」と入れる。本文・人物の両方が出て、押すとそこへ飛べれば成功。
 
-⑦ 画面の明るさ・字下げ（試してみたい人だけ）
+⑦ 1話の目標字数
+　作品の画面の「本文」タブ →「1話の目標を決める」→「1,000字」。話の一覧に（残り◯◯）、この画面の右下に「◯ / 1,000 字」が出れば成功。
+
+⑧ 書き出し（Word・PDF）
+　作品一覧で、この作品の ↓ →「Word」。ファイルが保存され、Word（またはGoogleドキュメント）で開ければ成功。
+　「PDF・印刷（縦書き）」→「印刷・PDFにする」→ スマホの画面で「PDFとして保存」が選べれば成功（ここはこちらで確かめられていません）。
+
+⑨ 画面の明るさ・字下げ（試してみたい人だけ）
 　作品一覧の ⋮ →「画面の明るさ」「改行したら字下げ」。
 
-⑧ 合わない所があれば、Claudeに一言ください（例：「記号の帯がじゃま」「ルビは別の書き方がいい」）。
+⑩ 合わない所があれば、Claudeに一言ください（例：「記号の帯がじゃま」「ルビは別の書き方がいい」）。
 　この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
 `;
   w.chapters[0].episodes.push(ep);
@@ -1414,7 +1492,7 @@ async function addCheckRoom(){
 }
 
 (async () => {
-  try { data = await dbGet('data'); } catch (e) { alert('データを読み込めませんでした：' + e); }
+  try { data = await dbGet('data'); } catch (e) { loadFailed = true; alert('データを読み込めませんでした。原稿を守るため、このまま保存はしません。アプリを開き直してください。\n' + e); }
   const wasOld = data && data.version !== 4;
   data = migrate(data);
   if (wasOld) await save();
