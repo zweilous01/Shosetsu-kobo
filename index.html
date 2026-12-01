@@ -12,7 +12,7 @@
 :root{
   --bg:#f6f3ec; --paper:#fffdf8; --ink:#2b2a27; --sub:#7a766c; --line:#e3ddd0;
   --accent:#8a3b2e; --accent-soft:#f1e3dc; --warn:#b5651d; --warn-soft:#fbeedd; --danger:#c0392b;
-  --head:#3b3a36; --head-ink:#f6f3ec;
+  --head:#3b3a36; --head-ink:#f6f3ec; --snack:#f2b6a2;
   --serif:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;
   --sans:system-ui,-apple-system,"Noto Sans JP","Hiragino Sans",sans-serif;
 }
@@ -20,13 +20,13 @@
   :root:not([data-theme="light"]){
     --bg:#1c1b19; --paper:#24231f; --ink:#e8e4da; --sub:#9b968a; --line:#36342f;
     --accent:#e08a74; --accent-soft:#3a2924; --warn:#e3a35e; --warn-soft:#3a2e20; --danger:#ff7b6b;
-    --head:#141311; --head-ink:#e8e4da;
+    --head:#141311; --head-ink:#e8e4da; --snack:#8a3b2e;
   }
 }
 :root[data-theme="dark"]{
     --bg:#1c1b19; --paper:#24231f; --ink:#e8e4da; --sub:#9b968a; --line:#36342f;
     --accent:#e08a74; --accent-soft:#3a2924; --warn:#e3a35e; --warn-soft:#3a2e20; --danger:#ff7b6b;
-    --head:#141311; --head-ink:#e8e4da;
+    --head:#141311; --head-ink:#e8e4da; --snack:#8a3b2e;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overscroll-behavior-x:none}
@@ -109,7 +109,7 @@ header .del.armed{background:var(--danger)}
 
 /* タグ（人物は丸、世界観は四角） */
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
-.dot.sq{border-radius:2px}
+.dot.sq{border-radius:1.5px;transform:rotate(45deg) scale(.82)}   /* v28：世界観の印は ◆（白い四角がチェック欄に見える、と使う人役3人・仮） */
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px 2px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;border:1px solid var(--line);background:var(--paper);font-size:13px}
@@ -171,6 +171,12 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet button[hidden],.sheet h4[hidden]{display:none}
 .sheet .dot{width:18px;height:18px;flex:none}
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
+.sheet button.done{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));justify-content:center;color:var(--accent);font-weight:600;background:var(--paper);border-top:1px solid var(--line);margin-top:4px}
+.toast.snack{display:flex;align-items:center;gap:14px;text-align:left;padding:6px 6px 6px 16px}
+.toast.snack button{color:var(--snack);font-weight:700;padding:8px 10px;min-height:36px;white-space:nowrap}
+.selecting .row .cdot{display:none}
+.chk:not(.on){color:transparent}   /* v28：暗い画面で、付いていないチェックにも ✓ が見えていた */
+.toast.snack{white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
   padding:10px 16px;border-radius:20px;font-size:14px;z-index:32;max-width:90vw;text-align:center}
 
@@ -232,6 +238,20 @@ textarea.body{font-size:var(--fs,17px)}
   body.printing .printview h2{break-before:page}
 }
 .help{padding:0 20px 12px;font-size:14px;line-height:1.8}
+/* v28：部品「分類の色」：分類の印は 🏷 の形（色なし＝白抜き） */
+.cmark{display:inline-flex;flex:none;width:12px;height:12px;color:var(--c,var(--sub))}
+.cmark svg{width:100%;height:100%;fill:var(--c,var(--paper));stroke:var(--c,var(--sub));stroke-width:2.5;stroke-linejoin:round}
+.cmark.big{width:18px;height:18px}.sheet .cgrid .cmark.big{width:28px;height:28px}
+.ctag{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--ink)}
+.pill .cmark{width:14px;height:14px}#catName{display:inline-flex;gap:6px;align-items:center}
+/* v28：部品「気になる」🐞 */
+.bugin{margin:0 16px 8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.bugscr{font-size:12px;color:var(--sub)}.bugscr b{color:var(--ink);font-weight:600}
+.bugin textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 10px;font-size:16px;line-height:1.5;resize:none;outline:none}
+.sheet .bugin button.pri{width:auto;align-self:flex-end;justify-content:center;background:var(--accent);color:#fff;border-radius:10px;padding:10px 20px;font-size:15px}
+.bugrow{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 20px;border-top:1px solid var(--line)}
+.bugtx{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-all}.bugtx small{display:block;font-size:11px;color:var(--sub)}
+.sheet .bugrow .act{width:40px;padding:0;justify-content:center}.sheet .bugrow .del.armed{width:auto;padding:0 12px}
 .help b{color:var(--accent)}
 </style>
 </head>
@@ -310,6 +330,7 @@ function migrate(d){
     w.ideas.forEach(i => { i.tags = i.tags || []; i.epIds = i.epIds || (i.epId ? [i.epId] : []); delete i.epId; });
     w.characters = w.characters || [];
     w.epGoal = w.epGoal || 0;
+    if (!w.catColors || typeof w.catColors !== 'object') w.catColors = {};   // v28：分類ごとの色（古いデータは無し＝全部白）
   });
   /* v25：決定（2026-12-01）：世界観の色は今あるものも全部白に。1回だけ（d.whiteWorld の印）。文章には触れない */
   if (!d.whiteWorld){ d.works.forEach(w => w.worldItems.forEach(x => { x.color = ''; })); d.whiteWorld = 1; }
@@ -380,10 +401,12 @@ function workChars(w){ return allEpisodes(w).reduce((a, x) => a + count(x.e.body
 function findWork(id){ return data.works.find(w => w.id === id); }
 function touch(w){ w.updatedAt = now(); }
 function setStatus(t){ const el = document.getElementById('status'); if (el) el.textContent = t; }
-function toast(t){
+function toast(t, undoable){
   document.querySelectorAll('.toast').forEach(x => x.remove());
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
-  document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
+  /* v28：消したあとのお知らせに「元に戻す」（Gmail・Android の形。↶と同じ動き） */
+  if (undoable){ d.classList.add('snack'); const b = document.createElement('button'); b.textContent = '元に戻す'; b.onclick = () => { d.remove(); undo(); }; d.appendChild(b); }
+  document.body.appendChild(d); setTimeout(() => d.remove(), undoable ? 5000 : 2200);
 }
 const go = h => { location.hash = h; };
 function charOf(w, id){ return w.characters.find(c => c.id === id); }
@@ -397,6 +420,17 @@ function xName(x){
 }
 /* v22：分類は複数OK（「、」でつないで cat に入れる。古いデータ・古い版のバックアップもそのまま読める） */
 const catsOf = x => (x.cat || '').split(/[、,，]/).map(c => c.trim()).filter(Boolean);
+/* v28：部品「分類の色」：分類ごとに色（w.catColors[分類名]）。印は 🏷 の形（人物＝丸・世界観の項目＝四角 と見分ける）。どの画面でも同じ印 */
+const catCol = (w, c) => (w.catColors || {})[c] || '';
+const catMark = (w, c, big) => `<span class="cmark ${big ? 'big' : ''}" data-cm="${esc(c)}" style="${catCol(w, c) ? `--c:${catCol(w, c)}` : ''}"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/></svg></span>`;
+const catChip = (w, c) => `<span class="ctag">${catMark(w, c)}${esc(c)}</span>`;
+const catsHtml = (w, x) => catsOf(x).map(c => catChip(w, c)).join('') || '';
+function catColorSheet(w, after){
+  const cats = [...new Set(w.worldItems.flatMap(catsOf))];
+  sheet('分類の色（押すと色の一覧）', cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${catCol(w, c) ? COLOR_NAMES[COLORS.indexOf(catCol(w, c))] || '' : '白'}</span>`,
+    fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ if (v) w.catColors[c] = v; else delete w.catColors[c]; } }, 'cat', () => { after && after(); catColorSheet(w, after); }) })),
+    cats.length ? '分類の印（🏷の形）の色です。一覧の行・🏷の窓・並び・分類の窓で同じ色になります。' : 'まだ分類がありません。世界観の行の 🏷 から分類を作ると、ここで色を選べます。');
+}
 /* v22：人物の名前が空（や古い「新しい人物」）なら、設定の書き出しを名前の代わりに */
 const C_DEFAULT = ['新しい人物', '名前なし'];
 function cName(c){
@@ -418,10 +452,11 @@ const COLOR_NAMES = ['赤茶','だいだい','黄土','緑','青緑','青','紫'
 function colorSheet(w, it, sq, after, row){
   /* v27：窓は小さく（色を横に並べる）。題に何の色かを出し、一覧の行も光らせる（何に色を付けているか見えるように） */
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  const name = sq ? xName(it) : cName(it);
+  const name = it.label || (sq ? xName(it) : cName(it));
+  const mk = c => sq === 'cat' ? `<span class="cmark big" style="${c ? `--c:${c}` : ''}"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/></svg></span>` : `<span class="dot ${sq ? 'sq' : ''}" style="${dotStyle(c)}"></span>`;
   const L = [['', '白'], ...COLORS.map((c, k) => [c, COLOR_NAMES[k]])];
   bg.innerHTML = `<div class="sheet csheet"><h3>色：${esc(name)}</h3><div class="cgrid">${L.map(([c, l]) =>
-    `<button data-c="${c}" class="${(it.color || '') === c ? 'on' : ''}" aria-label="${l}"><span class="dot ${sq ? 'sq' : ''}" style="${dotStyle(c)}"></span><small>${l}</small></button>`).join('')}</div></div>`;
+    `<button data-c="${c}" class="${(it.color || '') === c ? 'on' : ''}" aria-label="${l}">${mk(c)}<small>${l}</small></button>`).join('')}</div></div>`;
   const pad = document.createElement('div');
   const close = () => { bg.remove(); pad.remove(); if (row) row.classList.remove('editing'); };
   if (row) requestAnimationFrame(() => {   // 行が窓の上に見えるように、画面を送る（下の方の行は、すき間を足して送る）
@@ -450,9 +485,10 @@ function catSheet(w, it, after, find = { q:'' }){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
   const put = arr => { rec('cat:' + it.id); it.cat = arr.join('、'); touch(w); save(); after(); };
   sheet(`分類（いくつでも）：${xName(it)}`, [
-    ...cats.map(c => ({ stay:true, get:() => ({ html:chkHtml(catsOf(it).includes(c), '', c) }), fn:() => { const m = catsOf(it); put(m.includes(c) ? m.filter(x => x !== c) : [...m, c]); } })),
+    ...cats.map(c => ({ stay:true, get:() => ({ html:chkHtml(catsOf(it).includes(c), catMark(w, c, true), c) }), fn:() => { const m = catsOf(it); put(m.includes(c) ? m.filter(x => x !== c) : [...m, c]); } })),
     { label:'＋ 新しい分類を作って付ける', keep:true, fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').replace(/[、,，]/g, ' ').trim(); const m = catsOf(it); if (t && !m.includes(t)){ put([...m, t]); catSheet(w, it, after, find); } } },
     { stay:true, keep:true, get:() => ({ label:'分類を全部はずす', off:!catsOf(it).length }), fn:() => put([]) },
+    cats.length ? { keep:true, label:'🎨 分類の色を変える', fn:() => catColorSheet(w, after) } : null,
   ], '押すたびに付ける・はずすが切り替わります。終わったら「やめる」か外を押してください。', find);
 }
 /* v25：部品「人物タグ」（👤）：世界観の項目に、人物ページにいる人物を付ける（it.tags に人物の id）。分類（🏷）とは別の窓 */
@@ -484,7 +520,7 @@ const delBtn = attr => `<button class="act del" ${attr} aria-label="削除">${I.
 function twoTap(btn, fn){
   btn.onclick = e => {
     e.stopPropagation();
-    if (btn.classList.contains('armed')){ clearTimeout(btn._t); fn(); toast('削除しました（↶で戻せます）'); return; }
+    if (btn.classList.contains('armed')){ clearTimeout(btn._t); fn(); toast('削除しました', true); return; }
     document.querySelectorAll('.del.armed').forEach(b => { b.classList.remove('armed'); b.innerHTML = I.x; });
     btn.classList.add('armed'); btn.textContent = '削除';
     btn._t = setTimeout(() => { btn.classList.remove('armed'); btn.innerHTML = I.x; }, 3000);
@@ -506,7 +542,10 @@ function sheet(title, items, note, find){
     b.onclick = () => { if (it.stay){ it.fn(); s.querySelectorAll('button').forEach(x => x._paint && x._paint()); } else { bg.remove(); it.fn(); } };
     s.appendChild(b);
   });
-  const c = document.createElement('button'); c.textContent = 'やめる'; c.style.color = 'var(--sub)'; c.classList.add('keep');
+  /* v28：押してもその場で切り替わる窓（stay）は、下に「完了」をいつも見せる（なぞらなくても見える・「やめる」だと付けた物が取り消されそうで怖い、と使う人役3人） */
+  const stayS = items.some(it => it && it.stay);
+  const c = document.createElement('button'); c.textContent = stayS ? '完了' : 'やめる'; c.classList.add('keep');
+  if (stayS) c.classList.add('done'); else c.style.color = 'var(--sub)';
   c.onclick = () => bg.remove(); s.appendChild(c);
   if (find) sheetFind(s, find);
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
@@ -540,16 +579,17 @@ function sheetFind(s, find){
 
 /* 部品「タグ選び」：人物と世界観の項目から、チェックを付けたり外したり */
 function tagSheet(w, target, onChange){
+  const tname = target.text !== undefined ? `ネタ「${(target.text || '').trim().slice(0, 12) || '空のメモ'}」` : (() => { const x = findEp(w, target.id); return x ? `${x.c.title} ${x.e.title}` : (target.title || ''); })();
   const bg = document.createElement('div'); bg.className = 'sheet-bg'; const find = { q:'' };
   const opt = t => `<button data-id="${t.id}"><span class="chk ${target.tags.includes(t.id) ? 'on' : ''}">✓</span>${dotHtml(t)}${esc(t.name)}</button>`;
   const draw = () => {
     const st = bg.firstElementChild ? bg.firstElementChild.scrollTop : 0;   // v26：押しても窓の位置を動かさない
     const chars = w.characters.map(c => tagOf(w, c.id)), worlds = w.worldItems.map(x => tagOf(w, x.id));
-    bg.innerHTML = `<div class="sheet"><h3>タグ</h3>
+    bg.innerHTML = `<div class="sheet"><h3>タグ：${esc(tname)}</h3>
       ${chars.length || worlds.length ? '' : '<div class="note">まだタグがありません。「人物」「世界観」タブで追加すると、ここで選べます。</div>'}
       ${chars.length ? `<h4>人物</h4>${chars.map(opt).join('')}` : ''}
       ${worlds.length ? `<h4>世界観</h4>${worlds.map(opt).join('')}` : ''}
-      <button id="done" class="keep" style="justify-content:center;color:var(--accent);font-weight:600">完了</button></div>`;
+      <button id="done" class="keep done">完了</button></div>`;
     sheetFind(bg.firstElementChild, find); bg.firstElementChild.scrollTop = st;
     bg.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
       rec();
@@ -573,7 +613,7 @@ function epSheet(w, it, onChange){
     bg.innerHTML = `<div class="sheet"><h3>このネタを使う話（いくつでも選べます）</h3>
       ${linked.length ? `<h4>開く</h4>${linked.map(({ c, e }) => `<button data-open="${e.id}">→ ${esc(c.title)}　${esc(e.title)}</button>`).join('')}` : ''}
       ${w.chapters.map(c => `<h4>${esc(c.title)}</h4>${c.episodes.map(e => `<button data-id="${e.id}"><span class="chk ${it.epIds.includes(e.id) ? 'on' : ''}">✓</span>${esc(e.title)}</button>`).join('') || '<div class="note">話がありません</div>'}`).join('')}
-      <button id="done" style="justify-content:center;color:var(--accent);font-weight:600">完了</button></div>`;
+      <button id="done" class="keep done">完了</button></div>`;
     bg.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
       rec(); const id = b.dataset.id, i = it.epIds.indexOf(id);
       if (i >= 0) it.epIds.splice(i, 1); else it.epIds.push(id);
@@ -832,6 +872,69 @@ function helpSheet(){
 }
 
 
+/* ===== v28：部品「気になる」🐞（⋮ から。今の画面の名前が自動で入り、一言打つだけでこの端末にたまる。一覧をコピーしてClaudeに貼れる）
+   形は仮（ポケカの🐞をこの回は見られなかったため、よくある「不具合メモ」の形：画面名・時刻・一言・一覧をコピー）。原稿のデータとは別（バックアップに入らない） */
+const APP_VER = 'v28';
+const BUG_KEY = 'kobo-kininaru';
+function bugList(){ try { return JSON.parse(localStorage.getItem(BUG_KEY) || '[]'); } catch { return []; } }
+function bugSave(l){ try { localStorage.setItem(BUG_KEY, JSON.stringify(l)); return true; } catch { return false; } }
+function screenName(){
+  const p = location.hash.replace(/\?.*$/, '').replace(/^#\/?/, '').split('/'), w = p[1] ? findWork(p[1]) : null;
+  const TABN = Object.fromEntries(ALL_TABS);
+  if (p[0] === 'w' && w) return `作品の画面・${TABN[p[2]] || '本文'}タブ`;
+  if (p[0] === 'e' && w){ const x = findEp(w, p[2]); return x ? `本文「${x.c.title} ${x.e.title}」` : '本文'; }
+  if (p[0] === 'c' && w){ const c = charOf(w, p[2]); return c ? `人物「${cName(c)}」` : '人物'; }
+  if (p[0] === 'x' && w){ const x = w.worldItems.find(y => y.id === p[2]); return x ? `世界観「${xName(x)}」` : '世界観'; }
+  if (p[0] === 'i' && w) return 'ネタ';
+  return '作品一覧';
+}
+function bugCopyText(l){
+  return `小説工房 ${APP_VER}　気になる一覧（${l.length}件）\n` + l.slice().reverse().map(b => `・${fmtDate(b.t)}［${b.scr}］${b.text}`).join('\n');
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch { return false; }
+}
+function bugSheet(scr){
+  scr = scr || screenName();
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  const draw = () => {
+    const l = bugList();
+    bg.innerHTML = `<div class="sheet bugsheet"><h3>🐞 気になる（この端末にためる）</h3>
+      <div class="bugin"><div class="bugscr">画面：<b>${esc(scr)}</b></div>
+        <textarea id="bugT" rows="2" placeholder="気になったことを一言（例：押したら窓の高さが変わった）"></textarea>
+        <button id="bugAdd" class="pri">ためる</button></div>
+      <h4>ためた分（${l.length}件）</h4>
+      ${l.length ? l.map((b, k) => `<div class="bugrow"><div class="bugtx"><small>${fmtDate(b.t)}［${esc(b.scr)}］</small>${esc(b.text)}</div>${delBtn(`data-bdel="${k}"`)}</div>`).join('') : '<div class="note">まだありません。上に一言打って「ためる」を押すと、ここにたまります。</div>'}
+      <button id="bugCopy" class="keep" ${l.length ? '' : 'disabled'}>📋 気になる一覧をコピー</button>
+      <button id="bugClose" class="keep" style="color:var(--sub)">閉じる</button></div>`;
+    const t = bg.querySelector('#bugT');
+    bg.querySelector('#bugAdd').onclick = () => {
+      const v = t.value.trim(); if (!v){ t.focus(); return; }
+      const L = bugList(); L.unshift({ t:now(), scr, text:v });
+      if (!bugSave(L)){ toast('ためられませんでした（端末の保存場所がいっぱいかも）'); return; }
+      bg.remove(); toast(`🐞 ためました（${L.length}件）。⋮→気になる で見られます`);
+    };
+    bg.querySelector('#bugCopy').onclick = async () => { const ok = await copyText(bugCopyText(bugList())); toast(ok ? 'コピーしました。Claudeとのチャットに貼り付けてください' : 'コピーできませんでした'); };
+    bg.querySelector('#bugClose').onclick = () => bg.remove();
+    bg.querySelectorAll('[data-bdel]').forEach(b => twoTapQuiet(b, () => { const L = bugList(); L.splice(+b.dataset.bdel, 1); bugSave(L); const keep = t.value; draw(); bg.querySelector('#bugT').value = keep; }));
+  };
+  draw();
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  document.body.appendChild(bg);
+  setTimeout(() => { const t = bg.querySelector('#bugT'); if (t) t.focus(); }, 50);
+}
+/* 2回押し（お知らせなし版）：気になるメモを消すとき用。原稿ではないので↶には入れない */
+function twoTapQuiet(btn, fn){
+  btn.onclick = e => {
+    e.stopPropagation();
+    if (btn.classList.contains('armed')){ clearTimeout(btn._t); fn(); return; }
+    btn.classList.add('armed'); btn.textContent = '削除';
+    btn._t = setTimeout(() => { btn.classList.remove('armed'); btn.innerHTML = I.x; }, 3000);
+  };
+}
+const bugItem = () => ({ label:`🐞 気になる（一言メモ${bugList().length ? `・${bugList().length}件` : ''}）`, fn:() => bugSheet() });
+
 /* ===== v16：部品「選んで削除」（一覧でチェックを付けて、まとめて消す。↶で1回で戻せる） ===== */
 const BULK_KEYS = ['delw','dele','delch','delx','deli'];
 const bulkLink = () => `<button class="link" data-bulk>選んで削除</button>`;
@@ -882,7 +985,7 @@ function bulkSelect(root){
       else if (kind === 'deli') w.ideas = w.ideas.filter(i => i.id !== id);
     });
     if (w) touch(w);
-    save(); endBulk(); route(true); toast(`${n}件を削除しました（↶で戻せます）`);
+    save(); endBulk(); route(true); toast(`${n}件を削除しました`, true);
   };
   upd(); toast('消したいものを押してチェックを付けます');
 }
@@ -890,6 +993,7 @@ function bulkSelect(root){
 /* ===== v14：部品「書く画面のメニュー」（右上の ⋮） ===== */
 function editorMenu(delLabel){
   sheet('メニュー', [
+    bugItem(),
     { head:'表示（この端末だけ）' },
     { label:'文字の大きさ', fn:() => fontSheet() },
     { label:'画面の明るさ（明るい・暗い）', fn:themeSheet },
@@ -1178,6 +1282,7 @@ function renderHome(){
     rec(); const w = newWork(); data.works.push(w); save(); go(`#/w/${w.id}`);
   };
   document.getElementById('menu').onclick = () => sheet('メニュー', [
+    bugItem(),
     { label:'バックアップを書き出す', fn:exportBackup },
     { label:'バックアップを読み込む', fn:importBackup },
     { label:'読み込み前の状態に戻す', fn:restoreBeforeImport },
@@ -1266,6 +1371,7 @@ function renderWork(wid, tab){
         <span class="status" id="status"></span>
         <button class="ibtn" id="wfind" aria-label="作品の中をさがす">${I.find}</button>
         ${undoBtns()}
+        <button class="ibtn" id="wmenu" aria-label="メニュー">${I.menu}</button>
       </header>
       <nav class="tabs"><span class="tab-ind"></span>${TABS.map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</nav>
     </div>
@@ -1273,6 +1379,7 @@ function renderWork(wid, tab){
   bindUndo();
   document.getElementById('back').onclick = () => go('#/');
   document.getElementById('wfind').onclick = () => workFind(w);
+  document.getElementById('wmenu').onclick = () => editorMenu();   // v28：作品の画面にも ⋮（どの画面にもメニュー・当たり前の形 #1）
   const ttl = document.getElementById('wttl');
   ttl.addEventListener('input', () => { rec('wt:' + w.id); w.title = ttl.value.trim() || '無題の作品'; touch(w); saveSoon(); });
   $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => switchTab(w, b.dataset.tab));
@@ -1538,7 +1645,7 @@ function paneWorld(w, pane){
       <button class="cdot" data-cyc="${x.id}" aria-label="色を変える"><span class="dot sq" style="${dotStyle(x.color)}"></span></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
         <div class="t">${esc(xName(x))}</div>
-        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsOf(x).length ? `<span>${esc(catsOf(x).join('・'))}</span>` : ''}${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</span>`).join('')}</div>` : ''}
+        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsHtml(w, x)}${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</span>`).join('')}</div>` : ''}
       </button>
       <button class="act" data-xppl="${x.id}" aria-label="人物タグを付ける">${I.person}</button>
       <button class="act" data-xcat="${x.id}" aria-label="分類を付ける">${I.tag}</button>
@@ -1549,7 +1656,7 @@ function paneWorld(w, pane){
     let cur = null;
     const groups = [...cats].sort((a, b) => a.localeCompare(b, 'ja')).filter(c => !v.cat || c === v.cat).map(c => [c, list.filter(x => catsOf(x).includes(c))]);
     const none = list.filter(x => !catsOf(x).length); if (none.length && !v.cat) groups.push(['分類なし', none]);
-    listHtml = groups.filter(g => g[1].length).map(([c, xs]) => `<div class="grp" data-grp>${esc(c)}</div>` + xs.map(row).join('')).join(''); // 分類が2つある項目は両方に出る
+    listHtml = groups.filter(g => g[1].length).map(([c, xs]) => `<div class="grp" data-grp>${c === '分類なし' ? '' : catMark(w, c)} ${esc(c)}</div>` + xs.map(row).join('')).join(''); // 分類が2つある項目は両方に出る
   } else listHtml = list.map(row).join('');
   const sortName = { manual:'手動', cat:'分類順', name:'名前順' }[v.sort];
   pane.innerHTML = w.worldItems.length ? `
@@ -1582,7 +1689,9 @@ function paneWorld(w, pane){
     ...[['manual','手動（長押しで並べ替え）'],['cat','分類ごと'],['name','名前順']].map(([k, l]) => ({ label:l, on:v.sort === k, fn:() => { v.sort = k; paneWorld(w, pane); } })),
     cats.length ? { head:'分類で絞り込み' } : null,
     cats.length ? { label:'すべて', on:!v.cat, fn:() => { v.cat = null; paneWorld(w, pane); } } : null,
-    ...cats.map(c => ({ label:c, on:v.cat === c, fn:() => { v.cat = c; paneWorld(w, pane); } })),
+    ...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span>`, on:v.cat === c, fn:() => { v.cat = c; paneWorld(w, pane); } })),
+    cats.length ? { head:'色' } : null,
+    cats.length ? { label:'🎨 分類の色を変える', fn:() => catColorSheet(w, () => paneWorld(w, pane)) } : null,
   ]);
   document.getElementById('addX').onclick = () => {
     rec();
@@ -1748,7 +1857,7 @@ function renderTagItem(wid, id, kind){
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
-      <div class="frow">${isChar ? '' : `<button class="pill" id="catBtn">${I.tag}<span id="catName">${esc(catsOf(it).join('・') || '分類なし')}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
+      <div class="frow">${isChar ? '' : `<button class="pill" id="catBtn">${I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
         <button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色（長押しで選ぶ）</button></div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
@@ -1763,7 +1872,7 @@ function renderTagItem(wid, id, kind){
   document.getElementById('colBtn').onclick = () => { rec('col:' + id); it.color = colorNext(it.color); touch(w); saveSoon(); document.getElementById('colDot').setAttribute('style', dotStyle(it.color)); };
   longPress(document.getElementById('colBtn'), () => colorSheet(w, it, !isChar, () => document.getElementById('colDot').setAttribute('style', dotStyle(it.color))));
   const cb = document.getElementById('catBtn');
-  if (cb) cb.onclick = () => catSheet(w, it, () => { document.getElementById('catName').textContent = catsOf(it).join('・') || '分類なし'; });
+  if (cb) cb.onclick = () => catSheet(w, it, () => { const el = document.getElementById('catName'); if (el) el.innerHTML = catsHtml(w, it) || '分類なし'; });
   const pb = document.getElementById('pplBtn');
   if (pb) pb.onclick = () => pplSheet(w, it, () => { document.getElementById('pplName').textContent = pplLabel(w, it); });
   document.getElementById('seeEps').onclick = () => {
