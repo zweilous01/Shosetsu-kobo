@@ -342,6 +342,8 @@ textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .chn{font-size:12px;color:var(--sub);font-family:var(--sans);margin-right:8px}
 .usedmk{color:var(--accent);font-weight:600}
 body.selecting .fab{display:none!important}
+/* v36：項目・人物の画面の上のボタンは折り返して全部見せる（横にはみ出して「人物」が見えなかった） */
+.frow{flex-wrap:wrap;overflow:visible;padding-bottom:4px}.frow .pill{max-width:100%;min-height:38px}
 /* 見やすさ（v36）：小さい字を少し大きく・濃く */
 .hint{font-size:13px}
 .lbar button small,.bulkbar.ibar button small{font-size:12px!important}
@@ -556,7 +558,7 @@ function catColorSheet(w, after, back){
   sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${colName(catCol(w, c))}</span>`,
     fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ const m = w.catColors || (w.catColors = {}); if (v) m[c] = v; else delete m[c]; } }   /* 新しく作った作品で色が付かなかった（確認部屋で見つけた） */, 'cat', () => { after && after(); catColorSheet(w, after, back); }) })),
     back ? { keep:true, label:'← 分類の窓へ戻る', fn:back } : null],
-    cats.length ? '分類の印（🏷の形）の色です。選んだ色はすぐ保存されます。' : 'まだ分類がありません。世界観の行の 🏷 から分類を作ると、ここで色を選べます。', null, '閉じる');
+    cats.length ? '分類の印（🏷の形）の色です。選んだ色はすぐ保存されます。' : 'まだ分類がありません。世界観の一覧の「選ぶ」→ 下の「分類」で作ると、ここで色を選べます。', null, '閉じる');
 }
 /* v22：人物の名前が空（や古い「新しい人物」）なら、設定の書き出しを名前の代わりに */
 const C_DEFAULT = ['新しい人物', '名前なし'];
@@ -1037,12 +1039,12 @@ function fontSheet(after){
 }
 function helpSheet(){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v10）</h3><div class="help">
+  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v36）</h3><div class="help">
     <b>本文の画面の下</b><br>
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
     ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）。選ばずに押したときは、漢字を打ってから<b>もう一度「ルビ」</b>で《》の中へ飛びます<br>
     ・帯の左はしの ▾：記号の帯をたたむ。たたむと右下に「」が出て、押すと開きます<br>
-    ・書く画面の右上の ⋮：文字の大きさ・明るさ・字下げ・記号の帯・バックアップ。削除は一覧の ✕ から<br>
+    ・書く画面の右上の ⋮：文字の大きさ・明るさ・字下げ・記号の帯・バックアップ。削除は一覧の下の「選ぶ」から<br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} さがす：本文の中の言葉をさがす・置きかえる<br>
     ・${I.book.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 資料：書きながら人物・世界観の設定を見る（本文から離れません）<br>
     ・縦：今の話を縦書きで読み返す（見るだけ）。ルビ・傍点もそれらしく見えます<br>
@@ -1051,18 +1053,19 @@ function helpSheet(){
     <br><b>⋮→🐞 気になる</b>：今の画面について一言メモをこの端末にためます。「気になる一覧をコピー」でまとめてClaudeに貼れます（原稿とは別。バックアップには入りません）<br>
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
     <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
-    <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行の左の「移動」、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の上の「フォルダ」<br>
-    <br><b>下の帯</b>：人物・世界観・ネタ帳の一覧の下。「選ぶ」→ 押してチェック → 移動・人物・分類（タグ）・削除を、1つでもまとめてでも。「フォルダ」で名前・順番・消す。世界観は「分類」で色・名前・消す、「並び」で「フォルダの中を分類で小分け」<br>
-    <br><b>世界観の上の札</b>：すべて・魔法・水… を押すと、その分類だけ出ます<br>
+    <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行の左の「移動」、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の下の「フォルダ」<br>
+    <br><b>さがす帯（v36）</b>：どの一覧も、上は「さがす欄」と「絞り込み」ボタン。絞り込みの窓で 分類・人物・世界観の項目（ネタ帳は「使ったのは隠す」も）を選びます。2つ以上選んだときは「どれか1つでも／すべて当てはまる」を選べます。絞り込み中は下に札が並び、× で1つずつ外せます。「解除」で全部戻ります<br>
+    <br><b>下の帯</b>：本文・人物・世界観・ネタ帳の一覧の下。「選ぶ」→ 押してチェック → 移動（本文は章へ移動）・人物・分類・タグ・削除を、1つでもまとめてでも。「フォルダ」で名前・順番・消す。世界観は「分類」で色・名前・消す、「並び」で「フォルダの中を分類で小分け」。本文は「章を足す」「1話の目標」<br>
+    <br><b>フォルダの見出しの ＋</b>：そのフォルダに入った新しい人物・項目・ネタを作ります<br>
     <br><b>ネタ帳</b>：右下の ＋ で大きな画面に書く（1行目が題）。世界観の項目は ⋮ →「ネタ帳へ移す」で引っ越せます<br>
     <br><b>🏷 の窓で作る</b>：上の欄に名前を打つと「＋ 新しい人物として作って付ける」が出ます<br>
     <br><b>話ごとの続きから</b>：話を開くと、前にその話で書いていた所から始まります（この端末に覚えます）<br>
-    <br><b>タグで絞り込み</b>：窓のいちばん下の「世界観の分類」を選ぶと、その分類の項目が付いた話・ネタが出ます<br>
+    <br><b>絞り込みの「世界観の分類」</b>：本文・ネタ帳で選ぶと、その分類の項目が付いた話・ネタが出ます<br>
     <br><b>作品一覧の「今日の読みもの」</b>：毎朝5時半ごろ、Claudeがえらんだ記事が5本届きます。押すと記事が開き、💡でネタ帳に入れられます。▾でたたむ、⋮で隠す<br>
-    <br><b>一覧の「選んで削除」</b>：話・人物・世界観・ネタの一覧の上にあります（作品は作品一覧の ⋮）。押してチェックを付け、「削除」を2回押すとまとめて消えます。↶ 1回で全部戻ります<br>
+    <br><b>まとめて消す</b>：一覧の下の「選ぶ」→ チェック →「削除」を2回（作品は作品一覧の ⋮ →「作品を選んで削除」）。↶ 1回か、お知らせの「元に戻す」で全部戻ります<br>
     ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える／この話のいちばん最後・最初へ<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
-    ・作品一覧の ↓：テキスト・Word・PDF（横書き／縦書き）で書き出す（Word・PDFは試し中）<br>
+    ・作品一覧の「書き出し」：テキスト・Word・PDF（横書き／縦書き）で書き出す（Word・PDFは試し中）<br>
     ・傍点：文字を選んで押すと《《文字》》になります（カクヨムの書き方）<br>
     <br><b>作品の画面の右上</b><br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 作品の中をさがす：全部の話・人物・世界観・ネタ・あらすじから。押すとその場所へ飛びます<br>
@@ -1084,7 +1087,7 @@ function helpSheet(){
 
 /* ===== v28：部品「気になる」🐞（⋮ から。今の画面の名前が自動で入り、一言打つだけでこの端末にたまる。一覧をコピーしてClaudeに貼れる）
    形は仮（ポケカの🐞をこの回は見られなかったため、よくある「不具合メモ」の形：画面名・時刻・一言・一覧をコピー）。原稿のデータとは別（バックアップに入らない） */
-const APP_VER = 'v28';
+const APP_VER = 'v36';
 const BUG_KEY = 'kobo-kininaru';
 function bugList(){ try { return JSON.parse(localStorage.getItem(BUG_KEY) || '[]'); } catch { return []; } }
 function bugSave(l){ try { localStorage.setItem(BUG_KEY, JSON.stringify(l)); return true; } catch { return false; } }
@@ -1508,8 +1511,8 @@ function renderHome(){
             <div class="t">${esc(w.title)}</div>
             <div class="m">${fmtN(workChars(w))} 字 ・ ${w.chapters.length} 章 ・ 更新 ${fmtDate(w.updatedAt)}</div>
           </button>
-          <button class="act" data-txt="${w.id}" aria-label="テキストで書き出す">${I.dl}</button>
-          ${delBtn(`data-delw="${w.id}"`)}
+          <button class="act lb" data-txt="${w.id}" aria-label="書き出す">${I.dl}<small>書き出し</small></button>
+          <span hidden data-delw="${w.id}"></span>
         </div>`).join('')}</div>`
       : `<div class="empty">まだ作品がありません。<br>右下の ＋ から作品を作りましょう。</div>`}
       ${yomiCard()}
@@ -1813,8 +1816,7 @@ function goalSheet(w, after){
 }
 function epRow(w, e, chapName){
   const n = w.ideas.filter(i => i.epIds.includes(e.id)).length;
-  const c = chapName || (findEp(w, e.id) || { c:{ title:'' } }).c.title;
-  return `<div class="row" data-id="${e.id}" data-q="${esc(kanaN(`${c} ${e.title}`))}">
+  return `<div class="row" data-id="${e.id}" data-q="${esc(kanaN(e.title))}">
     <button class="main" data-ep="${e.id}">
       <div class="t">${chapName ? `<span class="chn">${esc(chapName)}</span>` : ''}${esc(e.title)}</div>
       <div class="m">${tagsHtml(w, e.tags)}${n && fon('neta') ? `<span>💡${n}</span>` : ''}<span>${fmtN(count(e.body))} 字${goalMark(w, e.body)} ・ ${fmtDate(e.updatedAt)}</span></div>
@@ -2113,7 +2115,7 @@ function paneIdeas(w, pane){
         </button>
         <span hidden data-deli="${i.id}"></span>
       </div>`; };
-  const chips = selChips(w); if (hideUsed) chips.unshift({ key:'@used', html:'<span>使ったネタを隠す</span>' });
+  const chips = selChips(w); if (hideUsed) chips.unshift({ key:'@used', html:'<span>使ったのは隠す</span>' });
   pane.innerHTML = w.ideas.length ? `
     ${qbarHtml('iq', ideaQ[w.id], 'ネタをさがす', sel.length + (hideUsed ? 1 : 0))}
     ${qonHtml(chips, modeWord(w))}
@@ -2258,7 +2260,7 @@ function renderTagItem(wid, id, kind){
   const eps = allEpisodes(w).filter(x => x.e.tags.includes(id));
   const nIdeas = ideaCount(w, id);
   const nameKey = isChar ? 'name' : 'title';
-  const { body, ttl, del } = editorShell({ back:fromBack || `#/w/${wid}/${backTab}`, title:isChar ? (C_DEFAULT.includes((it.name || '').trim()) ? '' : it.name) : (X_DEFAULT.includes((it.title || '').trim()) ? '' : it.title), titlePh:isChar ? '名前（空なら設定の書き出し）' : '項目名（空なら中身の書き出し）',
+  const { body, ttl, del } = editorShell({ back:fromBack || `#/w/${wid}/${backTab}`, title:isChar ? (C_DEFAULT.includes((it.name || '').trim()) ? '' : it.name) : (X_DEFAULT.includes((it.title || '').trim()) ? '' : it.title), titlePh:isChar ? '名前（空でもOK）' : '項目名（空でもOK）',
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
