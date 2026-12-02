@@ -350,6 +350,11 @@ body.selecting .fab{display:none!important}
 .chap-head .fadd{width:42px;height:40px;color:var(--accent)}.chap-head .cmenu{color:var(--sub);margin-right:-2px}
 .act.lb small{font-size:11px!important;white-space:nowrap}.act.lb{width:auto;min-width:44px;padding:0 6px}
 .sheet.chipmode .note{padding-left:10px;padding-right:10px}
+body.selecting .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}   /* 選ぶ間のお知らせは上に（行を隠していた・使う人役2人） */
+.qin input::-webkit-search-cancel-button{display:none}
+.qcl{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--sub)}.qcl[hidden]{display:none}
+.used .pv,.used .t{opacity:.72!important}
+.fsec:has(.fbox:empty) ~ .fsec .fbox:empty::before{content:'（空）'}   /* 長い説明は最初の空のフォルダだけ（くり返してごちゃごちゃ・使う人役） */
 /* 見やすさ（v36）：小さい字を少し大きく・濃く。窓の題は何の窓か一目で分かるように濃く */
 .sheet h3{font-size:15px;color:var(--ink);font-weight:600;margin:10px 20px 6px}.sheet h4{font-size:12.5px}
 .hint{font-size:13px}.hint>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.hint>button{flex:none;white-space:nowrap}
@@ -647,7 +652,8 @@ const pplOf = x => x.tags || [];
 /* v31：部品「タグの順番」：付けた順ではなく、いつも同じ順に並べる。人物（人物タブのフォルダ順→並び順）→ 世界観（同じ）。ジヘッドさん */
 function folderOrder(w, k){ const L = w[FK[k]], F = [...w.folders[k], '']; return F.flatMap(f => L.filter(x => fOf(w, k, x) === f)); }
 /* 窓の中も、フォルダごとに見出しを付けて同じ順に並べる */
-function folderHeads(w, k, label){ const F = [...w.folders[k], '']; return F.map(f => [f ? `${label}・${f}` : (w.folders[k].length ? `${label}・フォルダなし` : label), w[FK[k]].filter(x => fOf(w, k, x) === f)]).filter(g => g[1].length); }
+function folderHeads(w, k, label){ const F = [...w.folders[k], '']; if (w[FK[k]].every(x => !fOf(w, k, x))) return w[FK[k]].length ? [[label, w[FK[k]]]] : [];   // v36：フォルダを使っていなければ「人物・フォルダなし」と出さない
+  return F.map(f => [f ? `${label}・${f}` : (w.folders[k].length ? `${label}・フォルダなし` : label), w[FK[k]].filter(x => fOf(w, k, x) === f)]).filter(g => g[1].length); }
 function tagRank(w){ const m = new Map(); folderOrder(w, 'chars').forEach((c, i) => m.set(c.id, i)); const n = m.size; folderOrder(w, 'world').forEach((x, i) => m.set(x.id, n + i)); return m; }
 const sortTags = (w, ids) => { const r = tagRank(w); return [...(ids || [])].sort((a, b) => (r.has(a) ? r.get(a) : 1e9) - (r.has(b) ? r.get(b) : 1e9)); };
 function tagsHtml(w, ids){
@@ -816,7 +822,9 @@ function epSheet(w, it, onChange){
 /* 部品「タグで絞り込み」：複数選ぶと「どれか1つでも当てはまる」ものを出す */
 const filters = {};   // 作品ごとに、選んでいるタグ（本文・ネタ帳で共通）
 const fmode = {};     // v36：作品ごとに 'any'（どれか1つでも）／'all'（すべて当てはまる）
-function selTags(w){ return (filters[w.id] = (filters[w.id] || []).filter(id => tagOf(w, id))); }
+/* v36：本文とネタ帳の絞り込みは別々に覚える（同じだと、ネタ帳で選んだ物が本文にも掛かっていて驚いた・使う人役2人） */
+const fkey = (w, k) => `${w.id}:${k || 'body'}`;
+function selTags(w, k){ const key = fkey(w, k); return (filters[key] = (filters[key] || []).filter(id => tagOf(w, id))); }
 /* v28：分類（cat:名前）を選んだときは、その分類の世界観の項目がタグに付いているものも当たる。
    v36：「すべて当てはまる」も選べる（「両方が出る話」） */
 const hit1 = (tags, id, w) => String(id).startsWith('cat:')
@@ -827,7 +835,7 @@ const matchSel = (tags, sel, w, mode) => !sel.length || ((mode || (w && fmode[w.
    どの一覧も、上は「さがす欄」と「絞り込み」ボタン1つだけ（前は 札の帯・タグで絞り込み・使ったネタを隠す が別々に並んでいた）。
    絞り込んでいるときだけ、その下に1行「絞り込み中：札 ×…」。札の × で1つずつ外せる */
 function qbarHtml(id, q, ph, nsel, noFilt){
-  return `<div class="qbar"><label class="qin">${I.find}<input type="search" id="${id}" value="${esc(q || '')}" placeholder="${esc(ph)}" enterkeyhint="search" autocomplete="off"></label>${noFilt ? '' : `<button class="qf ${nsel ? 'on' : ''}" id="qFilt" aria-label="絞り込み">${I.filter}<span>絞り込み</span>${nsel ? `<b>${nsel}</b>` : ''}</button>`}</div>`;
+  return `<div class="qbar"><label class="qin">${I.find}<input type="search" id="${id}" value="${esc(q || '')}" placeholder="${esc(ph)}" enterkeyhint="search" autocomplete="off"><button class="qcl" ${q ? '' : 'hidden'} aria-label="消す">×</button></label>${noFilt ? '' : `<button class="qf ${nsel ? 'on' : ''}" id="qFilt" aria-label="絞り込み">${I.filter}<span>絞り込み</span>${nsel ? `<b>${nsel}</b>` : ''}</button>`}</div>`;
 }
 /* chips: [{ key, html }] */
 function qonHtml(chips, modeLabel){
@@ -848,23 +856,26 @@ function tagFilterItems(w, has, flip, opts){
 }
 /* 「どれか1つでも／すべて」の切り替え（2つ以上選んだときに意味がある） */
 function modeItems(w, rerender){
-  return [{ head:'2つ以上選んだとき' },
+  return [{ head:'2つ以上選んだときは' },
     ...[['any', 'どれか1つでも当てはまる'], ['all', 'すべて当てはまる']].map(([k, l]) => ({ stay:true, keep:true, radio:true, get:() => ({ label:l, on:(fmode[w.id] || 'any') === k }), fn:() => { fmode[w.id] = k; rerender(); } }))];
 }
-/* 本文・ネタ帳の絞り込み（filters[w.id] を使う） */
-function tagFilterSheet(w, rerender, extra){
-  const has = id => selTags(w).includes(id);
-  const flip = id => { const sel = selTags(w), i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else sel.push(id); rerender(); };
+/* 本文・ネタ帳の絞り込み（filters[fkey(w, k)] を使う。k＝'body'／'ideas'） */
+function tagFilterSheet(w, rerender, extra, k){
+  const has = id => selTags(w, k).includes(id);
+  const flip = id => { const sel = selTags(w, k), i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else sel.push(id); rerender(); };
   return sheet('絞り込み', [
+    ...modeItems(w, rerender),
     ...(extra || []),
     ...tagFilterItems(w, has, flip, { cat:true, ppl:true, world:true, catHead:'世界観の分類（その分類の項目が付いたもの）' }),
-    ...modeItems(w, rerender),
-    { stay:true, keep:true, get:() => ({ label:'すべて解除', off:!selTags(w).length && !(extra || []).some(e => e.isOn && e.isOn()) }), fn:() => { filters[w.id] = []; (extra || []).forEach(e => e.clear && e.clear()); rerender(); } },
+    { stay:true, keep:true, get:() => ({ label:'すべて解除', off:!selTags(w, k).length && !(extra || []).some(e => e.isOn && e.isOn()) }), fn:() => { filters[fkey(w, k)] = []; (extra || []).forEach(e => e.clear && e.clear()); rerender(); } },
   ], '押すと選ぶ・もう一度で外す', { q:'' });
 }
-function selChips(w){ return selTags(w).map(id => ({ key:id, html:tagChipHtml(tagOf(w, id)) })); }
-const modeWord = w => selTags(w).length > 1 ? ((fmode[w.id] || 'any') === 'all' ? '全部に当てはまる' : 'どれか1つ') : '絞り込み中';
+function selChips(w, k){ return selTags(w, k).map(id => ({ key:id, html:tagChipHtml(tagOf(w, id)) })); }
+const modeWord = (w, k) => selTags(w, k).length > 1 ? ((fmode[w.id] || 'any') === 'all' ? '全部に当てはまる' : 'どれか1つ') : '絞り込み中';
 /* 帯の × と「解除」 */
+/* さがす欄の × （スマホの検索欄の × は、欄を押すまで出なかった・使う人役） */
+document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('.qin input'); if (i){ const c = i.parentElement.querySelector('.qcl'); if (c) c.hidden = !i.value; } });
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.qcl'); if (c){ e.preventDefault(); const i = c.parentElement.querySelector('input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles:true })); } });
 function bindQon(pane, off, clear, w, rerender){
   pane.querySelectorAll('[data-qoff]').forEach(b => b.onclick = () => off(b.dataset.qoff));
   const m = pane.querySelector('[data-qmode]');   // v36：「どれか1つ／全部」は押すと切り替わる（見直し役：ただの説明に見えた）
@@ -1071,9 +1082,9 @@ function helpSheet(){
     <br><b>⋮→🐞 気になる</b>：今の画面について一言メモをこの端末にためます。「気になる一覧をコピー」でまとめてClaudeに貼れます（原稿とは別。バックアップには入りません）<br>
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
     <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
-    <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行の左の「移動」、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の下の「フォルダ」<br>
+    <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行の左の「移動」、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の下の「フォルダ編集」<br>
     <br><b>さがす帯（v36）</b>：どの一覧も、上は「さがす欄」と「絞り込み」ボタン。絞り込みの窓で 分類・人物・世界観の項目（ネタ帳は「使ったのは隠す」も）を選びます。2つ以上選んだときは「どれか1つでも／すべて当てはまる」を選べます。絞り込み中は下に札が並び、× で1つずつ外せます。「解除」で全部戻ります<br>
-    <br><b>下の帯</b>：本文・人物・世界観・ネタ帳の一覧の下。「選ぶ」→ 押してチェック → 移動（本文は章へ移動）・人物・分類・タグ・削除を、1つでもまとめてでも。「フォルダ」で名前・順番・消す。世界観は「分類」で色・名前・消す、「並び」で「フォルダの中を分類で小分け」。本文は「章を足す」「1話の目標」<br>
+    <br><b>下の帯</b>：本文・人物・世界観・ネタ帳の一覧の下。「選ぶ」→ 押してチェック → 移動（本文は章へ移動）・人物・分類・タグ・削除を、1つでもまとめてでも。「フォルダ編集」で名前・順番・消す。世界観は「分類の編集」で色・名前・消す、「並び」で「フォルダの中を分類で小分け」。本文は「章を足す」「1話の目標」<br>
     <br><b>フォルダの見出しの ＋</b>：そのフォルダに入った新しい人物・項目・ネタを作ります<br>
     <br><b>ネタ帳</b>：右下の ＋ で大きな画面に書く（1行目が題）。世界観の項目は ⋮ →「ネタ帳へ移す」で引っ越せます<br>
     <br><b>🏷 の窓で作る</b>：上の欄に名前を打つと「＋ 新しい人物として作って付ける」が出ます<br>
@@ -1782,7 +1793,7 @@ function paneBody(w, pane){
     const bc = pane.querySelector('#bcnt'); if (bc) bc.textContent = m; const no = pane.querySelector('#bnone'); if (no) no.style.display = m || !k ? 'none' : ''; };
   if (bq){ bq.oninput = () => { bodyQ[w.id] = bq.value; bfilt(); }; bfilt(); }
   const qf = pane.querySelector('#qFilt'); if (qf) qf.onclick = () => liveDone(tagFilterSheet(w, rerender), '#bcnt');
-  bindQon(pane, id => { const s2 = selTags(w); s2.splice(s2.indexOf(id), 1); rerender(); }, () => { filters[w.id] = []; rerender(); }, w, rerender);
+  bindQon(pane, id => { const s2 = selTags(w); s2.splice(s2.indexOf(id), 1); rerender(); }, () => { filters[fkey(w)] = []; rerender(); }, w, rerender);
   /* v36：右下の ＋ は、いちばん最後の章に話を足して開く（Nola・Googleドキュメントの「新規」と同じ場所） */
   pane.querySelector('#addEpFab').onclick = () => {
     rec(); if (!w.chapters.length) w.chapters.push(newChapter('第1章'));
@@ -1942,7 +1953,7 @@ function folderEdit(w, k, after){
 const lbtn = (id, icon, l) => `<button id="${id}">${icon}<small>${l}</small></button>`;
 function lbarHtml(k, w){
   if (k === 'body') return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbChap', I.chap, '章を足す')}</div>`;
-  return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbFld', I.folder, 'フォルダ')}${k === 'world' ? lbtn('lbCat', I.tag, '分類') + lbtn('lbSort', I.sort, '並び') : ''}</div>`;
+  return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbFld', I.folder, 'フォルダ編集')}${k === 'world' ? lbtn('lbCat', I.tag, '分類の編集') + lbtn('lbSort', I.sort, '並び') : ''}</div>`;
 }
 function bindLbar(w, k, pane, rerender){
   const g = id => pane.querySelector('#' + id);
@@ -2009,10 +2020,9 @@ function paneChars(w, pane){
     const cur = () => charSel[w.id] || (charSel[w.id] = []);
     const has = id => cur().includes(id), flip = id => { const L = cur(), i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else L.push(id); rrC(); };
     const xs = w.worldItems.filter(x => pplOf(x).length);
-    liveDone(sheet('絞り込み（世界観で人物タグが付いた人）', [
+    liveDone(sheet('絞り込み（世界観で人物タグが付いた人）', [...modeItems(w, rrC),
       ...(cs => cs.length ? [{ head:'世界観の分類' }, ...cs.map(c => ({ stay:true, get:() => ({ html:chkHtml(has('cat:' + c), catMark(w, c, true), c) }), fn:() => flip('cat:' + c) }))] : [])(cats.filter(c => xs.some(x => catsOf(x).includes(c)))),
       ...folderHeads(w, 'world', '世界観').map(([h, ys]) => [h, ys.filter(x => pplOf(x).length)]).filter(g => g[1].length).flatMap(([h, ys]) => [{ head:h }, ...ys.map(x => ({ stay:true, get:() => ({ html:chkHtml(has(x.id), dotHtml(tagOf(w, x.id)), xName(x)) }), fn:() => flip(x.id) }))]),
-      ...modeItems(w, rrC),
       { stay:true, keep:true, get:() => ({ label:'すべて解除', off:!cur().length }), fn:() => { charSel[w.id] = []; rrC(); } },
     ], '例：「騎士団」を選ぶと、騎士団の項目に人物タグで付いている人だけ', { q:'' }), '#ccnt');
   };
@@ -2097,7 +2107,7 @@ function paneWorld(w, pane){
   const qf = pane.querySelector('#qFilt');
   if (qf) qf.onclick = () => {
     const has = id => v.sel.includes(id), flip = id => { const i = v.sel.indexOf(id); if (i >= 0) v.sel.splice(i, 1); else v.sel.push(id); rr(); };
-    liveDone(sheet('絞り込み', [...tagFilterItems(w, has, flip, { cat:true, ppl:true, catHead:'分類' }), ...modeItems(w, rr),
+    liveDone(sheet('絞り込み', [...modeItems(w, rr), ...tagFilterItems(w, has, flip, { cat:true, ppl:true, catHead:'分類' }),
       { stay:true, keep:true, get:() => ({ label:'すべて解除', off:!v.sel.length }), fn:() => { v.sel = []; rr(); } }],
       '押すと選ぶ・もう一度で外す', { q:'' }), '#xcnt');
   };
@@ -2127,7 +2137,7 @@ function paneWorld(w, pane){
     { radio:true, label:'フォルダの中を分類で小分けする', on:!!v.sub && v.sort !== 'cat', fn:() => { v.sub = !v.sub; if (v.sort === 'cat') v.sort = 'manual'; paneWorld(w, pane); } },
     { head:'並び' },
     ...[['manual','手動（長押しで並べ替え）'],['cat','分類ごと'],['name','名前順']].map(([k, l]) => ({ radio:true, label:l, on:v.sort === k, fn:() => { v.sort = k; paneWorld(w, pane); } })),
-  ], '分類・人物で絞り込むのは、上の「絞り込み」から。分類の色・名前は下の「分類」から。');
+  ], '分類・人物で絞り込むのは、上の「絞り込み」から。分類の色・名前は下の「分類の編集」から。');
   pane.querySelectorAll('[data-fadd]').forEach(b => b.onclick = e => { e.stopPropagation(); rec();
     const x = { id:uid(), title:'', cat:oneCat || '', color:'', body:'', tags:[], folder:b.dataset.fadd || '' };
     w.worldItems.push(x); touch(w); save(); go(`#/x/${w.id}/${x.id}?new`); });
@@ -2150,7 +2160,7 @@ const ideaFolder = {};   // v30：作品ごとに、ネタ帳で見ているフ�
    一覧は1行目を題にしたカード（書き出しが3行見える）。上の帯でフォルダ（場面のかけら・テーマ・依頼…） */
 const ideaHead = t => { const L = (t || '').trim().split('\n'); return { h:(L[0] || '').trim(), rest:L.slice(1).join('\n').trim() }; };
 function paneIdeas(w, pane){
-  const sel = selTags(w);
+  const sel = selTags(w, 'ideas');
   let list = w.ideas.filter(i => matchSel(i.tags, sel, w));
   if (hideUsed) list = list.filter(i => !i.used);
   const canSort = !sel.length && !hideUsed;
@@ -2165,10 +2175,10 @@ function paneIdeas(w, pane){
         </button>
         <span hidden data-deli="${i.id}"></span>
       </div>`; };
-  const chips = selChips(w); if (hideUsed) chips.unshift({ key:'@used', html:'<span>使ったのは隠す</span>' });
+  const chips = selChips(w, 'ideas'); if (hideUsed) chips.unshift({ key:'@used', html:'<span>使ったのは隠す</span>' });
   pane.innerHTML = w.ideas.length ? `
     ${qbarHtml('iq', ideaQ[w.id], 'ネタをさがす', sel.length + (hideUsed ? 1 : 0))}
-    ${qonHtml(chips, modeWord(w))}
+    ${qonHtml(chips, modeWord(w, 'ideas'))}
     ${emptyLink(w, 'ideas')}<div class="hint"><span><span id="icnt">${list.length}</span> 件${canSort && list.length > 1 ? '・長押しで並べ替え' : ''}</span></div>
     <div id="ilist">${list.length ? folderGroups(w, 'ideas', list, row) : ''}</div>
     <div class="note" id="inone" style="${list.length ? 'display:none' : ''}">当てはまるネタはありません</div>`
@@ -2181,8 +2191,8 @@ function paneIdeas(w, pane){
   pane.querySelectorAll('[data-fadd]').forEach(b => b.onclick = e => { e.stopPropagation(); add(b.dataset.fadd); });
   bindLbar(w, 'ideas', pane, rerender);
   const usedItem = { stay:true, keep:true, isOn:() => hideUsed, clear:() => { hideUsed = false; }, get:() => ({ html:chkHtml(hideUsed, '', `使ったネタを隠す（${nUsed}件）`) }), fn:() => { hideUsed = !hideUsed; rerender(); } };
-  const qf = pane.querySelector('#qFilt'); if (qf) qf.onclick = () => liveDone(tagFilterSheet(w, rerender, [{ head:'使ったネタ' }, usedItem]), '#icnt');
-  bindQon(pane, id => { if (id === '@used') hideUsed = false; else { const s2 = selTags(w); s2.splice(s2.indexOf(id), 1); } rerender(); }, () => { filters[w.id] = []; hideUsed = false; rerender(); }, w, rerender);
+  const qf = pane.querySelector('#qFilt'); if (qf) qf.onclick = () => liveDone(tagFilterSheet(w, rerender, [{ head:'使ったネタ' }, usedItem], 'ideas'), '#icnt');
+  bindQon(pane, id => { if (id === '@used') hideUsed = false; else { const s2 = selTags(w, 'ideas'); s2.splice(s2.indexOf(id), 1); } rerender(); }, () => { filters[fkey(w, 'ideas')] = []; hideUsed = false; rerender(); }, w, rerender);
   pane.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(`#/i/${w.id}/${b.dataset.i}`));
   pane.querySelectorAll('[data-deli]').forEach(b => twoTap(b, () => { rec(); w.ideas = w.ideas.filter(i => i.id !== b.dataset.deli); touch(w); save(); rerender(); }));
   const iq = document.getElementById('iq');
@@ -2348,7 +2358,7 @@ function renderTagItem(wid, id, kind){
     sheet(`「${nm()}」が出る話`, [...now_.map(({ c, e }) => ({ label:`${c.title}　${e.title}`, fn:() => { editFrom = { id:e.id, back:`#/${isChar ? 'c' : 'x'}/${wid}/${id}` }; go(`#/e/${wid}/${e.id}`); } })),
       { keep:true, label:'＋ 話に付ける・はずす', fn:pickEps }]);
   };
-  document.getElementById('seeIdeas').onclick = () => { filters[wid] = [id]; go(`#/w/${wid}/ideas`); };
+  document.getElementById('seeIdeas').onclick = () => { filters[`${wid}:ideas`] = [id]; go(`#/w/${wid}/ideas`); };
   /* v28：人物の画面から、この人物を 👤 で付けた世界観の項目へ（つながり表の「見えない」マス） */
   const sw = document.getElementById('seeWorld');
   /* 2回目（見直し役「流れ」）：人物の画面からも世界観の項目に付ける・はずす（片方からしか付けられなかった） */
