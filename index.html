@@ -2501,12 +2501,12 @@ function restoreSpot(sp){
   if (sp.sy) window.scrollTo(0, sp.sy);
 }
 
-/* v37 部品「朝のリセット」（ジヘッドさん 2026-12-03）：毎朝5時を「日の変わり目」にする。
+/* v37 部品「朝のリセット」（ジヘッドさん 2026-12-03）：毎朝5時半を「日の変わり目」にする。
    日が変わってから初めて開いたとき（閉じていても、後ろに残っていても）は、続きからではなく作品一覧から始め、
    今日の読みものを読み直す。原稿・ネタはそのまま。話の中の位置は「話ごとの続きから」が覚えている。
-   書いている最中（画面を見ている間）に5時をまたいでも飛ばない。境目の時刻は仮 */
-const DAY_KEY = 'kobo-day', DAY_START_H = 5;
-const dayNow = () => { const d = new Date(Date.now() - DAY_START_H * 3600e3); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+   書いている最中（画面を見ている間）に5時半をまたいでも飛ばない */
+const DAY_KEY = 'kobo-day', DAY_START_H = 5, DAY_START_M = 30;   // 決定（2026-12-03）：5:30（読みものは5:22ごろ届く）
+const dayNow = () => { const d = new Date(Date.now() - (DAY_START_H * 60 + DAY_START_M) * 60e3); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 function newDayCome(){   // 日が変わっていたら true（初めての日は覚えるだけ）
   let last = null; try { last = localStorage.getItem(DAY_KEY); localStorage.setItem(DAY_KEY, dayNow()); } catch { return false; }
   return !!last && last !== dayNow();
@@ -2529,7 +2529,7 @@ document.addEventListener('visibilitychange', () => {
   if (newDayCome()){
     if (location.hash.replace(/\?.*$/, '') === '#/' || (history.state && history.state.base)){ yomi = null; yomiDay = 0; route(); morningToast(); }
     else goHomeForNewDay();
-  } else if (yomi && !yomi.failed && (yomi.days[0] || {}).date !== new Date().toLocaleDateString('sv-SE') && new Date().getHours() >= DAY_START_H){
+  } else if (yomi && !yomi.failed && (yomi.days[0] || {}).date !== new Date().toLocaleDateString('sv-SE') && new Date().getHours() * 60 + new Date().getMinutes() >= DAY_START_H * 60 + DAY_START_M){
     yomi = null; yomiDay = 0; refreshYomi(); loadYomi();   // 開いたときはまだ届いていなかった → 戻ってきたら読み直す
   }
 });
@@ -2579,8 +2579,8 @@ async function addCheckRoom(){
 　作品の行の ✕ をやめました（消すのは右上の ⋮ →「作品を選んで削除」）。↓ は「書き出す」。
 
 ⑨ 朝のリセット（v37・ご要望）
-　明日の朝5時を過ぎてから開くと、続きからではなく作品一覧から始まり、今日の読みものが上に見えます（下にお知らせが一瞬出ます）。後ろに残したままでも同じです。
-　書きかけの話は、開けばいつもどおり続きの位置から。書いている最中に5時をまたいでも画面は飛びません。
+　明日の朝5時半を過ぎてから開くと、続きからではなく作品一覧から始まり、今日の読みものが上に見えます（下にお知らせが一瞬出ます）。後ろに残したままでも同じです。
+　書きかけの話は、開けばいつもどおり続きの位置から。書いている最中に5時半をまたいでも画面は飛びません。
 
 この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 `;
