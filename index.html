@@ -158,6 +158,9 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 12px 0}
 .sheet .cgrid button{flex-direction:column;justify-content:center;gap:4px;padding:8px 0;border-radius:12px;width:auto;min-height:56px}
 .sheet .cgrid .dot{width:28px;height:28px}.sheet .cgrid small{font-size:11px;color:var(--sub)}
+.cfree{display:flex;align-items:center;gap:10px;margin:6px 16px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:14px;color:var(--accent);position:relative}
+.cfree.on{border:2px solid var(--accent)}.cfree .dot{width:22px;height:22px}.cfree .cmark{width:22px;height:22px}
+.cfree input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
 .sheet .cgrid button.on{background:var(--line)}.sheet .cgrid button.on small{color:var(--accent);font-weight:700}
 .row.editing{outline:2px solid var(--accent);outline-offset:-2px;position:relative;z-index:29;background:var(--paper);pointer-events:none}
 .sheet button:disabled{opacity:.35}
@@ -461,13 +464,17 @@ function xName(x){
 /* v22：分類は複数OK（「、」でつないで cat に入れる。古いデータ・古い版のバックアップもそのまま読める） */
 const catsOf = x => (x.cat || '').split(/[、,，]/).map(c => c.trim()).filter(Boolean);
 /* v28：部品「分類の色」：分類ごとに色（w.catColors[分類名]）。印は 🏷 の形（人物＝丸・世界観の項目＝四角 と見分ける）。どの画面でも同じ印 */
-const catCol = (w, c) => (w.catColors || {})[c] || '';
+/* v29：分類の色は人物の色と別の色の並び（CAT_COLORS）。前に人物と同じ色の並びから選んだ分類は、同じ色の仲間の別の色で見せる（保存した値は変えない） */
+const CAT_COLORS = ['#e2572b','#e3a21a','#c9b400','#8bbf3f','#3fb6b0','#48a9dc','#a58ad6','#e6789f','#9aa0a6'];
+const CAT_NAMES = ['朱','山吹','からし','若草','浅葱','水色','藤','桃','銀ねず'];
+const catCol = (w, c) => { const v = (w.catColors || {})[c] || ''; const k = COLORS.indexOf(v); return k >= 0 ? CAT_COLORS[k] : v; };
+const colName = v => !v ? '色なし' : CAT_COLORS.includes(v) ? CAT_NAMES[CAT_COLORS.indexOf(v)] : COLORS.includes(v) ? COLOR_NAMES[COLORS.indexOf(v)] : '自由な色';
 const catMark = (w, c, big) => `<span class="cmark ${big ? 'big' : ''}" data-cm="${esc(c)}" style="${catCol(w, c) ? `--c:${catCol(w, c)}` : ''}"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/></svg></span>`;
 const catChip = (w, c) => `<span class="ctag">${catMark(w, c)}${esc(c)}</span>`;
 const catsHtml = (w, x) => catsOf(x).map(c => catChip(w, c)).join('') || '';
 function catColorSheet(w, after, back){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
-  sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${catCol(w, c) ? COLOR_NAMES[COLORS.indexOf(catCol(w, c))] || '' : '色なし'}</span>`,
+  sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${colName(catCol(w, c))}</span>`,
     fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ const m = w.catColors || (w.catColors = {}); if (v) m[c] = v; else delete m[c]; } }   /* 新しく作った作品で色が付かなかった（確認部屋で見つけた） */, 'cat', () => { after && after(); catColorSheet(w, after, back); }) })),
     back ? { keep:true, label:'← 分類の窓へ戻る', fn:back } : null],
     cats.length ? '分類の印（🏷の形）の色です。選んだ色はすぐ保存されます。' : 'まだ分類がありません。世界観の行の 🏷 から分類を作ると、ここで色を選べます。', null, '閉じる');
@@ -496,9 +503,13 @@ function colorSheet(w, it, sq, after, row){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   const name = it.label || (sq ? xName(it) : cName(it));
   const mk = c => sq === 'cat' ? `<span class="cmark big" style="${c ? `--c:${c}` : ''}"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/></svg></span>` : `<span class="dot ${sq ? 'sq' : ''}" style="${dotStyle(c)}"></span>`;
-  const L = [['', '色なし'], ...COLORS.map((c, k) => [c, COLOR_NAMES[k]])];
+  const P = sq === 'cat' ? CAT_COLORS : COLORS, N = sq === 'cat' ? CAT_NAMES : COLOR_NAMES;
+  const L = [['', '色なし'], ...P.map((c, k) => [c, N[k]])];
+  const cur = it.color || '', free = cur && !P.includes(cur) ? cur : '';
+  /* v29：部品「自由な色」：並びに無い色も選べる（スマホの色えらびが開く）。人物と分類が同じ色になって見分けにくい、とジヘッドさん */
   bg.innerHTML = `<div class="sheet csheet"><h3>色：${esc(name)}</h3><div class="cgrid">${L.map(([c, l]) =>
-    `<button data-c="${c}" class="${(it.color || '') === c ? 'on' : ''}" aria-label="${l}">${mk(c)}<small>${l}</small></button>`).join('')}</div></div>`;
+    `<button data-c="${c}" class="${cur === c ? 'on' : ''}" aria-label="${l}">${mk(c)}<small>${l}</small></button>`).join('')}</div>
+    <label class="cfree ${free ? 'on' : ''}">${mk(free || '#888888').replace(/style="[^"]*"/, free ? (sq === 'cat' ? `style="--c:${free}"` : `style="background:${free}"`) : 'style="background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);--c:#888"')}<span>${free ? '自由な色（押して変える）' : '＋ ほかの色を自由に選ぶ'}</span><input type="color" value="${free || P[5]}"></label></div>`;
   const pad = document.createElement('div');
   const close = () => { bg.remove(); pad.remove(); if (row) row.classList.remove('editing'); };
   if (row) requestAnimationFrame(() => {   // 行が窓の上に見えるように、画面を送る（下の方の行は、すき間を足して送る）
@@ -507,6 +518,8 @@ function colorSheet(w, it, sq, after, row){
     if (over > 0){ pad.style.height = over + 'px'; $app.appendChild(pad); window.scrollBy(0, over); }
   });
   bg.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { rec('col:' + it.id); it.color = b.dataset.c; touch(w); saveSoon(); after(); close(); });
+  const fi = bg.querySelector('.cfree input');
+  fi.onchange = () => { rec('col:' + it.id); it.color = fi.value; touch(w); saveSoon(); after(); close(); };
   bg.onclick = e => { if (e.target === bg) close(); };
   document.body.appendChild(bg);
 }
@@ -1342,7 +1355,6 @@ function renderHome(){
   $app.innerHTML = `
     <div class="top"><header class="bar"><h1>小説工房</h1>${undoBtns()}<button class="ibtn" id="menu" aria-label="メニュー">${I.menu}</button></header></div>
     <main>
-      ${backupBar()}
       ${ws.length ? `<div class="sec-title">作品</div><div class="card">${ws.map(w => `
         <div class="row">
           <button class="main" data-open="${w.id}">
@@ -1354,6 +1366,7 @@ function renderHome(){
         </div>`).join('')}</div>`
       : `<div class="empty">まだ作品がありません。<br>右下の ＋ から作品を作りましょう。</div>`}
       ${yomiCard()}
+      ${backupBar()}
     </main>
     <button class="fab" id="addWork" aria-label="作品を追加">＋</button>`;
   bindUndo(); bindYomi(); loadYomi();
