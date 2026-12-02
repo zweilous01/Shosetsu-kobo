@@ -348,8 +348,8 @@ body.selecting .fab{display:none!important}
 .lbar{justify-content:flex-start}.lbar button{flex:0 0 25%}
 .qmode{flex:none;font-size:12px;color:var(--accent);font-weight:600;border:1px dashed var(--accent);border-radius:14px;height:30px;padding:0 10px;margin-right:2px;white-space:nowrap}
 .chap-head .fadd{width:42px;height:40px;color:var(--accent)}.chap-head .cmenu{color:var(--sub);margin-right:-2px}
-.chap.editing{outline:2px solid var(--accent);outline-offset:-2px;position:relative;z-index:29}
 .act.lb small{font-size:11px!important}
+.sheet.chipmode .note{padding-left:10px;padding-right:10px}
 /* 見やすさ（v36）：小さい字を少し大きく・濃く。窓の題は何の窓か一目で分かるように濃く */
 .sheet h3{font-size:15px;color:var(--ink);font-weight:600;margin:10px 20px 6px}.sheet h4{font-size:12.5px}
 .hint{font-size:13px}.hint>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.hint>button{flex:none;white-space:nowrap}
@@ -1803,13 +1803,13 @@ function paneBody(w, pane){
   /* v36：章の見出しの ✕ をやめ、＋（この章に話を足す）と ⋮（章のメニュー）に。消すのは ⋮ の中から2回（見直し役：✕ が押し間違いで怖い） */
   pane.querySelectorAll('[data-cmenu]').forEach(b => b.onclick = () => {
     const c = w.chapters.find(x => x.id === b.dataset.cmenu), i = w.chapters.indexOf(c);
-    const row = b.closest('.chap'); row.classList.add('editing'); const off = () => row.classList.remove('editing');
+    const off = () => {};   // 何の章かは窓の題で分かる（章を光らせると、長い章が窓を隠した）
     sheet(`章：${c.title}`, [
       { label:'＋ この章に話を足す', fn:() => { off(); pane.querySelector(`[data-addep="${c.id}"]`).click(); } },
       { label:'名前を変える', fn:() => { off(); const inp = pane.querySelector(`[data-ctitle="${c.id}"]`); inp.focus(); inp.select(); } },
       i > 0 ? { label:'↑ 上へ', fn:() => { off(); rec(); [w.chapters[i - 1], w.chapters[i]] = [w.chapters[i], w.chapters[i - 1]]; touch(w); save(); rerender(); } } : null,
       { label:`🗑 この章を削除（中の${c.episodes.length}話も消えます）`, fn:() => { off();
-        sheet(`「${c.title}」と中の${c.episodes.length}話を削除しますか？`, [{ label:'削除する（↶ で戻せます）', fn:() => { rec(); w.chapters = w.chapters.filter(x => x !== c); touch(w); save(); rerender(); toast(`「${c.title}」を削除しました`, true); } }]); } },
+        sheet(`「${c.title}」と中の${c.episodes.length}話を削除しますか？`, [{ html:'<span style="color:var(--danger);font-weight:700">削除する</span><small style="color:var(--sub)">（↶ で戻せます）</small>', fn:() => { rec(); w.chapters = w.chapters.filter(x => x !== c); touch(w); save(); rerender(); toast(`「${c.title}」を削除しました`, true); } }]); } },
     ], null, null, '閉じる', off);
   });
   // 話の並べ替え（章をまたいでもOK）
@@ -1979,11 +1979,19 @@ function bulkPick(w, items, mode, done){
   if (mode === 'cat') list = [...new Set(w.worldItems.flatMap(catsOf))].map(c => it(c, catMark(w, c, true), c)).concat([{ keep:true, label:'＋ 新しい分類を作って付ける', fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').replace(/[、,，]/g, ' ').trim(); if (!t) return; put(t, true); bulkPick(w, items, mode, done); } }]);
   sheet(`${items.length}件に${{ ppl:'人物タグ', cat:'分類', tag:'タグ' }[mode]}`, list, '塗った札＝全部に付いている。押すと全部に付ける・全部から外す。', { q:'' }, '完了', done);
 }
+const charSel = {};   // v36：作品ごとに、人物の絞り込み（世界観の項目 id か cat:分類）
 function paneChars(w, pane){
+  /* v36：人物も同じ「さがす帯」。絞り込み＝その世界観の項目（分類）に人物タグで付いている人（例：騎士団の人だけ）。見直し役「人物だけ絞り込みが無い」 */
+  const cats = [...new Set(w.worldItems.flatMap(catsOf))];
+  const sel = charSel[w.id] = (charSel[w.id] || []).filter(id => String(id).startsWith('cat:') ? cats.includes(id.slice(4)) : w.worldItems.some(x => x.id === id));
+  const hitC = (c, id) => w.worldItems.some(x => pplOf(x).includes(c.id) && (String(id).startsWith('cat:') ? catsOf(x).includes(id.slice(4)) : x.id === id));
+  const list = w.characters.filter(c => !sel.length || ((fmode[w.id] || 'any') === 'all' ? sel.every(id => hitC(c, id)) : sel.some(id => hitC(c, id))));
+  const canWorld = w.worldItems.some(x => pplOf(x).length);
   pane.innerHTML = w.characters.length ? `
-    ${qbarHtml('cq', charQ[w.id], '人物をさがす', 0, true)}
-    ${emptyLink(w, 'chars')}<div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span></div>
-    <div id="clist">${folderGroups(w, 'chars', w.characters, c => `
+    ${qbarHtml('cq', charQ[w.id], '人物をさがす', sel.length, !canWorld && !sel.length)}
+    ${qonHtml(sel.map(id => ({ key:id, html:tagChipHtml(tagOf(w, id)) })), sel.length > 1 ? ((fmode[w.id] || 'any') === 'all' ? '全部に当てはまる' : 'どれか1つ') : '絞り込み中')}
+    ${emptyLink(w, 'chars')}<div class="hint"><span><span id="ccnt">${list.length}</span> 人${sel.length ? '' : '・長押しで並べ替え'}</span></div>
+    <div id="clist">${folderGroups(w, 'chars', list, c => `
       <div class="row" data-id="${c.id}" data-q="${esc(kanaN(`${cName(c)} ${c.name || ''} ${c.role || ''} ${c.body || ''}`))}">
         <button class="cdot mv" data-mv="${c.id}" aria-label="別のフォルダへ移動">${I.folder}<small>移動</small></button>
         <button class="main" data-c="${c.id}" style="padding-left:10px">
@@ -1995,6 +2003,20 @@ function paneChars(w, pane){
     <div class="note" id="cnone" style="display:none">当てはまる人物はいません</div>`
     : `<div class="empty">登場人物を追加すると、<br>その人物を話やネタに「タグ」として付けられます。</div>`;
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addChar" aria-label="人物を追加">＋</button>${w.characters.length ? lbarHtml('chars') : ''}`);
+  const rrC = () => paneChars(w, pane);
+  const qfC = pane.querySelector('#qFilt');
+  if (qfC) qfC.onclick = () => {
+    const cur = () => charSel[w.id] || (charSel[w.id] = []);
+    const has = id => cur().includes(id), flip = id => { const L = cur(), i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else L.push(id); rrC(); };
+    const xs = w.worldItems.filter(x => pplOf(x).length);
+    liveDone(sheet('絞り込み（世界観で人物タグが付いた人）', [
+      ...(cs => cs.length ? [{ head:'世界観の分類' }, ...cs.map(c => ({ stay:true, get:() => ({ html:chkHtml(has('cat:' + c), catMark(w, c, true), c) }), fn:() => flip('cat:' + c) }))] : [])(cats.filter(c => xs.some(x => catsOf(x).includes(c)))),
+      ...folderHeads(w, 'world', '世界観').map(([h, ys]) => [h, ys.filter(x => pplOf(x).length)]).filter(g => g[1].length).flatMap(([h, ys]) => [{ head:h }, ...ys.map(x => ({ stay:true, get:() => ({ html:chkHtml(has(x.id), dotHtml(tagOf(w, x.id)), xName(x)) }), fn:() => flip(x.id) }))]),
+      ...modeItems(w, rrC),
+      { stay:true, keep:true, get:() => ({ label:'すべて解除', off:!cur().length }), fn:() => { charSel[w.id] = []; rrC(); } },
+    ], '例：「騎士団」を選ぶと、騎士団の項目に人物タグで付いている人だけ', { q:'' }), '#ccnt');
+  };
+  bindQon(pane, id => { charSel[w.id] = sel.filter(x => x !== id); rrC(); }, () => { charSel[w.id] = []; rrC(); }, w, rrC);
   bindLbar(w, 'chars', pane, () => paneChars(w, pane));
   pane.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go(`#/c/${w.id}/${b.dataset.c}`));
   pane.querySelectorAll('[data-delch]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delch); save(); paneChars(w, pane); }));
@@ -2013,12 +2035,12 @@ function paneChars(w, pane){
   if (cq){
     const filt = () => { const k = kanaN((charQ[w.id] || '').trim()); let n = 0;
       pane.querySelectorAll('#clist .row').forEach(r => { const hit = !k || r.dataset.q.includes(k); r.style.display = hit ? '' : 'none'; if (hit) n++; });
-      hideEmptyFolders(pane, k); if (k) pane.querySelectorAll('#clist .fbox').forEach(b => b.hidden = false);
+      hideEmptyFolders(pane, k || sel.length); if (k) pane.querySelectorAll('#clist .fbox').forEach(b => b.hidden = false);
       document.getElementById('ccnt').textContent = n; document.getElementById('cnone').style.display = n ? 'none' : ''; };
     cq.oninput = () => { charQ[w.id] = cq.value; filt(); }; filt();
   }
   const cl = document.getElementById('clist');
-  if (cl){ bindFolders(w, 'chars', cl, () => paneChars(w, pane)); sortFolders(w, 'chars', cl, () => paneChars(w, pane)); }
+  if (cl){ bindFolders(w, 'chars', cl, () => paneChars(w, pane)); if (!sel.length) sortFolders(w, 'chars', cl, () => paneChars(w, pane)); }
   const fe = pane.querySelector('[data-fedit]'); if (fe) fe.onclick = () => folderEdit(w, 'chars', () => paneChars(w, pane));
 }
 /* 人物や世界観の項目を消すとき、話やネタに付いたそのタグも外す */
