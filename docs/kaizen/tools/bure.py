@@ -1,7 +1,7 @@
 """部品「見た目のブレ点検」（2026-12-02 作成）
 使い方：python3 docs/kaizen/tools/bure.py   （Playwright・/usr/bin/google-chrome）
 見るもの：
- A. 選ぶ窓（人物タグ・分類・タグで絞り込み・話/ネタのタグ）で、1つ押す前と後で、ほかのボタンの位置が動かないか
+ A. 選ぶ窓（人物タグ・分類・絞り込み〈本文・世界観・ネタ〉・話/ネタのタグ）で、1つ押す前と後で、ほかのボタンの位置が動かないか
  B. 一覧の行の高さが、印（タグ・分類）が多くても長い名前でもそろっているか
  C. 人物の印に色が出ているか（白以外の人物の印が、背景だけの丸になっていないか）
  D. 1つの物について選ぶ窓（色など）が、画面の半分より小さく、対象の行が隠れず見えているか（何を変えているか分かるか）
@@ -134,11 +134,19 @@ async def main():
       await go('#/x/w1/x2'); await pg.wait_for_timeout(400); await collect(pg, '世界観の項目の画面', theme)
       await go('#/w/w1/body'); await pg.wait_for_timeout(400)
       await rows_test(pg, f'話の行({theme})', '.ep, [data-ep]'); await collect(pg, '本文の一覧', theme)
-      await sheet_test(pg, f'タグで絞り込み_{theme}', lambda: pg.click('#tagFilt'))
+      await sheet_test(pg, f'本文の絞り込み_{theme}', lambda: pg.click('#qFilt'))
       await pg.evaluate("Object.keys(filters).forEach(k=>delete filters[k]); route(true)"); await pg.wait_for_timeout(300)
-      await sheet_test(pg, f'話のタグ_{theme}', lambda: pg.locator('[data-etag]').first.click())
+      # v36：本文の行の 🏷 をやめた → 選ぶ → 下の「タグ」（まとめて）
+      async def ep_bulk():
+        await pg.click('#lbSel'); await pg.wait_for_timeout(200); await pg.locator('#chaps .row').nth(0).click(); await pg.click('#btg')
+      await sheet_test(pg, f'話のタグ_{theme}', ep_bulk)
+      await pg.evaluate("endBulk()"); await go('#/w/w1/world'); await pg.wait_for_timeout(300)
+      await sheet_test(pg, f'世界観の絞り込み_{theme}', lambda: pg.click('#qFilt'))
+      await go('#/e/w1/e1'); await pg.wait_for_timeout(300)
+      await sheet_test(pg, f'書く画面のタグ_{theme}', lambda: pg.click('#tagBtn'))
       await go('#/w/w1/ideas'); await pg.wait_for_timeout(400)
-      await rows_test(pg, f'ネタの行({theme})', '#ilist > .row'); await collect(pg, 'ネタ帳', theme)
+      await rows_test(pg, f'ネタの行({theme})', '#ilist .row')
+      await sheet_test(pg, f'ネタの絞り込み_{theme}', lambda: pg.click('#qFilt')); await collect(pg, 'ネタ帳', theme)
       await go('#/w/w1/chars'); await pg.wait_for_timeout(400)
       await rows_test(pg, f'人物の行({theme})', '#clist .row'); await collect(pg, '人物の一覧', theme)
       await go('#/e/w1/e1'); await pg.wait_for_timeout(400); await collect(pg, '書く画面', theme)
