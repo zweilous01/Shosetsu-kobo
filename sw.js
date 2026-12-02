@@ -1,5 +1,5 @@
 // 電波がなくても開けるように、アプリの部品をスマホに控えておく
-const CACHE = 'kobo-v46';
+const CACHE = 'kobo-v47';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

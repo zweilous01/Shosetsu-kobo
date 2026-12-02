@@ -174,6 +174,14 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet button[hidden],.sheet h4[hidden]{display:none}
 .sheet .dot{width:18px;height:18px;flex:none}
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
+/* v30：部品「フォルダ」 */
+.fsec{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.fhd{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;background:var(--accent-soft);color:var(--accent);font-size:14px;min-height:44px}
+.fhd b{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fhd small{color:var(--sub);font-size:12px}.fhd .tw{width:12px;font-size:12px}.fhd .i{width:17px;height:17px}
+.fhd.cl{background:var(--bg);color:var(--sub)}
+.fbox:empty::before{content:'（空）長押しした行をここへ動かすと入ります';display:block;padding:10px 14px;font-size:12px;color:var(--sub)}.fbox{min-height:8px}.fbox>.row:first-child{border-top:0}
+.ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:11px;margin-left:2px}.ichips .chip.on small{color:#fff}.ichips .chip .i{display:inline}
+.icard .t{font-weight:600}.icard .pv{-webkit-line-clamp:2;margin-top:3px;font-family:var(--serif);color:var(--ink);opacity:.8;min-height:3.1em;line-height:1.55}   /* カードの高さはそろえる（題1行＋書き出し2行） */
 .sheet button.mk{color:var(--accent);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .sheet button.flash{background:var(--accent-soft)}
 .sheet button.done{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));justify-content:center;color:var(--accent);font-weight:600;background:var(--paper);border-top:1px solid var(--line);margin-top:4px}
@@ -302,6 +310,7 @@ const I = {
   book:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/></svg>',
   tate:'<svg class="i" viewBox="0 0 24 24"><path d="M17 4v16M12 4v10M7 4v13"/></svg>',
   back:'<svg class="i" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>',
+  folder:'<svg class="i" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
 };
 
 /* ===== 保存庫（スマホの中に保存） ===== */
@@ -338,8 +347,12 @@ const COLORS = ['#8a3b2e','#c0763a','#b59a2a','#4f7d3a','#2f7a78','#3a5f9a','#6b
 function emptyData(){ return { app:'shosetsu-kobo', version:4, works:[], lastBackupAt:null }; }
 function newWork(){
   return { id:uid(), title:'無題の作品', createdAt:now(), updatedAt:now(),
-    chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[], epGoal:0, catColors:{} };
+    chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[], epGoal:0, catColors:{}, folders:defFolders() };
 }
+/* v30：部品「フォルダ」：人物・世界観・ネタ帳を、フォルダ（1つの項目は1つのフォルダ）に分ける。分類・タグはそのまま（いくつでも）。
+   w.folders = { chars:[名前…], world:[…], ideas:[…] }、項目の .folder に名前（空＝フォルダなし）。古いデータは用意したフォルダを足すだけ */
+const FOLDER_DEF = { chars:['主人公陣営','敵対陣営','主人公側モブ','中立モブ','敵対モブ'], world:['根底（世界のしくみ）','表層（暮らし・文化）','調べもの・考え中'], ideas:['場面のかけら','テーマ','依頼'] };
+const defFolders = () => JSON.parse(JSON.stringify(FOLDER_DEF));
 function newChapter(title){ return { id:uid(), title, episodes:[] }; }
 function newEpisode(title){ return { id:uid(), title, body:'', tags:[], updatedAt:now() }; }
 
@@ -358,7 +371,10 @@ function migrate(d){
     w.ideas.forEach(i => { i.tags = i.tags || []; i.epIds = i.epIds || (i.epId ? [i.epId] : []); delete i.epId; });
     w.characters = w.characters || [];
     w.epGoal = w.epGoal || 0;
-    if (!w.catColors || typeof w.catColors !== 'object') w.catColors = {};   // v28：分類ごとの色（古いデータは無し＝全部白）
+    if (!w.catColors || typeof w.catColors !== 'object') w.catColors = {};
+    if (!w.folders || typeof w.folders !== 'object') w.folders = defFolders();
+    Object.keys(FOLDER_DEF).forEach(k => { if (!Array.isArray(w.folders[k])) w.folders[k] = [...FOLDER_DEF[k]]; });
+    [...w.characters, ...w.worldItems, ...w.ideas].forEach(x => { if (typeof x.folder !== 'string') x.folder = ''; });   // v28：分類ごとの色（古いデータは無し＝全部白）
   });
   /* v25：決定（2026-12-01）：世界観の色は今あるものも全部白に。1回だけ（d.whiteWorld の印）。文章には触れない */
   if (!d.whiteWorld){ d.works.forEach(w => w.worldItems.forEach(x => { x.color = ''; })); d.whiteWorld = 1; }
@@ -374,7 +390,7 @@ function flushSave(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = null;
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
 window.addEventListener('pagehide', flushSave);
 
-let lastHash = null; const listScroll = {};
+let lastHash = null, emptyIdea = null; const listScroll = {};
 /* ===== 部品「戻る・進む」 =====
    変更の直前の状態を控えておき、↶で1つ戻す・↷で1つ進める。
    文字入力は、続けて打っている間はまとめて1つ扱い（2.5秒手が止まったら区切り）。
@@ -935,6 +951,8 @@ function helpSheet(){
     <br><b>⋮→🐞 気になる</b>：今の画面について一言メモをこの端末にためます。「気になる一覧をコピー」でまとめてClaudeに貼れます（原稿とは別。バックアップには入りません）<br>
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
     <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
+    <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行を長押しして別のフォルダへ動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の上の「フォルダ」<br>
+    <br><b>ネタ帳</b>：右下の ＋ で大きな画面に書く（1行目が題）。世界観の項目は ⋮ →「ネタ帳へ移す」で引っ越せます<br>
     <br><b>🏷 の窓で作る</b>：上の欄に名前を打つと「＋ 新しい人物として作って付ける」が出ます<br>
     <br><b>話ごとの続きから</b>：話を開くと、前にその話で書いていた所から始まります（この端末に覚えます）<br>
     <br><b>タグで絞り込み</b>：窓のいちばん下の「世界観の分類」を選ぶと、その分類の項目が付いた話・ネタが出ます<br>
@@ -1081,9 +1099,10 @@ function bulkSelect(root){
 }
 
 /* ===== v14：部品「書く画面のメニュー」（右上の ⋮） ===== */
-function editorMenu(delLabel){
+function editorMenu(delLabel, extra){
   sheet('メニュー', [
     bugItem(),
+    ...(extra && extra.length ? [{ head:'この項目' }, ...extra] : []),
     { head:'表示（この端末だけ）' },
     { label:'文字の大きさ', fn:() => fontSheet() },
     { label:'画面の明るさ（明るい・暗い）', fn:themeSheet },
@@ -1685,13 +1704,64 @@ const ideaCount = (w, id) => w.ideas.filter(i => i.tags.includes(id)).length;
 
 /* タブ「人物」 */
 const charQ = {};   // v23：作品ごとに、人物の一覧で打った言葉
+const FK = { chars:'characters', world:'worldItems', ideas:'ideas' };
+const FUNIT = { chars:'人', world:'項目', ideas:'件' };
+const fOf = (w, k, it) => w.folders[k].includes(it.folder) ? it.folder : '';
+function foldOpen(w, k, f){ try { return !(JSON.parse(localStorage.getItem('kobo-fold') || '{}')[`${w.id}:${k}:${f}`]); } catch { return true; } }
+function foldSet(w, k, f, closed){ try { const a = JSON.parse(localStorage.getItem('kobo-fold') || '{}'); if (closed) a[`${w.id}:${k}:${f}`] = 1; else delete a[`${w.id}:${k}:${f}`]; localStorage.setItem('kobo-fold', JSON.stringify(a)); } catch {} }
+/* 一覧をフォルダごとに（▾でたたむ）。空のフォルダも見出しは出す（長押しでそこへ動かせる） */
+function folderGroups(w, k, list, rowFn){
+  const names = [...w.folders[k], ''];
+  return names.map(f => {
+    const xs = list.filter(x => fOf(w, k, x) === f);
+    if (f === '' && !xs.length) return '';
+    const open = foldOpen(w, k, f);
+    return `<div class="fsec" data-fs="${esc(f)}"><button class="fhd ${open ? '' : 'cl'}" data-fold="${esc(f)}"><span class="tw">${open ? '▾' : '▸'}</span>${I.folder}<b>${esc(f || 'フォルダなし')}</b><small>${xs.length}${FUNIT[k]}</small></button>
+      <div class="sortbox fbox" data-f="${esc(f)}" ${open ? '' : 'hidden'}>${xs.map(rowFn).join('')}</div></div>`;
+  }).join('');
+}
+function bindFolders(w, k, root, rerender){
+  root.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { const f = b.dataset.fold; foldSet(w, k, f, foldOpen(w, k, f)); rerender(); });
+}
+/* 並べ替え（フォルダをまたいでもOK）：置いた箱のフォルダになる */
+function sortFolders(w, k, root, rerender){
+  sortable(root, { item:'.row', box:'.fbox', onEnd:() => {
+    const ids = [];
+    root.querySelectorAll('.fbox').forEach(bx => bx.querySelectorAll(':scope > .row').forEach(r => { const it = w[FK[k]].find(x => x.id === r.dataset.id); if (it){ it.folder = bx.dataset.f; ids.push(r.dataset.id); } }));
+    w[FK[k]] = reorderBy(w[FK[k]], ids); touch(w); save(); rerender();
+  } });
+}
+/* 検索で当たらない行を隠したとき、空になったフォルダも隠す */
+function hideEmptyFolders(root, q){ root.querySelectorAll('.fsec').forEach(sec => { const any = [...sec.querySelectorAll('.row')].some(r => r.style.display !== 'none'); sec.style.display = !q || any ? '' : 'none'; }); }
+/* 項目のフォルダを選ぶ窓 */
+function folderSheet(w, k, it, after){
+  sheet(`フォルダ：${k === 'chars' ? cName(it) : k === 'world' ? xName(it) : 'このネタ'}`, [
+    ...w.folders[k].map(f => ({ radio:true, label:f, on:fOf(w, k, it) === f, fn:() => { rec('fd:' + it.id); it.folder = f; touch(w); save(); after(); } })),
+    { radio:true, label:'フォルダなし', on:!fOf(w, k, it), fn:() => { rec('fd:' + it.id); it.folder = ''; touch(w); save(); after(); } },
+    { head:'フォルダ' },
+    { keep:true, label:'＋ 新しいフォルダを作って入れる', fn:() => { const t = (prompt('新しいフォルダの名前') || '').trim(); if (!t) return; rec(); if (!w.folders[k].includes(t)) w.folders[k].push(t); it.folder = t; touch(w); save(); after(); } },
+    { keep:true, label:'フォルダの名前・順番を変える', fn:() => folderEdit(w, k, after) },
+  ]);
+}
+/* フォルダの編集：名前を変える・上へ・なくす（中の項目は消えず「フォルダなし」へ） */
+function folderEdit(w, k, after){
+  const L = w.folders[k];
+  sheet('フォルダの名前・順番', [
+    ...L.map((f, i) => ({ label:`${I.folder.replace('class="i"', 'class="i" style="display:inline;width:16px;height:16px;vertical-align:-3px"')} ${f}`, html:`${I.folder}<span>${esc(f)}</span><small style="margin-left:auto;color:var(--sub)">${w[FK[k]].filter(x => x.folder === f).length}${FUNIT[k]}</small>`, fn:() => sheet(`フォルダ「${f}」`, [
+      { label:'名前を変える', fn:() => { const t = (prompt('フォルダの名前', f) || '').trim(); if (!t || t === f || L.includes(t)) return; rec(); L[i] = t; w[FK[k]].forEach(x => { if (x.folder === f) x.folder = t; }); touch(w); save(); after(); folderEdit(w, k, after); } },
+      i > 0 ? { label:'↑ 上へ', fn:() => { rec(); [L[i - 1], L[i]] = [L[i], L[i - 1]]; touch(w); save(); after(); folderEdit(w, k, after); } } : null,
+      { label:'このフォルダをなくす（中の項目は「フォルダなし」へ・消えません）', fn:() => { rec(); L.splice(i, 1); w[FK[k]].forEach(x => { if (x.folder === f) x.folder = ''; }); touch(w); save(); after(); toast(`フォルダ「${f}」をなくしました`, true); } },
+    ]) })),
+    { keep:true, label:'＋ 新しいフォルダ', fn:() => { const t = (prompt('新しいフォルダの名前') || '').trim(); if (!t || L.includes(t)) return; rec(); L.push(t); touch(w); save(); after(); folderEdit(w, k, after); } },
+  ], 'フォルダは、項目を入れておく場所です（1つの項目は1つのフォルダ）。分類やタグとは別です。', null, '閉じる');
+}
 function paneChars(w, pane){
   const many = w.characters.length >= FIND_MIN;
   if (!many) charQ[w.id] = '';
   pane.innerHTML = w.characters.length ? `
     ${many ? `<div class="wbar"><input type="search" id="cq" value="${esc(charQ[w.id] || '')}" placeholder="さがす（名前・役割・設定）" enterkeyhint="search"></div>` : ''}
-    <div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span>${bulkLink()}</div>
-    <div class="card"><div class="sortbox" id="clist">${w.characters.map(c => `
+    <div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span><span style="display:flex;gap:14px">${bulkLink()}<button class="link" data-fedit>フォルダ</button></span></div>
+    <div id="clist">${folderGroups(w, 'chars', w.characters, c => `
       <div class="row" data-id="${c.id}" data-q="${esc(kanaN(`${cName(c)} ${c.name || ''} ${c.role || ''} ${c.body || ''}`))}">
         <button class="cdot" data-ccyc="${c.id}" aria-label="色を変える"><span class="dot" style="${dotStyle(c.color)}"></span><small>色</small></button>
         <button class="main" data-c="${c.id}" style="padding-left:10px">
@@ -1699,7 +1769,7 @@ function paneChars(w, pane){
           ${c.role ? `<div class="m"><span>${esc(c.role)}</span></div>` : ''}
         </button>
         ${delBtn(`data-delch="${c.id}"`)}
-      </div>`).join('')}</div></div>
+      </div>`)}</div>
     <div class="note" id="cnone" style="display:none">当てはまる人物はいません</div>`
     : `<div class="empty">登場人物を追加すると、<br>その人物を話やネタに「タグ」として付けられます。</div>`;
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addChar" aria-label="人物を追加">＋</button>`);
@@ -1710,18 +1780,20 @@ function paneChars(w, pane){
     longPress(b, () => { const c = charOf(w, b.dataset.ccyc); if (c) colorSheet(w, c, false, () => b.firstElementChild.setAttribute('style', dotStyle(c.color)), b.closest('.row')); }); });
   document.getElementById('addChar').onclick = () => {
     rec();
-    const c = { id:uid(), name:'', role:'', color:'', body:'' };
+    const c = { id:uid(), name:'', role:'', color:'', body:'', folder:'' };
     w.characters.push(c); touch(w); save(); go(`#/c/${w.id}/${c.id}?new`);
   };
   const cq = document.getElementById('cq');
   if (cq){
     const filt = () => { const k = kanaN((charQ[w.id] || '').trim()); let n = 0;
-      pane.querySelectorAll('#clist > .row').forEach(r => { const hit = !k || r.dataset.q.includes(k); r.style.display = hit ? '' : 'none'; if (hit) n++; });
+      pane.querySelectorAll('#clist .row').forEach(r => { const hit = !k || r.dataset.q.includes(k); r.style.display = hit ? '' : 'none'; if (hit) n++; });
+      hideEmptyFolders(pane, k); if (k) pane.querySelectorAll('#clist .fbox').forEach(b => b.hidden = false);
       document.getElementById('ccnt').textContent = n; document.getElementById('cnone').style.display = n ? 'none' : ''; };
     cq.oninput = () => { charQ[w.id] = cq.value; filt(); }; filt();
   }
   const cl = document.getElementById('clist');
-  if (cl) sortable(cl, { item:'.row', box:'#clist', onEnd:() => { w.characters = reorderBy(w.characters, idsIn(cl, ':scope > .row')); touch(w); save(); paneChars(w, pane); } });
+  if (cl){ bindFolders(w, 'chars', cl, () => paneChars(w, pane)); sortFolders(w, 'chars', cl, () => paneChars(w, pane)); }
+  const fe = pane.querySelector('[data-fedit]'); if (fe) fe.onclick = () => folderEdit(w, 'chars', () => paneChars(w, pane));
 }
 /* 人物や世界観の項目を消すとき、話やネタに付いたそのタグも外す */
 function removeTag(w, id){
@@ -1760,13 +1832,13 @@ function paneWorld(w, pane){
     const groups = [...cats].sort((a, b) => a.localeCompare(b, 'ja')).filter(c => !v.cat || c === v.cat).map(c => [c, list.filter(x => catsOf(x).includes(c))]);
     const none = list.filter(x => !catsOf(x).length); if (none.length && !v.cat) groups.push(['分類なし', none]);
     listHtml = groups.filter(g => g[1].length).map(([c, xs]) => `<div class="grp" data-grp>${c === '分類なし' ? '' : catMark(w, c)} ${esc(c)}</div>` + xs.map(row).join('')).join(''); // 分類が2つある項目は両方に出る
-  } else listHtml = list.map(row).join('');
+  } else listHtml = folderGroups(w, 'world', list, row);   // v30：手動・名前順はフォルダごと（分類ごとの並びは今まで通り）
   const sortName = { manual:'手動', cat:'分類順', name:'名前順' }[v.sort];
   pane.innerHTML = w.worldItems.length ? `
     <div class="wbar"><input type="search" id="xq" value="${esc(v.q)}" placeholder="名前・中身でさがす" enterkeyhint="search">
       <button class="wopt ${v.cat || v.sort !== 'manual' ? 'on' : ''}" id="xopt">${v.cat || v.sort !== 'manual' ? `${v.cat ? `${esc(v.cat)}・` : ''}${sortName}` : '絞り込み・並び'} ▾</button></div>
-    <div class="hint"><span><span id="xcnt">${list.length}</span> 項目${canSort ? '・長押しで並べ替え' : ''}</span>${list.length ? bulkLink() : ''}</div>
-    <div class="card"><div class="sortbox" id="xlist">${listHtml}</div></div>
+    <div class="hint"><span><span id="xcnt">${list.length}</span> 項目${canSort ? '・長押しで並べ替え' : ''}</span><span style="display:flex;gap:14px">${list.length ? bulkLink() : ''}<button class="link" data-fedit>フォルダ</button></span></div>
+    ${v.sort === 'cat' ? `<div class="card"><div class="sortbox" id="xlist">${listHtml}</div></div>` : `<div id="xlist">${listHtml}</div>`}
     <div class="note" id="xnone" style="display:none">当てはまる項目はありません</div>`
     : `<div class="empty">地名・組織・魔法のルールなど、<br>設定を項目ごとにまとめておけます。<br>名前は空でもよく、そのときは中身の書き出しが名前の代わりになります。</div>`;
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addX" aria-label="項目を追加">＋</button>`);
@@ -1783,7 +1855,8 @@ function paneWorld(w, pane){
   const q = document.getElementById('xq');
   const filt = () => {
     const k = kanaN(v.q.trim()); let n = 0;
-    pane.querySelectorAll('#xlist > .row').forEach(r => { const hit = !k || r.dataset.q.includes(k); r.style.display = hit ? '' : 'none'; if (hit) n++; });
+    pane.querySelectorAll('#xlist .row').forEach(r => { const hit = !k || r.dataset.q.includes(k); r.style.display = hit ? '' : 'none'; if (hit) n++; });
+    if (v.sort !== 'cat'){ hideEmptyFolders(pane, k); if (k) pane.querySelectorAll('#xlist .fbox').forEach(b => b.hidden = false); }
     pane.querySelectorAll('#xlist > [data-grp]').forEach(g => { let e = g.nextElementSibling, any = false; while (e && !e.hasAttribute('data-grp')){ if (e.style.display !== 'none') any = true; e = e.nextElementSibling; } g.style.display = any ? '' : 'none'; });
     const c = document.getElementById('xcnt'); if (c) c.textContent = n;
     const none = document.getElementById('xnone'); if (none) none.style.display = n ? 'none' : '';
@@ -1801,46 +1874,58 @@ function paneWorld(w, pane){
   ]);
   document.getElementById('addX').onclick = () => {
     rec();
-    const x = { id:uid(), title:'', cat:v.cat || '', color:'', body:'' };
+    const x = { id:uid(), title:'', cat:v.cat || '', color:'', body:'', tags:[], folder:'' };
     w.worldItems.push(x); touch(w); save(); go(`#/x/${w.id}/${x.id}?new`);
   };
   const xl = document.getElementById('xlist');
-  if (xl && canSort) sortable(xl, { item:'.row', box:'#xlist', onEnd:() => { w.worldItems = reorderBy(w.worldItems, idsIn(xl, ':scope > .row')); touch(w); save(); paneWorld(w, pane); } });
+  if (xl && v.sort !== 'cat') bindFolders(w, 'world', xl, () => paneWorld(w, pane));
+  if (xl && canSort) sortFolders(w, 'world', xl, () => paneWorld(w, pane));
+  const fe = pane.querySelector('[data-fedit]'); if (fe) fe.onclick = () => folderEdit(w, 'world', () => paneWorld(w, pane));
 }
 
 /* タブ「ネタ帳」 */
 let hideUsed = false;
 const ideaQ = {};   // v23：作品ごとに、ネタ帳で打った言葉
+const ideaFolder = {};   // v30：作品ごとに、ネタ帳で見ているフォルダ（undefined＝すべて）
+/* v30：ネタ帳を作り直し（ジヘッドさん「使いづらい」）：上の小さい欄をやめ、右下の ＋ で大きな画面に書く（Keep と同じ）。
+   一覧は1行目を題にしたカード（書き出しが3行見える）。上の帯でフォルダ（場面のかけら・テーマ・依頼…） */
+const ideaHead = t => { const L = (t || '').trim().split('\n'); return { h:(L[0] || '').trim(), rest:L.slice(1).join('\n').trim() }; };
 function paneIdeas(w, pane){
   const sel = selTags(w);
   const many = w.ideas.length >= FIND_MIN;
   if (!many) ideaQ[w.id] = '';
+  const fsel = ideaFolder[w.id];
   let list = w.ideas.filter(i => matchSel(i.tags, sel, w));
   if (hideUsed) list = list.filter(i => !i.used);
-  const canSort = !sel.length && !hideUsed;
+  if (fsel !== undefined) list = list.filter(i => fOf(w, 'ideas', i) === fsel);
+  const canSort = !sel.length && !hideUsed && fsel === undefined;
+  const hasNone = w.ideas.some(i => !fOf(w, 'ideas', i));
+  const chip = (f, l) => `<button class="chip ${fsel === f ? 'on' : ''}" data-if="${f === undefined ? '*' : esc(f)}">${f !== undefined && f !== '' ? I.folder.replace('class="i"', 'class="i" style="width:14px;height:14px"') : ''}${esc(l)}<small>${f === undefined ? w.ideas.length : w.ideas.filter(i => fOf(w, 'ideas', i) === f).length}</small></button>`;
   pane.innerHTML = `
-    <div class="quick"><textarea id="qtext" rows="2" placeholder="思いついたことをすぐメモ（例：終盤であの人物が裏切る）"></textarea><button id="qadd">追加</button></div>
+    <div class="chips ichips">${chip(undefined, 'すべて')}${w.folders.ideas.map(f => chip(f, f)).join('')}${hasNone ? chip('', 'フォルダなし') : ''}<button class="chip clear" data-fedit>＋ フォルダ</button></div>
     ${chipBar(w)}
     ${many ? `<div class="wbar"><input type="search" id="iq" value="${esc(ideaQ[w.id] || '')}" placeholder="ネタの中をさがす" enterkeyhint="search"></div>` : ''}
-    <div class="hint"><span><span id="icnt">${list.length}</span> 件${sel.length ? `（${selNames(w)}のタグ）` : ''}</span>
+    <div class="hint"><span><span id="icnt">${list.length}</span> 件${sel.length ? `（${selNames(w)}のタグ）` : ''}${canSort && list.length > 1 ? '・長押しで並べ替え' : ''}</span>
       <span style="display:flex;gap:14px">${list.length ? bulkLink() : ''}<button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></span></div>
-    ${list.length ? `<div class="card"><div class="sortbox" id="ilist">${list.map(i => `
-      <div class="row ${i.used ? 'used' : ''}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
+    ${list.length ? `<div class="card"><div class="sortbox" id="ilist">${list.map(i => { const { h, rest } = ideaHead(i.text); return `
+      <div class="row icard ${i.used ? 'used' : ''}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
         <button class="main" data-i="${i.id}">
-          <div class="pv" style="color:var(--ink);font-size:15px;margin-top:0;-webkit-line-clamp:3">${esc(i.text.trim()) || '（空のメモ）'}</div>
-          <div class="m">${i.used ? '<span>✓ 使った</span>' : ''}${tagsHtml(w, i.tags)}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span></div>
+          <div class="t">${esc(h) || '（空のメモ）'}</div>
+          <div class="pv">${esc(rest)}</div>
+          <div class="m">${i.used ? '<span>✓ 使った</span>' : ''}${tagsHtml(w, i.tags)}${fsel === undefined && fOf(w, 'ideas', i) ? `<span>${esc(fOf(w, 'ideas', i))}</span>` : ''}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span></div>
         </button>
         <button class="act lb" data-itag="${i.id}" aria-label="タグを付ける">${I.tag}<small>タグ</small></button>
         ${delBtn(`data-deli="${i.id}"`)}
-      </div>`).join('')}</div></div><div class="note" id="inone" style="display:none">当てはまるネタはありません</div>`
-    : `<div class="empty">${sel.length || hideUsed ? '当てはまるネタはありません' : '「未来のこの話でこうしたい」などを、<br>ここにどんどん放り込めます。'}</div>`}`;
+      </div>`; }).join('')}</div></div><div class="note" id="inone" style="display:none">当てはまるネタはありません</div>`
+    : `<div class="empty">${sel.length || hideUsed ? '当てはまるネタはありません' : '右下の ＋ で、思いついたことを書けます。<br>長い会話の下書き・場面のかけら・テーマなど、<br>何でもここへ。1行目が題になります。'}</div>`}
+    <button class="fab" id="addIdea" aria-label="ネタを書く">＋</button>`;
   const rerender = () => paneIdeas(w, pane);
-  const q = document.getElementById('qtext');
-  document.getElementById('qadd').onclick = () => {
-    const t = q.value.trim(); if (!t) { q.focus(); return; }
-    rec(); w.ideas.unshift({ id:uid(), text:t, tags:sel.filter(id => !String(id).startsWith('cat:')), used:false, epIds:[], createdAt:now() });
-    touch(w); save(); rerender(); toast('ネタを追加しました');
+  document.getElementById('addIdea').onclick = () => {
+    rec(); const it = { id:uid(), text:'', tags:sel.filter(id => !String(id).startsWith('cat:')), used:false, epIds:[], createdAt:now(), folder:fsel || '' };
+    w.ideas.unshift(it); touch(w); save(); emptyIdea = { w:w.id, id:it.id }; go(`#/i/${w.id}/${it.id}`);
   };
+  pane.querySelectorAll('[data-if]').forEach(b => b.onclick = () => { const f = b.dataset.if; ideaFolder[w.id] = f === '*' ? undefined : f; rerender(); });
+  pane.querySelector('[data-fedit]').onclick = () => folderEdit(w, 'ideas', rerender);
   document.getElementById('hideUsed').onclick = () => { hideUsed = !hideUsed; rerender(); };
   bindChips(w, rerender);
   pane.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(`#/i/${w.id}/${b.dataset.i}`));
@@ -1857,10 +1942,11 @@ function paneIdeas(w, pane){
   }
   const il = document.getElementById('ilist');
   if (il && canSort) sortable(il, { item:'.row', box:'#ilist', onEnd:() => { w.ideas = reorderBy(w.ideas, idsIn(il, ':scope > .row')); touch(w); save(); rerender(); } });
+  const on = pane.querySelector('.ichips .on'); if (on) on.scrollIntoView({ inline:'center', block:'nearest' });
 }
 
 /* ===== 部品「書く画面」（話・人物・世界観・ネタ 共通） ===== */
-function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym, delLabel }){
+function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym, delLabel, menuExtra }){
   $app.innerHTML = `
     <div class="editor">
       <header class="bar">
@@ -1877,7 +1963,7 @@ function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym
     </div>`;
   bindUndo();
   document.getElementById('back').onclick = () => { flushSave(); go(back); };
-  document.getElementById('edMenu').onclick = () => editorMenu(delLabel || '削除する');
+  document.getElementById('edMenu').onclick = () => editorMenu(delLabel || '削除する', menuExtra);
   // v15：書く画面では削除しない（削除は一覧の ✕ から）。del は画面に出さない入れ物だけ返す
   return { body:document.getElementById('body'), ttl:document.getElementById('ttl'), del:document.createElement('button') };
 }
@@ -1976,10 +2062,11 @@ function renderTagItem(wid, id, kind){
     fields:`<div class="fields">
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
-      <div class="frow"><button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button>${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
+      <div class="frow"><button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${esc(fOf(w, isChar ? 'chars' : 'world', it) || 'フォルダなし')}</span> ▾</button>${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
 </div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
+    menuExtra:isChar ? [] : [{ label:'💡 ネタ帳へ移す（場面のかけら・テーマなど）', fn:() => moveToIdeas(w, it) }],
     foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
   bindSymbar(body);
   selectAllIfNew(isChar ? ttl : body);
@@ -1993,6 +2080,8 @@ function renderTagItem(wid, id, kind){
   longPress(document.getElementById('colBtn'), () => colorSheet(w, it, !isChar, () => document.getElementById('colDot').setAttribute('style', dotStyle(it.color))));
   const cb = document.getElementById('catBtn');
   if (cb) cb.onclick = () => catSheet(w, it, () => { const el = document.getElementById('catName'); if (el) el.innerHTML = catsHtml(w, it) || '分類なし'; });
+  const fk = isChar ? 'chars' : 'world';
+  document.getElementById('fldBtn').onclick = () => folderSheet(w, fk, it, () => { const el = document.getElementById('fldName'); if (el) el.textContent = fOf(w, fk, it) || 'フォルダなし'; });
   const pb = document.getElementById('pplBtn');
   if (pb) pb.onclick = () => pplSheet(w, it, () => { document.getElementById('pplName').textContent = pplLabel(w, it); });
   /* v28：「登場する話」から、話に付ける・はずすもできる（人物の画面から話を付けたい、と使う人役3人） */
@@ -2029,7 +2118,11 @@ function renderIdea(wid, iid, caret){
   const footHtml = () => `<button class="fbtn" id="tagBtn">${I.tag}${it.tags.length || ''}</button>
     <button class="fbtn" id="epBtn" style="max-width:40%;overflow:hidden;text-overflow:ellipsis">${I.page}${esc(epLabel(w, it.epIds) || '話')}</button>
     <div class="grow">${tagsHtml(w, it.tags)}</div><button class="fbtn ${it.used ? 'on' : ''}" id="usedBtn">${it.used ? '✓ 使った' : '使った'}</button>`;
-  const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'ネタの中身', foot:footHtml(), sym:true, delLabel:'このネタを削除' });
+  const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'1行目が題になります。会話の下書き・場面のかけら・テーマなど、長くてもOK',
+    fields:`<div class="fields"><div class="frow"><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${esc(fOf(w, 'ideas', it) || 'フォルダなし')}</span> ▾</button></div></div>`,
+    menuExtra:[{ label:'◇ 世界観へ移す（設定だったとき）', fn:() => moveToWorld(w, it) }],
+    foot:footHtml(), sym:true, delLabel:'このネタを削除' });
+  document.getElementById('fldBtn').onclick = () => folderSheet(w, 'ideas', it, () => { const el = document.getElementById('fldName'); if (el) el.textContent = fOf(w, 'ideas', it) || 'フォルダなし'; });
   bindSymbar(body);
   const foot = document.querySelector('.foot');
   const bindFoot = () => {
@@ -2044,6 +2137,30 @@ function renderIdea(wid, iid, caret){
   if (caret != null) keepCaret(body, caret); else if (!it.text) body.focus();
 }
 
+/* v30：部品「移す」：世界観の項目 ⇄ ネタ帳。中身・人物タグはそのまま。↶ で戻せる（ジヘッドさんが自分で選んで移す） */
+function moveToIdeas(w, x){
+  const nEp = allEpisodes(w).filter(e => e.e.tags.includes(x.id)).length, nI = w.ideas.filter(i => i.tags.includes(x.id)).length;
+  const go2 = f => {
+    rec(); const ttl = (x.title || '').trim();
+    const it = { id:uid(), text:(ttl && !X_DEFAULT.includes(ttl) ? ttl + '\n' : '') + (x.body || ''), tags:[...pplOf(x)].filter(id => charOf(w, id)), used:false, epIds:[], createdAt:now(), folder:f };
+    w.ideas.unshift(it); removeTag(w, x.id); save(); go(`#/i/${w.id}/${it.id}`); setTimeout(() => toast('ネタ帳へ移しました', true), 50);
+  };
+  sheet(`ネタ帳へ移す：${xName(x)}`, [
+    { head:'どのフォルダへ' }, ...w.folders.ideas.map(f => ({ label:f, fn:() => go2(f) })), { label:'フォルダなし', fn:() => go2('') },
+  ], `中身と人物タグはそのまま移ります。${nEp + nI ? `この項目を付けた話・ネタ（${nEp + nI}）からは、この項目のタグが外れます。` : ''}↶ で戻せます。`);
+}
+function moveToWorld(w, it){
+  const go2 = f => {
+    rec(); const { h, rest } = ideaHead(it.text);
+    const x = { id:uid(), title:h.slice(0, 40), cat:'', color:'', body:rest || '', tags:it.tags.filter(id => charOf(w, id)), folder:f };
+    if (!rest){ x.title = ''; x.body = it.text; }
+    w.worldItems.unshift(x); w.ideas = w.ideas.filter(i => i !== it); touch(w); save(); go(`#/x/${w.id}/${x.id}`); setTimeout(() => toast('世界観へ移しました', true), 50);
+  };
+  sheet('世界観へ移す', [
+    { head:'どのフォルダへ' }, ...w.folders.world.map(f => ({ label:f, fn:() => go2(f) })), { label:'フォルダなし', fn:() => go2('') },
+  ], '1行目が項目名、2行目からが中身になります。人物タグはそのまま移ります。↶ で戻せます。');
+}
+
 /* ===== 画面の切り替え（スマホの「戻る」でも戻れる） ===== */
 function route(keep){
   flushSave();
@@ -2051,7 +2168,10 @@ function route(keep){
   endBulk(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,.toast:not(.snack)').forEach(x => x.remove());   // v28：お知らせは画面を移ったら消す document.body.classList.remove('printing');
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
   const same = h === lastHash; if (lastHash && !same) listScroll[lastHash] = window.scrollY; lastHash = h;
-  if (editFrom && editFrom.id !== p[2]) editFrom = null;   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
+  if (editFrom && editFrom.id !== p[2]) editFrom = null;
+  /* v30：＋で開いて何も書かずに出たネタは、残さない（Keep と同じ。空のメモが一覧にたまらない） */
+  if (emptyIdea && emptyIdea.id !== p[2]){ const w0 = findWork(emptyIdea.w), i0 = w0 && w0.ideas.find(i => i.id === emptyIdea.id);
+    if (i0 && !i0.text.trim() && !i0.epIds.length){ w0.ideas = w0.ideas.filter(i => i !== i0); save(); } emptyIdea = null; }   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
   else if (p[0] === 'e' && p[2]) renderEpisode(p[1], p[2], caret);
   else if (p[0] === 'c' && p[2]) renderTagItem(p[1], p[2], 'c');
@@ -2094,7 +2214,7 @@ function restoreSpot(sp){
 }
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v28';
+const ROOM_VER = 'v30';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -2109,49 +2229,27 @@ async function addCheckRoom(){
   ep.body = `確認部屋 ${ROOM_VER}　試す手順です。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
-① 🐞 気になる（新しい）
-　右上の ⋮ → いちばん上の「🐞 気になる」。今の画面の名前が自動で入ります。一言打って「ためる」。
-　窓はそのまま開いているので、続けて「📋 気になる一覧をコピー」→ Claude とのチャットに貼り付け。
-　作品の画面（タブのある画面）にも ⋮ を足しました。
+ここは確かめ用です。ジヘッドさんの作品「勇者になんてなりたくなかった」で直接試してもかまいません（↶ で戻せます）。
 
-② 分類の色（新しい）
-　← で作品の画面へ →「世界観」→ 行の「分類」（🏷）→ 窓の下の「🎨 分類の色を変える」→「地名」→ 色。
-　行の札・🏷の窓・右上の「絞り込み・並び ▾」の窓で、同じ色の 🏷 になります。
-　行の分類の札（🏷地名 など）を押すと、その分類だけが出ます。
+① 人物のフォルダ
+　「人物」タブ。主人公陣営・敵対陣営・主人公側モブ・中立モブ・敵対モブ のフォルダを用意しました。今いる人物は全員「フォルダなし」に入っています。
+　入れ方は2つ：人物の行を長押ししたまま、入れたいフォルダの所まで動かして離す／人物を開いて、上の「📁 フォルダなし ▾」で選ぶ。
+　フォルダの見出しを押すと、たためます（▸）。
 
-③ 色は押すと一覧から選ぶ（変えました・仮）
-　世界観の行の左の ◇ を押すと、色の一覧が出ます（前は押すたびに次の色）。人物も同じ。
-　世界観の印は □ から ◇ にしました（白い □ がチェック欄に見える、という声が多かったため・仮）。
+② 世界観のフォルダ
+　「世界観」タブ。根底（世界のしくみ）・表層（暮らし・文化）・調べもの・考え中 を用意しました。入れ方は人物と同じです。
+　魔法・水などの分類は今まで通り。フォルダは「どこに置くか」、分類は「何の話か」です。
 
-④ 消したあとの「元に戻す」
-　ネタ帳で何か1つ（確かめ用のネタが3つあります）を ✕ 2回で消す → 下のお知らせの「元に戻す」。
+③ フォルダの名前を変える・足す
+　一覧の上の右の「フォルダ」→ フォルダを押す → 名前を変える／↑上へ／なくす（中の項目は消えず、フォルダなしへ）。
 
-⑤ 選ぶ窓の「完了」
-　行の 人物（👤）を押す → 窓のいちばん下にいつも「完了」が見えています。暗い画面では、付いていないチェック欄に ✓ が薄く見えていたのも直しました。
+④ 新しいネタ帳
+　「ネタ帳」タブ。右下の ＋ で大きな画面に書けます。1行目が題になります。何も書かずに戻ると、そのネタは残りません。
+　上の帯で、場面のかけら・テーマ・依頼 のフォルダごとに見られます。書く画面の上の「📁 ▾」でフォルダを選べます。
 
-⑥ 人物の画面から世界観へ
-　「人物」→ だれか1人を開く → 下の「◇ 世界観 N」。その人を 👤 で付けた世界観の項目が並び、押すと開きます。
-
-　（「＋ 世界観に付ける・はずす」で、人物の画面からも付けられます）
-
-⑦ 行の札が入りきらないとき
-　この確認部屋の「世界観」→「王都」の行（人物が5人付いています）。行の右はしに「他2」のように、入りきらない札の数が出ます（全部は項目を開くと見えます）。
-　札は枠をなくして、前より多く見えるようにしました。色の付いていない人物・項目の印は点線です。
-
-⑧ 分類で話をさがす
-　本文の「タグで絞り込み」の窓のいちばん上に「世界観の分類」。「地名」を選ぶと、地名の項目（王都）が付いた第2話が出ます。ネタ帳も同じです。
-
-⑨ 書きながら新しい人物を作る
-　話を開く → 下の 🏷 → 上の欄に名前を打つ →「＋ 新しい人物「◯◯」を作って付ける」。話から離れずに作れます（Keep のラベルと同じ形）。
-　「資料」のいちばん下からも作れます（こちらは人物の画面が開き、← で話に戻ります）。
-
-⑩ 話は前に書いていた所から開く・↶ で飛ばない
-　第2話（長い話）の途中に何か打ってから一覧に戻り、もう一度開いてください。打っていた所が出ます。
-　「」を押して続けて打ったあと ↶ を1回：「」ごと戻り、画面は先頭に飛びません。
-　長い話のいちばん最後へは、右下の字数（◯字 ▾）→「↓ この話のいちばん最後へ」。
-
-⑪ 人物の画面から話に付ける
-　人物を開く → 下の「登場する話」→「＋ 話に付ける・はずす」（まだ1話も無い人は、すぐ選ぶ窓が出ます）。
+⑤ 世界観からネタ帳へ移す
+　会話の下書きのような世界観の項目を開く → 右上の ⋮ →「💡 ネタ帳へ移す」→ フォルダを選ぶ。中身と人物タグはそのまま移ります。下のお知らせの「元に戻す」か ↶ で戻せます。
+　ネタから世界観へは、ネタの ⋮ →「◇ 世界観へ移す」。
 
 この作品は確かめ用です。作品一覧の ✕（2回押し）で消してかまいません。
 `;
