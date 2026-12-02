@@ -179,6 +179,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .fhd{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;background:var(--accent-soft);color:var(--accent);font-size:14px;min-height:44px}
 .fhd b{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fhd small{color:var(--sub);font-size:12px}.fhd .tw{width:12px;font-size:12px}.fhd .i{width:17px;height:17px}
 .fhd.cl{background:var(--bg);color:var(--sub)}
+.cdot.mv{color:var(--sub)}.cdot.mv .i{width:19px;height:19px}
 .fbox:empty::before{content:'（空）長押しした行をここへ動かすと入ります';display:block;padding:10px 14px;font-size:12px;color:var(--sub)}.fbox{min-height:8px}.fbox>.row:first-child{border-top:0}
 .ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:11px;margin-left:2px}.ichips .chip.on small{color:#fff}.ichips .chip .i{display:inline}
 .icard .t{font-weight:600}.icard .pv{-webkit-line-clamp:2;margin-top:3px;font-family:var(--serif);color:var(--ink);opacity:.8;min-height:3.1em;line-height:1.55}   /* カードの高さはそろえる（題1行＋書き出し2行） */
@@ -453,7 +454,7 @@ function toast(t, undoable){
   document.body.appendChild(d); setTimeout(() => d.remove(), undoable ? 5000 : 2200);
 }
 const go = h => { location.hash = h; };
-new MutationObserver(() => document.body.classList.toggle('sheet-open', !!document.querySelector('.sheet-bg'))).observe(document.body, { childList:true });
+new MutationObserver(() => { const open = !!document.querySelector('.sheet-bg'); document.body.classList.toggle('sheet-open', open); if (!open){ document.querySelectorAll('.row.editing').forEach(r => r.classList.remove('editing')); document.querySelectorAll('.scrollpad').forEach(x => x.remove()); } }).observe(document.body, { childList:true });
 /* v28：部品「札のはみ出し」：行の札が右で切れたら、右はしに「＋N」（見えていない札の数）。横にスワイプすると見える */
 function fitTags(){
   /* 2回目（見直し役「見た目」）：半分だけ見える札・字を残さない。入りきらない物は隠し、隠した札の数を「他N」で出す */
@@ -487,7 +488,7 @@ const catCol = (w, c) => { const v = (w.catColors || {})[c] || ''; const k = COL
 const colName = v => !v ? '色なし' : CAT_COLORS.includes(v) ? CAT_NAMES[CAT_COLORS.indexOf(v)] : COLORS.includes(v) ? COLOR_NAMES[COLORS.indexOf(v)] : '自由な色';
 const catMark = (w, c, big) => `<span class="cmark ${big ? 'big' : ''}" data-cm="${esc(c)}" style="${catCol(w, c) ? `--c:${catCol(w, c)}` : ''}"><svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/></svg></span>`;
 const catChip = (w, c) => `<span class="ctag">${catMark(w, c)}${esc(c)}</span>`;
-const catsHtml = (w, x) => catsOf(x).map(c => catChip(w, c)).join('') || '';
+const catsHtml = (w, x) => { const O = [...new Set(w.worldItems.flatMap(catsOf))]; return catsOf(x).sort((a, b) => O.indexOf(a) - O.indexOf(b)).map(c => catChip(w, c)).join('') || ''; };   // v31：分類も、いつも同じ順
 function catColorSheet(w, after, back){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
   sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${colName(catCol(w, c))}</span>`,
@@ -567,16 +568,22 @@ function pplSheet(w, it, after, find = { q:'' }){
   const ppl = () => it.tags || (it.tags = []);
   const tog = id => { rec('xt:' + it.id); const p = ppl(), i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else p.push(id); touch(w); save(); after(); };
   sheet(`人物タグ：${xName(it)}`, [
-    ...w.characters.map(c => ({ stay:true, get:() => ({ html:chkHtml(ppl().includes(c.id), `<span class="dot" style="${dotStyle(c.color)}"></span>`, cName(c) + (c.role ? `（${c.role}）` : '')) }), fn:() => tog(c.id) })),
+    ...folderHeads(w, 'chars', '人物').flatMap(([h, xs]) => [{ head:h }, ...xs.map(c => ({ stay:true, get:() => ({ html:chkHtml(ppl().includes(c.id), `<span class="dot" style="${dotStyle(c.color)}"></span>`, cName(c) + (c.role ? `（${c.role}）` : '')) }), fn:() => tog(c.id) }))]),
     w.characters.length ? { stay:true, keep:true, get:() => ({ label:'人物タグを全部はずす', off:!ppl().length }), fn:() => { rec('xt:' + it.id); it.tags = []; touch(w); save(); after(); } } : null,
   ], w.characters.length ? '「人物」タブにいる人物から選びます。押すたびに付ける・はずすが切り替わります。' : 'まだ人物がいません。「人物」タブで追加すると、ここで選べます。', find);
 }
 const pplOf = x => x.tags || [];
+/* v31：部品「タグの順番」：付けた順ではなく、いつも同じ順に並べる。人物（人物タブのフォルダ順→並び順）→ 世界観（同じ）。ジヘッドさん */
+function folderOrder(w, k){ const L = w[FK[k]], F = [...w.folders[k], '']; return F.flatMap(f => L.filter(x => fOf(w, k, x) === f)); }
+/* 窓の中も、フォルダごとに見出しを付けて同じ順に並べる */
+function folderHeads(w, k, label){ const F = [...w.folders[k], '']; return F.map(f => [f ? `${label}・${f}` : (w.folders[k].length ? `${label}・フォルダなし` : label), w[FK[k]].filter(x => fOf(w, k, x) === f)]).filter(g => g[1].length); }
+function tagRank(w){ const m = new Map(); folderOrder(w, 'chars').forEach((c, i) => m.set(c.id, i)); const n = m.size; folderOrder(w, 'world').forEach((x, i) => m.set(x.id, n + i)); return m; }
+const sortTags = (w, ids) => { const r = tagRank(w); return [...(ids || [])].sort((a, b) => (r.has(a) ? r.get(a) : 1e9) - (r.has(b) ? r.get(b) : 1e9)); };
 function tagsHtml(w, ids){
-  return [...(ids || [])].reverse().map(id => tagOf(w, id)).filter(Boolean).map(t => `<span class="tag">${dotHtml(t)}${esc(t.name)}</span>`).join('');
+  return sortTags(w, ids).map(id => tagOf(w, id)).filter(Boolean).map(t => `<span class="tag">${dotHtml(t)}${esc(t.name)}</span>`).join('');
 }
 function pplLabel(w, it){
-  const ps = (it.tags || []).map(id => charOf(w, id)).filter(Boolean).map(cName);
+  const ps = sortTags(w, it.tags).map(id => charOf(w, id)).filter(Boolean).map(cName);
   return ps.length ? ps.join('・') : '人物なし';
 }
 function autoTitle(list, unit){ return `第${list.length + 1}${unit}`; }
@@ -668,8 +675,8 @@ function tagSheet(w, target, onChange){
     const chars = w.characters.map(c => tagOf(w, c.id)), worlds = w.worldItems.map(x => tagOf(w, x.id));
     bg.innerHTML = `<div class="sheet"><h3>タグ：${esc(tname)}</h3>
       ${chars.length || worlds.length ? '' : '<div class="note">まだタグがありません。「人物」「世界観」タブで追加すると、ここで選べます。</div>'}
-      ${chars.length ? `<h4>人物</h4>${chars.map(opt).join('')}` : ''}
-      ${worlds.length ? `<h4>世界観</h4>${worlds.map(opt).join('')}` : ''}
+      ${folderHeads(w, 'chars', '人物').map(([h, xs]) => `<h4>${esc(h)}</h4>${xs.map(c => opt(tagOf(w, c.id))).join('')}`).join('')}
+      ${folderHeads(w, 'world', '世界観').map(([h, xs]) => `<h4>${esc(h)}</h4>${xs.map(x => opt(tagOf(w, x.id))).join('')}`).join('')}
       <button id="mkC" class="keep mk"></button><button id="mkX" class="keep mk"></button>
       <button id="done" class="keep done">完了</button></div>`;
     sheetFind(bg.firstElementChild, find); bg.firstElementChild.scrollTop = st;
@@ -743,8 +750,8 @@ function bindChips(w, rerender){
     const it = t => ({ stay:true, get:() => ({ html:chkHtml(selTags(w).includes(t.id), dotHtml(t), t.name) }), fn:() => { const sel = selTags(w), i = sel.indexOf(t.id); if (i >= 0) sel.splice(i, 1); else sel.push(t.id); rerender(); } });
     sheet('タグで絞り込み（どれか1つでも）', [
       ...(cs => cs.length ? [{ head:'世界観の分類（その分類の項目が付いたもの）' }, ...cs.map(c => it(tagOf(w, 'cat:' + c)))] : [])([...new Set(w.worldItems.flatMap(catsOf))]),
-      w.characters.length ? { head:'人物' } : null, ...w.characters.map(c => it(tagOf(w, c.id))),
-      w.worldItems.length ? { head:'世界観' } : null, ...w.worldItems.map(x => it(tagOf(w, x.id))),
+      ...folderHeads(w, 'chars', '人物').flatMap(([h, xs]) => [{ head:h }, ...xs.map(c => it(tagOf(w, c.id)))]),
+      ...folderHeads(w, 'world', '世界観').flatMap(([h, xs]) => [{ head:h }, ...xs.map(x => it(tagOf(w, x.id)))]),
       { stay:true, keep:true, get:() => ({ label:'すべて解除', off:!selTags(w).length }), fn:() => { filters[w.id] = []; rerender(); } },
     ], '押すたびに選ぶ・はずすが切り替わります。', find);
   };
@@ -1734,8 +1741,12 @@ function sortFolders(w, k, root, rerender){
 /* 検索で当たらない行を隠したとき、空になったフォルダも隠す */
 function hideEmptyFolders(root, q){ root.querySelectorAll('.fsec').forEach(sec => { const any = [...sec.querySelectorAll('.row')].some(r => r.style.display !== 'none'); sec.style.display = !q || any ? '' : 'none'; }); }
 /* 項目のフォルダを選ぶ窓 */
-function folderSheet(w, k, it, after){
-  sheet(`フォルダ：${k === 'chars' ? cName(it) : k === 'world' ? xName(it) : 'このネタ'}`, [
+function folderSheet(w, k, it, after, row){
+  if (row){ row.classList.add('editing'); requestAnimationFrame(() => {   // 何を動かすか見えるように、行を光らせて窓の上に見せる（下の方の行は、すき間を足して送る）
+    const sh = document.querySelector('.sheet-bg .sheet'); if (!sh) return;
+    const over = row.getBoundingClientRect().bottom - (innerHeight - sh.getBoundingClientRect().height) + 12;
+    if (over > 0){ const pad = document.createElement('div'); pad.className = 'scrollpad'; pad.style.height = over + 'px'; $app.appendChild(pad); window.scrollBy(0, over); } }); }
+  sheet(`${row ? '移動' : 'フォルダ'}：${k === 'chars' ? cName(it) : k === 'world' ? xName(it) : 'このネタ'}`, [
     ...w.folders[k].map(f => ({ radio:true, label:f, on:fOf(w, k, it) === f, fn:() => { rec('fd:' + it.id); it.folder = f; touch(w); save(); after(); } })),
     { radio:true, label:'フォルダなし', on:!fOf(w, k, it), fn:() => { rec('fd:' + it.id); it.folder = ''; touch(w); save(); after(); } },
     { head:'フォルダ' },
@@ -1763,7 +1774,7 @@ function paneChars(w, pane){
     <div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span><span style="display:flex;gap:14px">${bulkLink()}<button class="link" data-fedit>フォルダ</button></span></div>
     <div id="clist">${folderGroups(w, 'chars', w.characters, c => `
       <div class="row" data-id="${c.id}" data-q="${esc(kanaN(`${cName(c)} ${c.name || ''} ${c.role || ''} ${c.body || ''}`))}">
-        <button class="cdot" data-ccyc="${c.id}" aria-label="色を変える"><span class="dot" style="${dotStyle(c.color)}"></span><small>色</small></button>
+        <button class="cdot mv" data-mv="${c.id}" aria-label="別のフォルダへ移動">${I.folder}<small>移動</small></button>
         <button class="main" data-c="${c.id}" style="padding-left:10px">
           <div class="t">${esc(cName(c))}</div>
           ${c.role ? `<div class="m"><span>${esc(c.role)}</span></div>` : ''}
@@ -1775,9 +1786,8 @@ function paneChars(w, pane){
   pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addChar" aria-label="人物を追加">＋</button>`);
   pane.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go(`#/c/${w.id}/${b.dataset.c}`));
   pane.querySelectorAll('[data-delch]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delch); save(); paneChars(w, pane); }));
-  pane.querySelectorAll('[data-ccyc]').forEach(b => { b.onclick = e => { e.stopPropagation(); const c = charOf(w, b.dataset.ccyc); if (!c) return;
-    colorSheet(w, c, false, () => b.firstElementChild.setAttribute('style', dotStyle(c.color)), b.closest('.row')); };
-    longPress(b, () => { const c = charOf(w, b.dataset.ccyc); if (c) colorSheet(w, c, false, () => b.firstElementChild.setAttribute('style', dotStyle(c.color)), b.closest('.row')); }); });
+  /* v31：行の左は「移動」（別のフォルダへ）。色はタグの色で見分けがつくので、一覧からは外した（色は開いた画面の「色」で変える）・ジヘッドさん */
+  pane.querySelectorAll('[data-mv]').forEach(b => b.onclick = e => { e.stopPropagation(); const c = charOf(w, b.dataset.mv); if (c) folderSheet(w, 'chars', c, () => paneChars(w, pane), b.closest('.row')); });
   document.getElementById('addChar').onclick = () => {
     rec();
     const c = { id:uid(), name:'', role:'', color:'', body:'', folder:'' };
@@ -1817,10 +1827,10 @@ function paneWorld(w, pane){
   const canSort = v.sort === 'manual' && !v.cat;
   const hay = x => kanaN(`${xName(x)} ${x.title} ${x.cat} ${x.body} ${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(cName).join(' ')}`);
   const row = x => `<div class="row" data-id="${x.id}" data-q="${esc(hay(x))}">
-      <button class="cdot" data-cyc="${x.id}" aria-label="色を変える"><span class="dot sq" style="${dotStyle(x.color)}"></span><small>色</small></button>
+      <button class="cdot mv" data-mv="${x.id}" aria-label="別のフォルダへ移動">${I.folder}<small>移動</small></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
         <div class="t">${esc(xName(x))}</div>
-        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsHtml(w, x)}${[...pplOf(x)].reverse().map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</span>`).join('')}</div>` : ''}
+        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsHtml(w, x)}${sortTags(w, pplOf(x)).map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</span>`).join('')}</div>` : ''}
       </button>
       <button class="act lb" data-xppl="${x.id}" aria-label="人物タグを付ける">${I.person}<small>人物</small></button>
       <button class="act lb" data-xcat="${x.id}" aria-label="分類を付ける">${I.tag}<small>分類</small></button>
@@ -1847,9 +1857,7 @@ function paneWorld(w, pane){
     if (cm){ v.cat = cm.textContent.trim(); paneWorld(w, pane); toast(`分類「${v.cat}」だけ表示（「${esc(v.cat)}・手動 ▾」で戻せます）`); return; }
     go(`#/x/${w.id}/${b.dataset.x}`); });
   pane.querySelectorAll('[data-delx]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delx); save(); paneWorld(w, pane); }));
-  pane.querySelectorAll('[data-cyc]').forEach(b => { b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (!x) return;
-    colorSheet(w, x, true, () => b.firstElementChild.setAttribute('style', dotStyle(x.color)), b.closest('.row')); };
-    longPress(b, () => { const x = w.worldItems.find(y => y.id === b.dataset.cyc); if (x) colorSheet(w, x, true, () => b.firstElementChild.setAttribute('style', dotStyle(x.color)), b.closest('.row')); }); });
+  pane.querySelectorAll('[data-mv]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.mv); if (x) folderSheet(w, 'world', x, () => paneWorld(w, pane), b.closest('.row')); });
   pane.querySelectorAll('[data-xppl]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xppl); if (x) pplSheet(w, x, () => paneWorld(w, pane)); });
   pane.querySelectorAll('[data-xcat]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = w.worldItems.find(y => y.id === b.dataset.xcat); if (x) catSheet(w, x, () => paneWorld(w, pane)); });
   const q = document.getElementById('xq');

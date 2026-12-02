@@ -55,7 +55,7 @@ async def color_test(pg, name, sel):
   total = await pg.evaluate(f"document.querySelectorAll('{sel}').length")
   if total == 0: ng.append(f'C {name}: 色の印が1つも無い')
   elif bad: ng.append(f'C {name}: 色の無い印 {bad}/{total}')
-async def target_test(pg, name, row_sel, opener):
+async def target_test(pg, name, row_sel, opener, size=True):
   await opener(); await pg.wait_for_timeout(300)
   r = await pg.evaluate(f"""(()=>{{const s=document.querySelector('.sheet');const row=document.querySelector('{row_sel}');if(!s||!row)return null;
     const a=s.getBoundingClientRect(),b=row.getBoundingClientRect();const top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
@@ -63,7 +63,7 @@ async def target_test(pg, name, row_sel, opener):
   await pg.screenshot(path=f'/tmp/bure_{name}.png')
   if not r: ng.append(f'D {name}: 窓か対象の行が無い')
   else:
-    if r['h'] > r['vh'] * 0.5: ng.append(f"D {name}: 窓が大きすぎる {round(r['h'])}/{r['vh']}")
+    if size and r['h'] > r['vh'] * 0.5: ng.append(f"D {name}: 窓が大きすぎる {round(r['h'])}/{r['vh']}")
     if r['cover'] or not r['onTop']: ng.append(f'D {name}: 対象の行が窓や影に隠れている')
   await pg.evaluate("document.querySelectorAll('.sheet-bg').forEach(x=>x.remove());document.querySelectorAll('.editing').forEach(x=>x.classList.remove('editing'))")
 MARKS_JS = r"""(scr)=>{const out=[];const clean=t=>(t||'').replace(/（[^）]*）/g,'').replace(/\s+/g,' ').trim();
@@ -111,8 +111,8 @@ async def main():
       await pg.screenshot(path=f'/tmp/bure_world_{theme}.png', full_page=True)
       await rows_test(pg, f'世界観の行({theme})', '#xlist .row'); await color_test(pg, f'世界観の人物の印({theme})', '#xlist .m .dot')
       await collect(pg, '世界観の一覧', theme)
-      await target_test(pg, f'色_世界観_{theme}', '#xlist .row[data-id="x4"]', lambda: longpress(pg, '[data-cyc="x4"]'))
-      await target_test(pg, f'色_世界観の下の行_{theme}', '#xlist .row[data-id="x7"]', lambda: longpress(pg, '[data-cyc="x7"]'))
+      await target_test(pg, f'移動_世界観_{theme}', '#xlist .row[data-id="x4"]', lambda: pg.click('[data-mv="x4"]'), size=False)
+      await target_test(pg, f'移動_世界観の下の行_{theme}', '#xlist .row[data-id="x7"]', lambda: pg.click('[data-mv="x7"]'), size=False)
       await sheet_test(pg, f'人物タグ_{theme}', lambda: pg.locator('[data-xppl]').nth(1).click())
       await sheet_test(pg, f'分類_{theme}', lambda: pg.locator('[data-xcat]').nth(2).click())
       await pg.click('#xopt'); await pg.wait_for_timeout(250); await collect(pg, '並び・分類の窓', theme)
