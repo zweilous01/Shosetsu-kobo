@@ -194,6 +194,18 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet.chipmode button:not(.keep):has(.chk.on) .cmark svg{stroke:#fff}
 .sheet.chipmode button.keep{width:calc(100% + 20px);margin:0 -10px}
 .sheet.chipmode .chk + .dot,.sheet.chipmode .dot{width:12px;height:12px}
+/* v35：部品「下の帯」 */
+.lbar,.bulkbar.ibar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:space-around;align-items:stretch;background:var(--paper);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -3px 10px rgba(0,0,0,.08)}
+.lbar button,.bulkbar.ibar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;border:0;border-radius:10px;padding:0;font-size:11px;color:var(--ink);min-width:0;background:none}
+.lbar button .i,.bulkbar.ibar button .i{width:21px;height:21px}.lbar button:active,.bulkbar.ibar button:active{background:var(--line)}
+.bulkbar.ibar button b{font-size:16px;color:var(--accent)}.bulkbar.ibar button small{font-size:11px}
+.bulkbar.ibar #bdel{min-width:0;background:none;color:var(--danger);border:0}.bulkbar.ibar #bdel.armed{background:var(--danger);color:#fff;box-shadow:none}
+.bulkbar.ibar button:disabled{opacity:.35}
+main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
+.selecting .lbar{display:none}
+.xchips{margin:0 0 4px}.xchips .chip{gap:4px}
+.subh{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px 12px 8px 24px;border-top:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--sub);min-height:40px}.subh small{margin-left:auto}.subh .tw{width:12px;font-size:11px}
+.sheet button small.part{margin-left:2px;font-size:10px;color:var(--accent)}
 .sheet button.mk{color:var(--accent);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .sheet button.flash{background:var(--accent-soft)}
 .sheet button.done{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));justify-content:center;color:var(--accent);font-weight:600;background:var(--paper);border-top:1px solid var(--line);margin-top:4px}
@@ -322,6 +334,9 @@ const I = {
   book:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/></svg>',
   tate:'<svg class="i" viewBox="0 0 24 24"><path d="M17 4v16M12 4v10M7 4v13"/></svg>',
   back:'<svg class="i" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>',
+  trash:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
+  sort:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>',
   folder:'<svg class="i" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
 };
 
@@ -624,10 +639,11 @@ function twoTap(btn, fn){
 }
 
 /* 部品「下メニュー」 */
-function sheet(title, items, note, find, closeLabel){
+function sheet(title, items, note, find, closeLabel, onClose){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet">${title ? `<h3>${esc(title)}</h3>` : ''}${note ? `<div class="note">${esc(note)}</div>` : ''}</div>`;
   const s = bg.firstChild;
+  const shut = () => { if (!bg.isConnected) return; bg.remove(); onClose && onClose(); };
   /* v34：部品「札で選ぶ」：付ける・はずすの窓は、名前を短い札にして横に並べる（1行1つだと長くて探しにくい・名前は5〜6字で分かる、とジヘッドさん） */
   if (items.some(it => it && it.stay && !it.keep)) s.classList.add('chipmode');
   items.filter(Boolean).forEach(it => {
@@ -646,9 +662,9 @@ function sheet(title, items, note, find, closeLabel){
   const stayS = items.some(it => it && it.stay);
   const c = document.createElement('button'); c.textContent = closeLabel || (stayS ? '完了' : '閉じる'); c.classList.add('keep');   // 完了＝選ぶ窓、閉じる＝そのほか（見直し役「決まり」）
   if (stayS) c.classList.add('done'); else c.style.color = 'var(--sub)';
-  c.onclick = () => bg.remove(); s.appendChild(c);
+  c.onclick = shut; s.appendChild(c);
   if (find) sheetFind(s, find);
-  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.onclick = e => { if (e.target === bg) shut(); };
   document.body.appendChild(bg);
 }
 /* v23：部品「窓の中をさがす」：選ぶものが8つ以上ある窓の上に検索欄（ひらがな・カタカナは同じ扱い）。
@@ -972,7 +988,8 @@ function helpSheet(){
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
     <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
     <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行の左の「移動」、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の上の「フォルダ」<br>
-    <br><b>まとめて移動</b>：人物・世界観・ネタ帳の一覧の上の「まとめて選ぶ」→ 押してチェック → 下の「移動」→ フォルダを選ぶ<br>
+    <br><b>下の帯</b>：人物・世界観・ネタ帳の一覧の下。「選ぶ」→ 押してチェック → 移動・人物・分類（タグ）・削除を、1つでもまとめてでも。「フォルダ」で名前・順番・消す。世界観は「分類」で色・名前・消す、「並び」で「フォルダの中を分類で小分け」<br>
+    <br><b>世界観の上の札</b>：すべて・魔法・水… を押すと、その分類だけ出ます<br>
     <br><b>ネタ帳</b>：右下の ＋ で大きな画面に書く（1行目が題）。世界観の項目は ⋮ →「ネタ帳へ移す」で引っ越せます<br>
     <br><b>🏷 の窓で作る</b>：上の欄に名前を打つと「＋ 新しい人物として作って付ける」が出ます<br>
     <br><b>話ごとの続きから</b>：話を開くと、前にその話で書いていた所から始まります（この端末に覚えます）<br>
@@ -1085,12 +1102,20 @@ function bulkSelect(root){
   const picked = new Map(); // row → [kind, id]
   rows.forEach(r => { const c = document.createElement('span'); c.className = 'chk bchk'; c.textContent = '✓'; r.prepend(c); });
   const bar = document.createElement('div'); bar.className = 'bulkbar';
-  bar.innerHTML = `<span id="bn">0件</span><button id="ball">すべて</button>${fk ? '<button id="bmv" disabled>移動</button>' : ''}<button id="bdel" class="pri" disabled>削除</button><button id="bend">やめる</button>`;
+  if (fk){ bar.classList.add('ibar');
+    bar.innerHTML = `<button id="ball"><b id="bn">0件</b><small>すべて</small></button>${lbtn('bmv', I.folder, '移動')}${fk === 'world' ? lbtn('bppl', I.person, '人物') + lbtn('bcat', I.tag, '分類') : ''}${fk === 'ideas' ? lbtn('btg', I.tag, 'タグ') : ''}<button id="bdel" class="pri">${I.trash}<small>削除</small></button>${lbtn('bend', I.x, 'やめる')}`; }
+  else bar.innerHTML = `<span id="bn">0件</span><button id="ball">すべて</button><button id="bdel" class="pri" disabled>削除</button><button id="bend">やめる</button>`;
   document.body.appendChild(bar); document.body.classList.add('selecting');
   const bn = bar.querySelector('#bn'), bdel = bar.querySelector('#bdel');
-  const disarm = () => { bdel.classList.remove('armed'); bdel.textContent = '削除'; };
+  const disarm = () => { bdel.classList.remove('armed'); if (fk) bdel.innerHTML = `${I.trash}<small>削除</small>`; else bdel.textContent = '削除'; };
   const bmv = bar.querySelector('#bmv');
-  const upd = () => { bn.textContent = `${picked.size}件`; bdel.disabled = !picked.size; if (bmv) bmv.disabled = !picked.size; disarm(); };
+  const acts = [...bar.querySelectorAll('#bmv,#bppl,#bcat,#btg')];
+  const upd = () => { bn.textContent = `${picked.size}件`; bdel.disabled = !picked.size; acts.forEach(a => a.disabled = !picked.size); disarm(); };
+  /* v35：選んだ物に、まとめて 人物・分類・タグ */
+  const wOf = () => findWork(location.hash.replace(/\?.*$/, '').split('/')[2]);
+  const pickedItems = w => { const ids = [...picked.values()].map(v => v[1]); return w[FK[fk]].filter(x => ids.includes(x.id)); };
+  const finish = msg => { endBulk(); route(true); if (msg) toast(msg, true); };
+  [['bppl', 'ppl'], ['bcat', 'cat'], ['btg', 'tag']].forEach(([id, mode]) => { const b = bar.querySelector('#' + id); if (b) b.onclick = () => { const w = wOf(); if (!w || !picked.size) return; const its = pickedItems(w); bulkPick(w, its, mode, () => finish(`${its.length}件を変えました`)); }; });
   /* v33：部品「まとめて移動」：選んだ物を1回でフォルダへ（1つずつ動かすのが手間、とジヘッドさん） */
   if (bmv) bmv.onclick = () => {
     const wid = location.hash.replace(/\?.*$/, '').split('/')[2], w = findWork(wid); if (!w || !picked.size) return;
@@ -1114,7 +1139,7 @@ function bulkSelect(root){
   bar.querySelector('#ball').onclick = () => { const all = picked.size < rows.length; rows.forEach(r => toggle(r, all)); upd(); };
   bdel.onclick = () => {
     if (!picked.size) return;
-    if (!bdel.classList.contains('armed')){ bdel.classList.add('armed'); bdel.textContent = `${picked.size}件を削除？`; clearTimeout(bdel._t); bdel._t = setTimeout(disarm, 3000); return; }
+    if (!bdel.classList.contains('armed')){ bdel.classList.add('armed'); if (fk) bdel.innerHTML = `${I.trash}<small>もう1回</small>`; else bdel.textContent = `${picked.size}件を削除？`; clearTimeout(bdel._t); bdel._t = setTimeout(disarm, 3000); return; }
     const items = [...picked.values()], n = items.length;
     const wid = location.hash.replace(/\?.*$/, '').split('/')[2], w = wid ? findWork(wid) : null;
     rec();
@@ -1743,14 +1768,21 @@ const fOf = (w, k, it) => w.folders[k].includes(it.folder) ? it.folder : '';
 function foldOpen(w, k, f){ try { return !(JSON.parse(localStorage.getItem('kobo-fold') || '{}')[`${w.id}:${k}:${f}`]); } catch { return true; } }
 function foldSet(w, k, f, closed){ try { const a = JSON.parse(localStorage.getItem('kobo-fold') || '{}'); if (closed) a[`${w.id}:${k}:${f}`] = 1; else delete a[`${w.id}:${k}:${f}`]; localStorage.setItem('kobo-fold', JSON.stringify(a)); } catch {} }
 /* 一覧をフォルダごとに（▾でたたむ）。空のフォルダも見出しは出す（長押しでそこへ動かせる） */
-function folderGroups(w, k, list, rowFn){
+/* v35：部品「分類で小分け」：フォルダの中を、1つめの分類ごとの小見出しに分ける（フォルダの中のフォルダの代わり。新しく入れ直す手間が無い） */
+function subGroups(w, f, xs, rowFn){
+  const O = [...new Set(w.worldItems.flatMap(catsOf))], key = x => catsOf(x).sort((a, b) => O.indexOf(a) - O.indexOf(b))[0] || '';
+  return [...O, ''].map(c => { const ys = xs.filter(x => key(x) === c); if (!ys.length) return '';
+    const open = foldOpen(w, 'world', f + '／' + c);
+    return `<button class="subh ${open ? '' : 'cl'}" data-fold="${esc(f + '／' + c)}"><span class="tw">${open ? '▾' : '▸'}</span>${c ? catMark(w, c) : ''}<span>${esc(c || '分類なし')}</span><small>${ys.length}</small></button>${open ? ys.map(rowFn).join('') : ''}`; }).join('');
+}
+function folderGroups(w, k, list, rowFn, inner){
   const names = [...w.folders[k], ''];
   return names.map(f => {
     const xs = list.filter(x => fOf(w, k, x) === f);
     if (f === '' && !xs.length) return '';
     const open = foldOpen(w, k, f);
     return `<div class="fsec" data-fs="${esc(f)}"><button class="fhd ${open ? '' : 'cl'}" data-fold="${esc(f)}"><span class="tw">${open ? '▾' : '▸'}</span>${I.folder}<b>${esc(f || 'フォルダなし')}</b><small>${xs.length}${FUNIT[k]}</small></button>
-      <div class="sortbox fbox" data-f="${esc(f)}" ${open ? '' : 'hidden'}>${xs.map(rowFn).join('')}</div></div>`;
+      <div class="sortbox fbox" data-f="${esc(f)}" ${open ? '' : 'hidden'}>${inner ? inner(xs, f) : xs.map(rowFn).join('')}</div></div>`;
   }).join('');
 }
 function bindFolders(w, k, root, rerender){
@@ -1792,12 +1824,49 @@ function folderEdit(w, k, after){
     { keep:true, label:'＋ 新しいフォルダ', fn:() => { const t = (prompt('新しいフォルダの名前') || '').trim(); if (!t || L.includes(t)) return; rec(); L.push(t); touch(w); save(); after(); folderEdit(w, k, after); } },
   ], 'フォルダは、項目を入れておく場所です（1つの項目は1つのフォルダ）。分類やタグとは別です。', null, '閉じる');
 }
+/* v35：部品「下の帯」：一覧の操作は画面の下にまとめる（行の ✕・人物・分類のボタンをやめた・ジヘッドさん） */
+const lbtn = (id, icon, l) => `<button id="${id}">${icon}<small>${l}</small></button>`;
+function lbarHtml(k){
+  return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbFld', I.folder, 'フォルダ')}${k === 'world' ? lbtn('lbCat', I.tag, '分類') + lbtn('lbSort', I.sort, '並び') : ''}</div>`;
+}
+function bindLbar(w, k, pane, rerender){
+  const g = id => pane.querySelector('#' + id);
+  if (g('lbSel')) g('lbSel').onclick = () => bulkSelect(pane);
+  if (g('lbFld')) g('lbFld').onclick = () => folderEdit(w, k, rerender);
+  if (g('lbCat')) g('lbCat').onclick = () => catManage(w, rerender);
+}
+/* 分類の管理：色・名前・消す（どの項目からも外す。項目は消えない） */
+function catManage(w, after){
+  const cats = [...new Set(w.worldItems.flatMap(catsOf))];
+  const n = c => w.worldItems.filter(x => catsOf(x).includes(c)).length;
+  sheet('分類（押すと 色・名前・消す）', cats.map(c => ({ html:`${catMark(w, c, true)}<span style="flex:1">${esc(c)}</span><small style="color:var(--sub)">${n(c)}項目・${colName(catCol(w, c))} ›</small>`, fn:() => sheet(`分類「${c}」`, [
+    { label:'🎨 色を変える', fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ const m = w.catColors || (w.catColors = {}); if (v) m[c] = v; else delete m[c]; } }, 'cat', () => { after(); catManage(w, after); }) },
+    { label:'名前を変える', fn:() => { const t = (prompt('分類の名前', c) || '').replace(/[、,，]/g, ' ').trim(); if (!t || t === c) return; rec();
+      w.worldItems.forEach(x => { const a = catsOf(x); if (a.includes(c)) x.cat = [...new Set(a.map(y => y === c ? t : y))].join('、'); });
+      if (w.catColors && w.catColors[c]){ w.catColors[t] = w.catColors[t] || w.catColors[c]; delete w.catColors[c]; } touch(w); save(); after(); catManage(w, after); } },
+    { label:'🗑 この分類を消す（項目は消えず、この分類が外れるだけ）', fn:() => { rec(); w.worldItems.forEach(x => { const a = catsOf(x); if (a.includes(c)) x.cat = a.filter(y => y !== c).join('、'); }); touch(w); save(); after(); toast(`分類「${c}」を消しました`, true); } },
+  ]) })), cats.length ? '新しい分類は、項目を「選ぶ」→ 下の「分類」→「＋ 新しい分類」で作ります。' : 'まだ分類がありません。項目を「選ぶ」→ 下の「分類」で作れます。', null, '閉じる');
+}
+/* 選んだ物にまとめて 人物・分類・タグ を付ける／はずす（全部に付いている札は塗る。押すと全部から外す・塗っていない札は全部に付ける） */
+function bulkPick(w, items, mode, done){
+  const has = (x, id) => mode === 'cat' ? catsOf(x).includes(id) : (x.tags || []).includes(id);
+  const all = id => items.every(x => has(x, id)), some = id => items.some(x => has(x, id));
+  const put = (id, on) => { rec('bulk:' + mode); items.forEach(x => {
+    if (mode === 'cat'){ const a = catsOf(x).filter(y => y !== id); x.cat = (on ? [...a, id] : a).join('、'); }
+    else { x.tags = (x.tags || []).filter(t => t !== id); if (on) x.tags.push(id); } }); touch(w); save(); };
+  const it = (id, mark, name) => ({ stay:true, get:() => ({ html:chkHtml(all(id), mark, name) + (some(id) && !all(id) ? '<small class="part">一部</small>' : '') }), fn:() => put(id, !all(id)) });
+  let list = [];
+  if (mode !== 'cat') list = folderHeads(w, 'chars', '人物').flatMap(([h, xs]) => [{ head:h }, ...xs.map(c => it(c.id, `<span class="dot" style="${dotStyle(c.color)}"></span>`, cName(c)))]);
+  if (mode === 'tag') list = list.concat(folderHeads(w, 'world', '世界観').flatMap(([h, xs]) => [{ head:h }, ...xs.map(x => it(x.id, dotHtml(tagOf(w, x.id)), xName(x)))]));
+  if (mode === 'cat') list = [...new Set(w.worldItems.flatMap(catsOf))].map(c => it(c, catMark(w, c, true), c)).concat([{ keep:true, label:'＋ 新しい分類を作って付ける', fn:() => { const t = (prompt('新しい分類の名前（例：地名・組織・魔法）') || '').replace(/[、,，]/g, ' ').trim(); if (!t) return; put(t, true); bulkPick(w, items, mode, done); } }]);
+  sheet(`${items.length}件に${{ ppl:'人物タグ', cat:'分類', tag:'タグ' }[mode]}`, list, '塗った札＝全部に付いている。押すと全部に付ける・全部から外す。', { q:'' }, '完了', done);
+}
 function paneChars(w, pane){
   const many = w.characters.length >= FIND_MIN;
   if (!many) charQ[w.id] = '';
   pane.innerHTML = w.characters.length ? `
     ${many ? `<div class="wbar"><input type="search" id="cq" value="${esc(charQ[w.id] || '')}" placeholder="さがす（名前・役割・設定）" enterkeyhint="search"></div>` : ''}
-    ${emptyLink(w, 'chars')}<div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span><span style="display:flex;gap:14px">${bulkLink(true)}<button class="link" data-fedit>フォルダ</button></span></div>
+    ${emptyLink(w, 'chars')}<div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span></div>
     <div id="clist">${folderGroups(w, 'chars', w.characters, c => `
       <div class="row" data-id="${c.id}" data-q="${esc(kanaN(`${cName(c)} ${c.name || ''} ${c.role || ''} ${c.body || ''}`))}">
         <button class="cdot mv" data-mv="${c.id}" aria-label="別のフォルダへ移動">${I.folder}<small>移動</small></button>
@@ -1805,11 +1874,12 @@ function paneChars(w, pane){
           <div class="t"><span class="dot pdot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</div>
           ${c.role ? `<div class="m"><span>${esc(c.role)}</span></div>` : ''}
         </button>
-        ${delBtn(`data-delch="${c.id}"`)}
+        <span hidden data-delch="${c.id}"></span>
       </div>`)}</div>
     <div class="note" id="cnone" style="display:none">当てはまる人物はいません</div>`
     : `<div class="empty">登場人物を追加すると、<br>その人物を話やネタに「タグ」として付けられます。</div>`;
-  pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addChar" aria-label="人物を追加">＋</button>`);
+  pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addChar" aria-label="人物を追加">＋</button>${w.characters.length ? lbarHtml('chars') : ''}`);
+  bindLbar(w, 'chars', pane, () => paneChars(w, pane));
   pane.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go(`#/c/${w.id}/${b.dataset.c}`));
   pane.querySelectorAll('[data-delch]').forEach(b => twoTap(b, () => { rec(); removeTag(w, b.dataset.delch); save(); paneChars(w, pane); }));
   /* v31：行の左は「移動」（別のフォルダへ）。色はタグの色で見分けがつくので、一覧からは外した（色は開いた画面の「色」で変える）・ジヘッドさん */
@@ -1850,7 +1920,7 @@ function paneWorld(w, pane){
   let list = w.worldItems.filter(x => !v.cat || catsOf(x).includes(v.cat));
   if (v.sort === 'name') list = [...list].sort((a, b) => xName(a).localeCompare(xName(b), 'ja'));
   if (v.sort === 'name' || v.sort === 'cat') list = [...list].sort((a, b) => xName(a).localeCompare(xName(b), 'ja'));
-  const canSort = v.sort === 'manual' && !v.cat;
+  const canSort = v.sort === 'manual' && !v.cat && !v.sub;
   const hay = x => kanaN(`${xName(x)} ${x.title} ${x.cat} ${x.body} ${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(cName).join(' ')}`);
   const row = x => `<div class="row" data-id="${x.id}" data-q="${esc(hay(x))}">
       <button class="cdot mv" data-mv="${x.id}" aria-label="別のフォルダへ移動">${I.folder}<small>移動</small></button>
@@ -1858,9 +1928,7 @@ function paneWorld(w, pane){
         <div class="t">${esc(xName(x))}</div>
         ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsHtml(w, x)}${sortTags(w, pplOf(x)).map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</span>`).join('')}</div>` : ''}
       </button>
-      <button class="act lb" data-xppl="${x.id}" aria-label="人物タグを付ける">${I.person}<small>人物</small></button>
-      <button class="act lb" data-xcat="${x.id}" aria-label="分類を付ける">${I.tag}<small>分類</small></button>
-      ${delBtn(`data-delx="${x.id}"`)}
+      <span hidden data-delx="${x.id}"></span>
     </div>`;
   let listHtml = '';
   if (v.sort === 'cat'){
@@ -1868,16 +1936,19 @@ function paneWorld(w, pane){
     const groups = [...cats].sort((a, b) => a.localeCompare(b, 'ja')).filter(c => !v.cat || c === v.cat).map(c => [c, list.filter(x => catsOf(x).includes(c))]);
     const none = list.filter(x => !catsOf(x).length); if (none.length && !v.cat) groups.push(['分類なし', none]);
     listHtml = groups.filter(g => g[1].length).map(([c, xs]) => `<div class="grp" data-grp>${c === '分類なし' ? '' : catMark(w, c)} ${esc(c)}</div>` + xs.map(row).join('')).join(''); // 分類が2つある項目は両方に出る
-  } else listHtml = folderGroups(w, 'world', list, row);   // v30：手動・名前順はフォルダごと（分類ごとの並びは今まで通り）
+  } else listHtml = folderGroups(w, 'world', list, row, v.sub ? (xs, f) => subGroups(w, f, xs, row) : null);   // v30：手動・名前順はフォルダごと（分類ごとの並びは今まで通り）
   const sortName = { manual:'手動', cat:'分類順', name:'名前順' }[v.sort];
   pane.innerHTML = w.worldItems.length ? `
-    <div class="wbar"><input type="search" id="xq" value="${esc(v.q)}" placeholder="名前・中身でさがす" enterkeyhint="search">
-      <button class="wopt ${v.cat || v.sort !== 'manual' ? 'on' : ''}" id="xopt">${v.cat || v.sort !== 'manual' ? `${v.cat ? `${esc(v.cat)}・` : ''}${sortName}` : '絞り込み・並び'} ▾</button></div>
-    ${emptyLink(w, 'world')}<div class="hint"><span><span id="xcnt">${list.length}</span> 項目${canSort ? '・長押しで並べ替え' : ''}</span><span style="display:flex;gap:14px">${list.length ? bulkLink(true) : ''}<button class="link" data-fedit>フォルダ</button></span></div>
+    <div class="wbar"><input type="search" id="xq" value="${esc(v.q)}" placeholder="名前・中身でさがす" enterkeyhint="search"></div>
+    ${cats.length ? `<div class="chips xchips"><button class="chip ${v.cat ? '' : 'on'}" data-xc="">すべて</button>${cats.map(c => `<button class="chip ${v.cat === c ? 'on' : ''}" data-xc="${esc(c)}">${catMark(w, c)}${esc(c)}</button>`).join('')}</div>` : ''}
+    ${emptyLink(w, 'world')}<div class="hint"><span><span id="xcnt">${list.length}</span> 項目${canSort ? '・長押しで並べ替え' : ''}</span></div>
     ${v.sort === 'cat' ? `<div class="card"><div class="sortbox" id="xlist">${listHtml}</div></div>` : `<div id="xlist">${listHtml}</div>`}
     <div class="note" id="xnone" style="display:none">当てはまる項目はありません</div>`
     : `<div class="empty">地名・組織・魔法のルールなど、<br>設定を項目ごとにまとめておけます。<br>名前は空でもよく、そのときは中身の書き出しが名前の代わりになります。</div>`;
-  pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addX" aria-label="項目を追加">＋</button>`);
+  pane.insertAdjacentHTML('beforeend', `<button class="fab" id="addX" aria-label="項目を追加">＋</button>${w.worldItems.length ? lbarHtml('world') : ''}`);
+  bindLbar(w, 'world', pane, () => paneWorld(w, pane));
+  pane.querySelectorAll('[data-xc]').forEach(b => b.onclick = () => { v.cat = b.dataset.xc || null; paneWorld(w, pane); });
+  const xon = pane.querySelector('.xchips .on'); if (xon) xon.scrollIntoView({ inline:'center', block:'nearest' });
   pane.querySelectorAll('[data-x]').forEach(b => b.onclick = e => {
     const cm = e.target.closest('.ctag');   // v28：行の分類の札を押すと、その分類だけ出す（Keep のラベルと同じ）
     if (cm){ v.cat = cm.textContent.trim(); paneWorld(w, pane); toast(`分類「${v.cat}」だけ表示（「${esc(v.cat)}・手動 ▾」で戻せます）`); return; }
@@ -1897,15 +1968,13 @@ function paneWorld(w, pane){
   };
   if (q){ q.oninput = () => { v.q = q.value; filt(); }; filt(); }
   const opt = document.getElementById('xopt');
-  if (opt) opt.onclick = () => sheet('並び・分類', [
+  const lbs = pane.querySelector('#lbSort');
+  if (lbs) lbs.onclick = () => sheet('並び・見え方', [
+    { head:'見え方' },
+    { radio:true, label:'フォルダの中を分類で小分けする', on:!!v.sub && v.sort !== 'cat', fn:() => { v.sub = !v.sub; if (v.sort === 'cat') v.sort = 'manual'; paneWorld(w, pane); } },
     { head:'並び' },
     ...[['manual','手動（長押しで並べ替え）'],['cat','分類ごと'],['name','名前順']].map(([k, l]) => ({ radio:true, label:l, on:v.sort === k, fn:() => { v.sort = k; paneWorld(w, pane); } })),
-    cats.length ? { head:'分類の色' } : null,
-    cats.length ? { label:'🎨 分類の色を変える', fn:() => catColorSheet(w, () => paneWorld(w, pane)) } : null,
-    cats.length ? { head:'分類で絞り込み' } : null,
-    cats.length ? { radio:true, label:'すべて', on:!v.cat, fn:() => { v.cat = null; paneWorld(w, pane); } } : null,
-    ...cats.map(c => ({ radio:true, html:`${catMark(w, c, true)}<span>${esc(c)}</span>`, on:v.cat === c, fn:() => { v.cat = c; paneWorld(w, pane); } })),
-  ]);
+  ], '分類で絞り込むのは、上の札（すべて・魔法・水…）から。分類の色・名前は下の「分類」から。');
   document.getElementById('addX').onclick = () => {
     rec();
     const x = { id:uid(), title:'', cat:v.cat || '', color:'', body:'', tags:[], folder:'' };
@@ -1940,7 +2009,7 @@ function paneIdeas(w, pane){
     ${chipBar(w)}
     ${many ? `<div class="wbar"><input type="search" id="iq" value="${esc(ideaQ[w.id] || '')}" placeholder="ネタの中をさがす" enterkeyhint="search"></div>` : ''}
     ${emptyLink(w, 'ideas')}<div class="hint"><span><span id="icnt">${list.length}</span> 件${sel.length ? `（${selNames(w)}のタグ）` : ''}${canSort && list.length > 1 ? '・長押しで並べ替え' : ''}</span>
-      <span style="display:flex;gap:14px">${list.length ? bulkLink(true) : ''}<button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></span></div>
+      <span style="display:flex;gap:14px"><button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></span></div>
     ${list.length ? `<div class="card"><div class="sortbox" id="ilist">${list.map(i => { const { h, rest } = ideaHead(i.text); return `
       <div class="row icard ${i.used ? 'used' : ''}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
         <button class="main" data-i="${i.id}">
@@ -1948,18 +2017,18 @@ function paneIdeas(w, pane){
           <div class="pv">${esc(rest)}</div>
           <div class="m">${i.used ? '<span>✓ 使った</span>' : ''}${tagsHtml(w, i.tags)}${fsel === undefined && fOf(w, 'ideas', i) ? `<span>${esc(fOf(w, 'ideas', i))}</span>` : ''}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span></div>
         </button>
-        <button class="act lb" data-itag="${i.id}" aria-label="タグを付ける">${I.tag}<small>タグ</small></button>
-        ${delBtn(`data-deli="${i.id}"`)}
+        <span hidden data-deli="${i.id}"></span>
       </div>`; }).join('')}</div></div><div class="note" id="inone" style="display:none">当てはまるネタはありません</div>`
     : `<div class="empty">${sel.length || hideUsed ? '当てはまるネタはありません' : '右下の ＋ で、思いついたことを書けます。<br>長い会話の下書き・場面のかけら・テーマなど、<br>何でもここへ。1行目が題になります。'}</div>`}
-    <button class="fab" id="addIdea" aria-label="ネタを書く">＋</button>`;
+    <button class="fab" id="addIdea" aria-label="ネタを書く">＋</button>${w.ideas.length ? lbarHtml('ideas') : ''}`;
   const rerender = () => paneIdeas(w, pane);
   document.getElementById('addIdea').onclick = () => {
     rec(); const it = { id:uid(), text:'', tags:sel.filter(id => !String(id).startsWith('cat:')), used:false, epIds:[], createdAt:now(), folder:fsel || '' };
     w.ideas.unshift(it); touch(w); save(); go(`#/i/${w.id}/${it.id}`);
   };
   pane.querySelectorAll('[data-if]').forEach(b => b.onclick = () => { const f = b.dataset.if; ideaFolder[w.id] = f === '*' ? undefined : f; rerender(); });
-  pane.querySelector('[data-fedit]').onclick = () => folderEdit(w, 'ideas', rerender);
+  bindLbar(w, 'ideas', pane, rerender);
+  const fe0 = pane.querySelector('[data-fedit]'); if (fe0) fe0.onclick = () => folderEdit(w, 'ideas', rerender);
   document.getElementById('hideUsed').onclick = () => { hideUsed = !hideUsed; rerender(); };
   bindChips(w, rerender);
   pane.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(`#/i/${w.id}/${b.dataset.i}`));
