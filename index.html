@@ -183,6 +183,17 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .fbox:empty::before{content:'（空）長押しした行をここへ動かすと入ります';display:block;padding:10px 14px;font-size:12px;color:var(--sub)}.fbox{min-height:8px}.fbox>.row:first-child{border-top:0}
 .ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:11px;margin-left:2px}.ichips .chip.on small{color:#fff}.ichips .chip .i{display:inline}
 .icard .t{font-weight:600}.icard .pv{-webkit-line-clamp:2;margin-top:3px;font-family:var(--serif);color:var(--ink);opacity:.8;min-height:3.1em;line-height:1.55}   /* カードの高さはそろえる（題1行＋書き出し2行） */
+/* v34：部品「札で選ぶ」 */
+.sheet.chipmode{padding-left:10px;padding-right:10px}.sheet.chipmode h3,.sheet.chipmode h4,.sheet.chipmode .note{margin-left:10px;margin-right:10px}.sheet.chipmode .sfind{margin:0 -10px}
+.sheet.chipmode h4{display:block}
+.sheet.chipmode button:not(.keep){display:inline-flex;width:auto;max-width:calc(50% - 8px);margin:4px;padding:0 12px 0 10px;height:40px;gap:6px;border:1px solid var(--line);border-radius:20px;font-size:15px;vertical-align:top;background:var(--paper)}
+.sheet.chipmode button:not(.keep) .chk{display:none}
+.sheet.chipmode button:not(.keep) .chk ~ span:last-child{max-width:6.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet.chipmode button:not(.keep):has(.chk.on){background:var(--accent);border-color:var(--accent);color:#fff;font-weight:400}
+.sheet.chipmode button:not(.keep):has(.chk.on) .dot{box-shadow:0 0 0 2px #fff}
+.sheet.chipmode button:not(.keep):has(.chk.on) .cmark svg{stroke:#fff}
+.sheet.chipmode button.keep{width:calc(100% + 20px);margin:0 -10px}
+.sheet.chipmode .chk + .dot,.sheet.chipmode .dot{width:12px;height:12px}
 .sheet button.mk{color:var(--accent);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .sheet button.flash{background:var(--accent-soft)}
 .sheet button.done{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));justify-content:center;color:var(--accent);font-weight:600;background:var(--paper);border-top:1px solid var(--line);margin-top:4px}
@@ -568,7 +579,7 @@ function pplSheet(w, it, after, find = { q:'' }){
   const ppl = () => it.tags || (it.tags = []);
   const tog = id => { rec('xt:' + it.id); const p = ppl(), i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else p.push(id); touch(w); save(); after(); };
   sheet(`人物タグ：${xName(it)}`, [
-    ...folderHeads(w, 'chars', '人物').flatMap(([h, xs]) => [{ head:h }, ...xs.map(c => ({ stay:true, get:() => ({ html:chkHtml(ppl().includes(c.id), `<span class="dot" style="${dotStyle(c.color)}"></span>`, cName(c) + (c.role ? `（${c.role}）` : '')) }), fn:() => tog(c.id) }))]),
+    ...folderHeads(w, 'chars', '人物').flatMap(([h, xs]) => [{ head:h }, ...xs.map(c => ({ stay:true, get:() => ({ html:chkHtml(ppl().includes(c.id), `<span class="dot" style="${dotStyle(c.color)}"></span>`, cName(c)) }), fn:() => tog(c.id) }))]),
     w.characters.length ? { stay:true, keep:true, get:() => ({ label:'人物タグを全部はずす', off:!ppl().length }), fn:() => { rec('xt:' + it.id); it.tags = []; touch(w); save(); after(); } } : null,
   ], w.characters.length ? '「人物」タブにいる人物から選びます。押すたびに付ける・はずすが切り替わります。' : 'まだ人物がいません。「人物」タブで追加すると、ここで選べます。', find);
 }
@@ -617,6 +628,8 @@ function sheet(title, items, note, find, closeLabel){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet">${title ? `<h3>${esc(title)}</h3>` : ''}${note ? `<div class="note">${esc(note)}</div>` : ''}</div>`;
   const s = bg.firstChild;
+  /* v34：部品「札で選ぶ」：付ける・はずすの窓は、名前を短い札にして横に並べる（1行1つだと長くて探しにくい・名前は5〜6字で分かる、とジヘッドさん） */
+  if (items.some(it => it && it.stay && !it.keep)) s.classList.add('chipmode');
   items.filter(Boolean).forEach(it => {
     if (it.head){ const h = document.createElement('h4'); h.textContent = it.head; s.appendChild(h); return; }
     const b = document.createElement('button');
@@ -631,7 +644,7 @@ function sheet(title, items, note, find, closeLabel){
   });
   /* v28：押してもその場で切り替わる窓（stay）は、下に「完了」をいつも見せる（なぞらなくても見える・「やめる」だと付けた物が取り消されそうで怖い、と使う人役3人） */
   const stayS = items.some(it => it && it.stay);
-  const c = document.createElement('button'); c.textContent = closeLabel || (stayS ? '完了' : '閉じる');   // 完了＝選ぶ窓、閉じる＝そのほか（見直し役「決まり」） c.classList.add('keep');
+  const c = document.createElement('button'); c.textContent = closeLabel || (stayS ? '完了' : '閉じる'); c.classList.add('keep');   // 完了＝選ぶ窓、閉じる＝そのほか（見直し役「決まり」）
   if (stayS) c.classList.add('done'); else c.style.color = 'var(--sub)';
   c.onclick = () => bg.remove(); s.appendChild(c);
   if (find) sheetFind(s, find);
@@ -669,11 +682,11 @@ function sheetFind(s, find){
 function tagSheet(w, target, onChange){
   const tname = target.text !== undefined ? `ネタ「${(target.text || '').trim().slice(0, 12) || '空のメモ'}」` : (() => { const x = findEp(w, target.id); return x ? `${x.c.title} ${x.e.title}` : (target.title || ''); })();
   const bg = document.createElement('div'); bg.className = 'sheet-bg'; const find = { q:'' };
-  const opt = t => `<button data-id="${t.id}"><span class="chk ${target.tags.includes(t.id) ? 'on' : ''}">✓</span>${dotHtml(t)}${esc(t.name)}</button>`;
+  const opt = t => `<button data-id="${t.id}"><span class="chk ${target.tags.includes(t.id) ? 'on' : ''}">✓</span>${dotHtml(t)}<span>${esc(t.name)}</span></button>`;
   const draw = () => {
     const st = bg.firstElementChild ? bg.firstElementChild.scrollTop : 0;   // v26：押しても窓の位置を動かさない
     const chars = w.characters.map(c => tagOf(w, c.id)), worlds = w.worldItems.map(x => tagOf(w, x.id));
-    bg.innerHTML = `<div class="sheet"><h3>タグ：${esc(tname)}</h3>
+    bg.innerHTML = `<div class="sheet chipmode"><h3>タグ：${esc(tname)}</h3>
       ${chars.length || worlds.length ? '' : '<div class="note">まだタグがありません。「人物」「世界観」タブで追加すると、ここで選べます。</div>'}
       ${folderHeads(w, 'chars', '人物').map(([h, xs]) => `<h4>${esc(h)}</h4>${xs.map(c => opt(tagOf(w, c.id))).join('')}`).join('')}
       ${folderHeads(w, 'world', '世界観').map(([h, xs]) => `<h4>${esc(h)}</h4>${xs.map(x => opt(tagOf(w, x.id))).join('')}`).join('')}
