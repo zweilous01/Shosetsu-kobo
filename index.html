@@ -391,7 +391,7 @@ function flushSave(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = null;
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
 window.addEventListener('pagehide', flushSave);
 
-let lastHash = null, emptyIdea = null; const listScroll = {};
+let lastHash = null; const listScroll = {};
 /* ===== 部品「戻る・進む」 =====
    変更の直前の状態を控えておき、↶で1つ戻す・↷で1つ進める。
    文字入力は、続けて打っている間はまとめて1つ扱い（2.5秒手が止まったら区切り）。
@@ -1757,11 +1757,11 @@ function folderSheet(w, k, it, after, row){
 /* フォルダの編集：名前を変える・上へ・なくす（中の項目は消えず「フォルダなし」へ） */
 function folderEdit(w, k, after){
   const L = w.folders[k];
-  sheet('フォルダの名前・順番', [
-    ...L.map((f, i) => ({ label:`${I.folder.replace('class="i"', 'class="i" style="display:inline;width:16px;height:16px;vertical-align:-3px"')} ${f}`, html:`${I.folder}<span>${esc(f)}</span><small style="margin-left:auto;color:var(--sub)">${w[FK[k]].filter(x => x.folder === f).length}${FUNIT[k]}</small>`, fn:() => sheet(`フォルダ「${f}」`, [
+  sheet('フォルダ（押すと 名前を変える・上へ・消す）', [
+    ...L.map((f, i) => ({ html:`${I.folder}<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f)}</span><small style="color:var(--sub);white-space:nowrap">${w[FK[k]].filter(x => x.folder === f).length}${FUNIT[k]} ›</small>`, fn:() => sheet(`フォルダ「${f}」`, [
       { label:'名前を変える', fn:() => { const t = (prompt('フォルダの名前', f) || '').trim(); if (!t || t === f || L.includes(t)) return; rec(); L[i] = t; w[FK[k]].forEach(x => { if (x.folder === f) x.folder = t; }); touch(w); save(); after(); folderEdit(w, k, after); } },
       i > 0 ? { label:'↑ 上へ', fn:() => { rec(); [L[i - 1], L[i]] = [L[i], L[i - 1]]; touch(w); save(); after(); folderEdit(w, k, after); } } : null,
-      { label:'このフォルダをなくす（中の項目は「フォルダなし」へ・消えません）', fn:() => { rec(); L.splice(i, 1); w[FK[k]].forEach(x => { if (x.folder === f) x.folder = ''; }); touch(w); save(); after(); toast(`フォルダ「${f}」をなくしました`, true); } },
+      { label:'🗑 このフォルダを消す（中の項目は消えず「フォルダなし」へ）', fn:() => { rec(); L.splice(i, 1); w[FK[k]].forEach(x => { if (x.folder === f) x.folder = ''; }); touch(w); save(); after(); toast(`フォルダ「${f}」を消しました`, true); } },
     ]) })),
     { keep:true, label:'＋ 新しいフォルダ', fn:() => { const t = (prompt('新しいフォルダの名前') || '').trim(); if (!t || L.includes(t)) return; rec(); L.push(t); touch(w); save(); after(); folderEdit(w, k, after); } },
   ], 'フォルダは、項目を入れておく場所です（1つの項目は1つのフォルダ）。分類やタグとは別です。', null, '閉じる');
@@ -1771,7 +1771,7 @@ function paneChars(w, pane){
   if (!many) charQ[w.id] = '';
   pane.innerHTML = w.characters.length ? `
     ${many ? `<div class="wbar"><input type="search" id="cq" value="${esc(charQ[w.id] || '')}" placeholder="さがす（名前・役割・設定）" enterkeyhint="search"></div>` : ''}
-    <div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span><span style="display:flex;gap:14px">${bulkLink()}<button class="link" data-fedit>フォルダ</button></span></div>
+    <div class="hint"><span><span id="ccnt">${w.characters.length}</span> 人・長押しで並べ替え</span><span style="display:flex;gap:14px">${emptyLink(w, 'chars')}${bulkLink()}<button class="link" data-fedit>フォルダ</button></span></div>
     <div id="clist">${folderGroups(w, 'chars', w.characters, c => `
       <div class="row" data-id="${c.id}" data-q="${esc(kanaN(`${cName(c)} ${c.name || ''} ${c.role || ''} ${c.body || ''}`))}">
         <button class="cdot mv" data-mv="${c.id}" aria-label="別のフォルダへ移動">${I.folder}<small>移動</small></button>
@@ -1847,7 +1847,7 @@ function paneWorld(w, pane){
   pane.innerHTML = w.worldItems.length ? `
     <div class="wbar"><input type="search" id="xq" value="${esc(v.q)}" placeholder="名前・中身でさがす" enterkeyhint="search">
       <button class="wopt ${v.cat || v.sort !== 'manual' ? 'on' : ''}" id="xopt">${v.cat || v.sort !== 'manual' ? `${v.cat ? `${esc(v.cat)}・` : ''}${sortName}` : '絞り込み・並び'} ▾</button></div>
-    <div class="hint"><span><span id="xcnt">${list.length}</span> 項目${canSort ? '・長押しで並べ替え' : ''}</span><span style="display:flex;gap:14px">${list.length ? bulkLink() : ''}<button class="link" data-fedit>フォルダ</button></span></div>
+    <div class="hint"><span><span id="xcnt">${list.length}</span> 項目${canSort ? '・長押しで並べ替え' : ''}</span><span style="display:flex;gap:14px">${emptyLink(w, 'world')}${list.length ? bulkLink() : ''}<button class="link" data-fedit>フォルダ</button></span></div>
     ${v.sort === 'cat' ? `<div class="card"><div class="sortbox" id="xlist">${listHtml}</div></div>` : `<div id="xlist">${listHtml}</div>`}
     <div class="note" id="xnone" style="display:none">当てはまる項目はありません</div>`
     : `<div class="empty">地名・組織・魔法のルールなど、<br>設定を項目ごとにまとめておけます。<br>名前は空でもよく、そのときは中身の書き出しが名前の代わりになります。</div>`;
@@ -1914,7 +1914,7 @@ function paneIdeas(w, pane){
     ${chipBar(w)}
     ${many ? `<div class="wbar"><input type="search" id="iq" value="${esc(ideaQ[w.id] || '')}" placeholder="ネタの中をさがす" enterkeyhint="search"></div>` : ''}
     <div class="hint"><span><span id="icnt">${list.length}</span> 件${sel.length ? `（${selNames(w)}のタグ）` : ''}${canSort && list.length > 1 ? '・長押しで並べ替え' : ''}</span>
-      <span style="display:flex;gap:14px">${list.length ? bulkLink() : ''}<button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></span></div>
+      <span style="display:flex;gap:14px">${emptyLink(w, 'ideas')}${list.length ? bulkLink() : ''}<button class="link" id="hideUsed">${hideUsed ? '使ったネタも表示' : '使ったネタを隠す'}</button></span></div>
     ${list.length ? `<div class="card"><div class="sortbox" id="ilist">${list.map(i => { const { h, rest } = ideaHead(i.text); return `
       <div class="row icard ${i.used ? 'used' : ''}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
         <button class="main" data-i="${i.id}">
@@ -1930,7 +1930,7 @@ function paneIdeas(w, pane){
   const rerender = () => paneIdeas(w, pane);
   document.getElementById('addIdea').onclick = () => {
     rec(); const it = { id:uid(), text:'', tags:sel.filter(id => !String(id).startsWith('cat:')), used:false, epIds:[], createdAt:now(), folder:fsel || '' };
-    w.ideas.unshift(it); touch(w); save(); emptyIdea = { w:w.id, id:it.id }; go(`#/i/${w.id}/${it.id}`);
+    w.ideas.unshift(it); touch(w); save(); go(`#/i/${w.id}/${it.id}`);
   };
   pane.querySelectorAll('[data-if]').forEach(b => b.onclick = () => { const f = b.dataset.if; ideaFolder[w.id] = f === '*' ? undefined : f; rerender(); });
   pane.querySelector('[data-fedit]').onclick = () => folderEdit(w, 'ideas', rerender);
@@ -2169,17 +2169,36 @@ function moveToWorld(w, it){
   ], '1行目が項目名、2行目からが中身になります。人物タグはそのまま移ります。↶ で戻せます。');
 }
 
+/* v32：部品「空は残さない」：ネタ・世界観の項目・人物の画面から出たとき、中身が空（空白だけも）なら自動で消す（Keep と同じ）。
+   ほかの話やネタにつながっている物は消さない。↶・お知らせの「元に戻す」で戻せる */
+const blank = t => !String(t || '').replace(/[\s　]/g, '');
+function linkedTo(w, id){ return allEpisodes(w).some(x => x.e.tags.includes(id)) || w.ideas.some(i => i.tags.includes(id)) || w.worldItems.some(x => (x.tags || []).includes(id)); }
+function isEmpty(w, k, it){
+  if (k === 'ideas') return blank(it.text) && !it.epIds.length;
+  if (k === 'world') return (blank(it.title) || X_DEFAULT.includes(it.title.trim())) && blank(it.body) && !linkedTo(w, it.id);
+  return (blank(it.name) || C_DEFAULT.includes(it.name.trim())) && blank(it.role) && blank(it.body) && !linkedTo(w, it.id);
+}
+const EK = { i:['ideas', 'ネタ'], x:['world', '世界観の項目'], c:['chars', '人物'] };
+function dropIfEmpty(hash){
+  const q = hash.replace(/^#\/?/, '').split('/'), e = EK[q[0]], w = q[1] && findWork(q[1]); if (!e || !w) return;
+  const L = w[FK[e[0]]], it = L.find(x => x.id === q[2]); if (!it || !isEmpty(w, e[0], it)) return;
+  rec(); w[FK[e[0]]] = L.filter(x => x !== it); save(); setTimeout(() => toast(`空の${e[1]}は残しませんでした`, true), 30);
+}
+/* すでにある空の物をまとめて片付ける（一覧の上に出る） */
+function emptyLink(w, k){ const n = w[FK[k]].filter(x => isEmpty(w, k, x)).length; return n ? `<button class="link" data-cleanup="${k}">空の${EK[{ ideas:'i', world:'x', chars:'c' }[k]][1]}（${n}）を片付ける</button>` : ''; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-cleanup]'); if (!b) return; const k = b.dataset.cleanup, wid = location.hash.split('/')[2], w = findWork(wid); if (!w) return;
+  const n = w[FK[k]].filter(x => isEmpty(w, k, x)).length; rec(); w[FK[k]] = w[FK[k]].filter(x => !isEmpty(w, k, x)); touch(w); save(); route(true); toast(`空の物を${n}件片付けました`, true); });
+
 /* ===== 画面の切り替え（スマホの「戻る」でも戻れる） ===== */
 function route(keep){
   flushSave();
   const ta = document.getElementById('body'), caret = keep && ta ? ta.selectionStart : null, sy = window.scrollY, taTop = keep && ta ? ta.scrollTop : null;
-  endBulk(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,.toast:not(.snack)').forEach(x => x.remove());   // v28：お知らせは画面を移ったら消す document.body.classList.remove('printing');
+  endBulk(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,.toast:not(.snack)').forEach(x => x.remove()); document.body.classList.remove('printing');   // v28：お知らせは画面を移ったら消す
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
+  const prevH = lastHash;
   const same = h === lastHash; if (lastHash && !same) listScroll[lastHash] = window.scrollY; lastHash = h;
-  if (editFrom && editFrom.id !== p[2]) editFrom = null;
-  /* v30：＋で開いて何も書かずに出たネタは、残さない（Keep と同じ。空のメモが一覧にたまらない） */
-  if (emptyIdea && emptyIdea.id !== p[2]){ const w0 = findWork(emptyIdea.w), i0 = w0 && w0.ideas.find(i => i.id === emptyIdea.id);
-    if (i0 && !i0.text.trim() && !i0.epIds.length){ w0.ideas = w0.ideas.filter(i => i !== i0); save(); } emptyIdea = null; }   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
+  if (editFrom && editFrom.id !== p[2]) editFrom = null;   // 「← で元の画面へ」は、その画面にいるあいだだけ
+  if (prevH && !same) dropIfEmpty(prevH);   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
   else if (p[0] === 'e' && p[2]) renderEpisode(p[1], p[2], caret);
   else if (p[0] === 'c' && p[2]) renderTagItem(p[1], p[2], 'c');
