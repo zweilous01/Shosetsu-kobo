@@ -2470,11 +2470,11 @@ function route(keep){
   if (same && taTop != null){ const t2 = document.getElementById('body'); if (t2) t2.scrollTop = taTop; }   // v28：↶ で本文が先頭に飛ばない
   saveSpotSoon();
 }
-window.addEventListener('hashchange', () => route());
+window.addEventListener('hashchange', () => { if (!unwinding) route(); });   // v37：朝のリセットで戻っている途中は描かない
 /* 部品「閉じない戻る」の続き：作品一覧（base）にいるあいだ、1枚上に積んでおく。
    Chrome は「押したり触ったりした後」に積んだものしか戻るで止まらないので、触ったときにも積む */
 const guardBase = () => { if (history.state && history.state.base) history.pushState({ guard:1 }, '', location.hash); };
-window.addEventListener('popstate', () => { if (history.state && history.state.base){ guardBase(); toast('アプリを閉じるときはホームボタンで'); } });
+window.addEventListener('popstate', () => { if (!unwinding && history.state && history.state.base){ guardBase(); toast('アプリを閉じるときはホームボタンで'); } });
 document.addEventListener('pointerdown', guardBase, { capture:true });
 
 /* 部品「続きから」：最後に開いていた画面・スクロール位置・本文の表示位置を覚えておき、次に開いたときに戻る */
@@ -2501,8 +2501,41 @@ function restoreSpot(sp){
   if (sp.sy) window.scrollTo(0, sp.sy);
 }
 
+/* v37 部品「朝のリセット」（ジヘッドさん 2026-12-03）：毎朝5時を「日の変わり目」にする。
+   日が変わってから初めて開いたとき（閉じていても、後ろに残っていても）は、続きからではなく作品一覧から始め、
+   今日の読みものを読み直す。原稿・ネタはそのまま。話の中の位置は「話ごとの続きから」が覚えている。
+   書いている最中（画面を見ている間）に5時をまたいでも飛ばない。境目の時刻は仮 */
+const DAY_KEY = 'kobo-day', DAY_START_H = 5;
+const dayNow = () => { const d = new Date(Date.now() - DAY_START_H * 3600e3); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function newDayCome(){   // 日が変わっていたら true（初めての日は覚えるだけ）
+  let last = null; try { last = localStorage.getItem(DAY_KEY); localStorage.setItem(DAY_KEY, dayNow()); } catch { return false; }
+  return !!last && last !== dayNow();
+}
+const morningToast = () => setTimeout(() => toast('おはようございます。新しい日なので作品一覧から（書きかけの話は開くと続きから）'), 400);
+let unwinding = 0;
+function goHomeForNewDay(){   // 後ろに残っていたアプリ：作品一覧（base）まで戻る。途中の画面は描かない
+  flushSave(); saveSpot();
+  yomi = null; yomiDay = 0;
+  const step = () => {
+    if (history.state && history.state.base){ unwinding = 0; route(); morningToast(); return; }
+    if (++unwinding > 60){ unwinding = 0; location.replace(location.pathname + location.search); return; }   // 念のため：開き直す
+    history.back();
+  };
+  window.addEventListener('popstate', function on(){ if (!unwinding){ window.removeEventListener('popstate', on); return; } setTimeout(step, 0); });
+  unwinding = 1; step();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || loadFailed || !data) return;
+  if (newDayCome()){
+    if (location.hash.replace(/\?.*$/, '') === '#/' || (history.state && history.state.base)){ yomi = null; yomiDay = 0; route(); morningToast(); }
+    else goHomeForNewDay();
+  } else if (yomi && !yomi.failed && (yomi.days[0] || {}).date !== new Date().toLocaleDateString('sv-SE') && new Date().getHours() >= DAY_START_H){
+    yomi = null; yomiDay = 0; refreshYomi(); loadYomi();   // 開いたときはまだ届いていなかった → 戻ってきたら読み直す
+  }
+});
+
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v36';
+const ROOM_VER = 'v37';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -2545,6 +2578,10 @@ async function addCheckRoom(){
 ⑧ 作品一覧
 　作品の行の ✕ をやめました（消すのは右上の ⋮ →「作品を選んで削除」）。↓ は「書き出す」。
 
+⑨ 朝のリセット（v37・ご要望）
+　明日の朝5時を過ぎてから開くと、続きからではなく作品一覧から始まり、今日の読みものが上に見えます（下にお知らせが一瞬出ます）。後ろに残したままでも同じです。
+　書きかけの話は、開けばいつもどおり続きの位置から。書いている最中に5時をまたいでも画面は飛びません。
+
 この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 `;
   w.chapters[0].episodes.push(ep, ep2);
@@ -2560,7 +2597,8 @@ async function addCheckRoom(){
   await addCheckRoom();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const sp = loadSpot(), bare = !location.hash || location.hash === '#' || location.hash === '#/';
-  const target = bare ? (sp && sp.hash) || '#/' : location.hash;
+  const newDay = newDayCome();   // v37 部品「朝のリセット」
+  const target = newDay ? '#/' : bare ? (sp && sp.hash) || '#/' : location.hash;
   // v25：部品「閉じない戻る」：いちばん下に作品一覧（base）を置き、その上に作品・書く画面を積む。
   // 戻る（◁）で作品一覧まで戻ったら、もう1枚積み直すので、戻るボタンではアプリが閉じない（閉じるときはホームボタンで）
   history.replaceState({ base:1 }, '', '#/');
@@ -2569,6 +2607,7 @@ async function addCheckRoom(){
     history.pushState(null, '', target);
   }
   route(); if (bare && sp && target === sp.hash) requestAnimationFrame(() => restoreSpot(sp));
+  if (newDay) morningToast();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
