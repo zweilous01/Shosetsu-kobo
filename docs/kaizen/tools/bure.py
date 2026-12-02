@@ -8,6 +8,7 @@
  E. （2026-12-02）画面をまたいだ不ぞろい：同じ人物・世界観の項目・分類の印が、どの画面でも同じ形・同じ色か（AIの目が苦手な所なので機械で測る）
  F. （2026-12-02）付いていないチェック欄に ✓ が見えていないか（暗い画面で見えていた）
  G. （2026-12-02）選ぶ窓（押してもその場で切り替わる窓）の「完了」が、なぞらなくても見えているか
+ H. （2026-12-02 v36）画面が横にはみ出していないか（はみ出すとスマホが縮めて表示し、窓の位置がずれる。長い件数の行で起きた）
 結果：NG が1つでもあれば終わりで「NG」と出る。スクショは /tmp/bure_*.png
 """
 import asyncio, sys, json
@@ -87,9 +88,12 @@ async def phantom_test(pg, name):
   bad = await pg.evaluate("[...document.querySelectorAll('.chk:not(.on)')].filter(c=>{const s=getComputedStyle(c);return c.textContent.trim()&&s.color!=='rgba(0, 0, 0, 0)'&&s.color!=='transparent'}).length")
   if bad: ng.append(f'F {name}: 付いていないチェック欄に ✓ が見える {bad}個')
 async def done_test(pg, name):
-  r = await pg.evaluate("(()=>{const s=document.querySelector('.sheet');if(!s)return null;const d=[...s.querySelectorAll('button')].find(b=>b.textContent.trim()==='完了');if(!d)return 'none';const a=s.getBoundingClientRect(),b=d.getBoundingClientRect();return b.bottom<=a.bottom+1&&b.top>=a.top?'ok':'hidden'})()")
+  r = await pg.evaluate("(()=>{const s=document.querySelector('.sheet');if(!s)return null;const d=[...s.querySelectorAll('button')].find(b=>b.textContent.trim()==='完了'||b.classList.contains('done'));if(!d)return 'none';const a=s.getBoundingClientRect(),b=d.getBoundingClientRect();return b.bottom<=a.bottom+1&&b.top>=a.top?'ok':'hidden'})()")
   if r == 'none': ng.append(f'G {name}: 選ぶ窓に「完了」が無い')
   elif r == 'hidden': ng.append(f'G {name}: 「完了」がなぞらないと見えない')
+async def wide_test(pg, name):
+  r = await pg.evaluate("(()=>{const W=document.documentElement.clientWidth;const bad=[...document.querySelectorAll('body *')].filter(e=>!e.closest('.lbar,.bulkbar,.sheet-bg,.tabs,.chips,.qon-s,.m,.frow,.foot,.symbar,.vview')&&e.getBoundingClientRect().right>W+1);return [innerWidth,W,bad.slice(0,3).map(e=>e.tagName+'.'+(e.className.baseVal??e.className)+':'+(e.textContent||'').trim().slice(0,12))]})()")
+  if r[0] > r[1] + 1 or r[2]: ng.append(f'H {name}: 画面が横にはみ出している {r}')
 async def longpress(pg, sel):
   await pg.locator(sel).scroll_into_view_if_needed(); await pg.wait_for_timeout(150)
   bb = await pg.locator(sel).bounding_box(); cdp = await pg.context.new_cdp_session(pg)
@@ -109,7 +113,7 @@ async def main():
       go = lambda h: pg.evaluate("h=>location.hash=h", h)
       await go('#/w/w1/world'); await pg.wait_for_timeout(400)
       await pg.screenshot(path=f'/tmp/bure_world_{theme}.png', full_page=True)
-      await rows_test(pg, f'世界観の行({theme})', '#xlist .row'); await color_test(pg, f'世界観の人物の印({theme})', '#xlist .m .dot')
+      await wide_test(pg, '世界観_'+theme); await rows_test(pg, f'世界観の行({theme})', '#xlist .row'); await color_test(pg, f'世界観の人物の印({theme})', '#xlist .m .dot')
       await collect(pg, '世界観の一覧', theme)
       await target_test(pg, f'移動_世界観_{theme}', '#xlist .row[data-id="x4"]', lambda: pg.click('[data-mv="x4"]'), size=False)
       await target_test(pg, f'移動_世界観の下の行_{theme}', '#xlist .row[data-id="x7"]', lambda: pg.click('[data-mv="x7"]'), size=False)
@@ -133,7 +137,7 @@ async def main():
       await sheet_test(pg, f'項目の分類_{theme}', lambda: pg.click('#catBtn'))
       await go('#/x/w1/x2'); await pg.wait_for_timeout(400); await collect(pg, '世界観の項目の画面', theme)
       await go('#/w/w1/body'); await pg.wait_for_timeout(400)
-      await rows_test(pg, f'話の行({theme})', '.ep, [data-ep]'); await collect(pg, '本文の一覧', theme)
+      await wide_test(pg, '話_'+theme); await rows_test(pg, f'話の行({theme})', '.ep, [data-ep]'); await collect(pg, '本文の一覧', theme)
       await sheet_test(pg, f'本文の絞り込み_{theme}', lambda: pg.click('#qFilt'))
       await pg.evaluate("Object.keys(filters).forEach(k=>delete filters[k]); route(true)"); await pg.wait_for_timeout(300)
       # v36：本文の行の 🏷 をやめた → 選ぶ → 下の「タグ」（まとめて）
@@ -145,10 +149,10 @@ async def main():
       await go('#/e/w1/e1'); await pg.wait_for_timeout(300)
       await sheet_test(pg, f'書く画面のタグ_{theme}', lambda: pg.click('#tagBtn'))
       await go('#/w/w1/ideas'); await pg.wait_for_timeout(400)
-      await rows_test(pg, f'ネタの行({theme})', '#ilist .row')
+      await wide_test(pg, 'ネタ_'+theme); await rows_test(pg, f'ネタの行({theme})', '#ilist .row')
       await sheet_test(pg, f'ネタの絞り込み_{theme}', lambda: pg.click('#qFilt')); await collect(pg, 'ネタ帳', theme)
       await go('#/w/w1/chars'); await pg.wait_for_timeout(400)
-      await rows_test(pg, f'人物の行({theme})', '#clist .row'); await collect(pg, '人物の一覧', theme)
+      await wide_test(pg, '人物_'+theme); await rows_test(pg, f'人物の行({theme})', '#clist .row'); await collect(pg, '人物の一覧', theme)
       await go('#/e/w1/e1'); await pg.wait_for_timeout(400); await collect(pg, '書く画面', theme)
       if errs: ng.append(f'エラー({theme}): {errs[:2]}')
     await b.close()
