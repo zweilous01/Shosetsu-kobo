@@ -1526,6 +1526,7 @@ function workFind(w){
     w.worldItems.forEach(x => { const pt = profText(x); if (((x.title || '') + (x.cat || '') + (x.body || '') + pt).includes(k)) out.push({ g:'世界観', l:xName(x), s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : pt.includes(k) ? snip(pt, pt.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
     w.ideas.forEach(x => { if (x.text.includes(k)) out.push({ g:'ネタ帳', l:x.text.trim().slice(0, 30), s:'', go:`#/i/${w.id}/${x.id}`, find:k }); });
     if (w.synopsis.includes(k)) out.push({ g:'あらすじ', l:'あらすじ', s:snip(w.synopsis, w.synopsis.indexOf(k), k.length), go:`#/w/${w.id}/synopsis` });
+    relsOf(w).forEach(r => { const A = charOf(w, r.a), B = charOf(w, r.b); if (A && B && (r.label || '').includes(k)) out.push({ g:'相関図', l:`${cName(A)} ${relArrow(r)} ${r.label} ${relArrow(r)} ${cName(B)}`, s:'', go:`#/r/${w.id}` }); });   // v43
     if (w.plan){ const t = profText(w.plan); if (t.includes(k)) out.push({ g:'企画', l:'企画', s:snip(t, t.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'syn' }); }
     (w.plots || []).forEach(p => p.secs.forEach(sc => sc.cards.forEach(c => { if (c.text.includes(k)) out.push({ g:'プロット', l:`${p.title}・${sc.name}`, s:snip(c.text, c.text.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'plot' }); })));   // v41
     if (w.tline) w.tline.rows.forEach(r => { const t = [r.when, ...Object.values(r.cells || {})].join(' '); if (t.includes(k)) out.push({ g:'年表', l:r.when || '（いつ未定）', s:snip(t, t.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'tl' }); });
@@ -2448,6 +2449,38 @@ function histView(w, ep, t, b){
   v.querySelector('#hput').onclick = () => { if (b === ep.body){ v.remove(); toast('いまの本文と同じです'); return; } histSnap(ep); rec(); ep.body = b; ep.updatedAt = now(); touch(w); save(); v.remove(); route(true); toast(`${fmtT(t)} の版に戻しました`, true); };
 }
 
+
+/* ===== v43：部品「見直し」（Nola の文章校正の「括弧・字下げのチェック」をまねた）：本文の気になる所を一覧にして、押すとそこへ。自動では直さない（原稿を壊さない） */
+function proofIssues(t){
+  const out = [], lines = t.split('\n'); let pos = 0;
+  const prose = lines.filter(L => L.trim() && !/^[「『（]/.test(L.trim())), useIndent = prose.filter(L => L.startsWith('　')).length * 2 >= prose.length;   // 字下げをしない書き方の原稿では、字下げは見ない
+  const add = (i, len, why) => out.push({ i, len, why });
+  lines.forEach(L => {
+    const s0 = L.replace(/^[ \t]+/, '');
+    if (L && /^[ \t]/.test(L)) add(pos, L.length - s0.length, '行の頭が半角の空白（全角の「　」に）');
+    else if (useIndent && L && !/^[　「『（〈《【〔―…‥\-\s#＃*＊◇◆□■○●☆★]/.test(L) && L.length > 1) add(pos, 1, '字下げが無い（行の頭に「　」）');
+    if (/^　+[「『（]/.test(L)) add(pos, L.search(/[「『（]/), '「の前に字下げ（会話の行はふつう下げない）');
+    pos += L.length + 1;
+  });
+  const pairs = [['「', '」'], ['『', '』'], ['（', '）']];
+  pairs.forEach(([a, b]) => { let st = []; for (let i = 0; i <= t.length; i++){ if (i === t.length || t[i] === '\n'){ st.forEach(j => add(j, 1, `${a} がこの行で閉じていない`)); st = []; continue; }   // 1行（段落）ごとに見る
+    if (t[i] === a) st.push(i); else if (t[i] === b){ if (st.length) st.pop(); else add(i, 1, `${b} に対応する ${a} が無い`); } } });
+  t.replace(/(^|[^…])…(?!…)/g, (m, p0, i) => { add(i + p0.length, 1, '「…」が1つだけ（ふつうは「……」2つ）'); return m; });
+  t.replace(/(^|[^―])―(?!―)/g, (m, p0, i) => { add(i + p0.length, 1, '「―」が1つだけ（ふつうは「――」2つ）'); return m; });
+  t.replace(/[!?！？][^\s　」』）!?！？\n]/g, (m, i) => { add(i, 1, '！？のあとに全角の空白が無い'); return m; });
+  t.replace(/[!?]/g, (m, i) => { add(i, 1, '半角の ! ? （全角の ！？ に）'); return m; });
+  t.replace(/[。、]」/g, (m, i) => { if (m[0] === '。') add(i, 1, '」の前に「。」'); return m; });
+  return out.sort((a, b) => a.i - b.i);
+}
+function proofSheet(body){
+  const t = body.value, xs = proofIssues(t);
+  const lineOf = i => t.slice(0, i).split('\n').length;
+  const snip2 = i => { const a = t.lastIndexOf('\n', i - 1) + 1, e = t.indexOf('\n', i); return t.slice(a, e < 0 ? t.length : e).slice(Math.max(0, i - a - 6), i - a + 14); };
+  sheet(`見直し（${xs.length}か所）`, xs.slice(0, 200).map(x => ({ html:`<span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left"><span>${lineOf(x.i)}行目　${esc(x.why)}</span><small style="color:var(--sub)">${esc(snip2(x.i))}</small></span>`,
+    fn:() => { body.focus(); try { body.setSelectionRange(x.i, x.i + x.len); } catch {} const lh = parseFloat(getComputedStyle(body).lineHeight) || 30; body.scrollTop = Math.max(0, (lineOf(x.i) - 4) * lh); } })),
+    xs.length ? '押すとその場所が選ばれます。直すかどうかは自分で決めてください（自動では直しません）。字下げ・かっこ・…と―の数・！？・半角の空白を見ます。' : '気になる所はありませんでした（字下げ・かっこ・…と―の数・！？・半角の空白を見ました）。', null, '閉じる');
+}
+
 /* 画面「本文」 */
 function renderEpisode(wid, eid, caret){
   const w = findWork(wid); if (!w){ go('#/'); return; }
@@ -2461,7 +2494,7 @@ function renderEpisode(wid, eid, caret){
     ${fon('tate') ? `<button class="fbtn" id="tateBtn" aria-label="縦書きで見る" style="font-family:var(--serif)">縦</button>` : ''}
     <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:12px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
   const { body, ttl, del } = editorShell({ back:(editFrom && editFrom.id === ep.id && editFrom.back) || `#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
-    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除', menuExtra:[{ label:'🕘 前の版を見る・戻す（履歴）', fn:() => histSheet(w, ep) }] });
+    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除', menuExtra:[{ label:'🕘 前の版を見る・戻す（履歴）', fn:() => histSheet(w, ep) }, { label:'✓ 見直し（字下げ・かっこ・！？）', fn:() => proofSheet(document.getElementById('body')) }] });
   histSnap(ep);   // v42：開いたときの本文を控える
   bindSymbar(body);
   const foot = document.querySelector('.foot');
