@@ -71,12 +71,12 @@ nav.tabs button.on{color:var(--accent);font-weight:700}
 .bk b{flex:1;font-weight:500}
 .bk button{padding:6px 10px;border-radius:8px;border:1px solid currentColor;font-size:13px;white-space:nowrap}
 
-.hint{font-size:12px;color:var(--sub);margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.hint .link{color:var(--accent);font-size:12px}
+.hint{font-size:13px;color:var(--sub);margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hint .link{color:var(--accent);font-size:13px}
 /* v23：小さい文字のボタンは、見た目はそのまま押せる範囲だけ広げる（縦38px・下の行にかぶらない高さ） */
 button.link{position:relative}button.link::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:38px;transform:translateY(-50%)}
-.sec-title{font-size:12px;color:var(--sub);letter-spacing:.1em;margin:18px 4px 8px}
-.yomi-h{display:flex;justify-content:space-between;align-items:center}.yomi-h button{font-size:12px;color:var(--sub);letter-spacing:.1em;padding:6px 0;min-height:32px}.yomi-h .link{color:var(--accent);letter-spacing:0;padding:6px 4px}
+.sec-title{font-size:13px;color:var(--sub);letter-spacing:.1em;margin:18px 4px 8px}
+.yomi-h{display:flex;justify-content:space-between;align-items:center}.yomi-h button{font-size:13px;color:var(--sub);letter-spacing:.1em;padding:6px 0;min-height:32px}.yomi-h .link{color:var(--accent);letter-spacing:0;padding:6px 4px}
 .wbar{display:flex;gap:8px;margin:12px 0 4px}.wbar input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:20px;padding:0 14px;background:var(--paper);color:var(--ink);font-size:15px}.wopt{flex:none;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--paper);font-size:13px;color:var(--sub)}.wopt.on{color:var(--accent);border-color:var(--accent)}
 .row.yread .t{color:var(--sub)}#yomi .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pv.yoi{color:var(--accent)}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
@@ -86,7 +86,7 @@ button.link{position:relative}button.link::after{content:'';position:absolute;le
 .sortbox>.row:first-child,.card>.row:first-child{border-top:0}
 .row .main{flex:1;min-width:0;text-align:left;padding-right:4px}
 .row .t{font-family:var(--serif);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .m{font-size:12px;color:var(--sub);margin-top:3px;display:flex;flex-wrap:nowrap;gap:4px 8px;align-items:center;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.row .m{font-size:13px;color:var(--sub);margin-top:3px;display:flex;flex-wrap:nowrap;gap:4px 8px;align-items:center;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .row .m::-webkit-scrollbar{display:none}.row .m>*{flex:none}
 /* v26：行の下の印は1行だけ（増えても行の高さが変わらない）。はみ出た分は横にスワイプ */
 .row .pv{font-size:13px;color:var(--sub);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
@@ -99,14 +99,14 @@ header .del.armed{background:var(--danger)}
 .chap-head{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 4px;background:var(--accent-soft)}
 .grip{width:36px;height:40px;flex:none;display:grid;place-items:center;color:var(--accent);opacity:.6;font-size:18px;touch-action:none;cursor:grab}
 .chap-head input{flex:1;min-width:0;background:transparent;border:0;outline:none;font-family:var(--serif);font-weight:600;font-size:15px;color:var(--accent);padding:8px 0}
-.chap-head .n{font-size:12px;color:var(--sub);white-space:nowrap}
+.chap-head .n{font-size:13px;color:var(--sub);white-space:nowrap}
 .chap-head input{text-overflow:ellipsis;margin-right:6px}.chap-head .ctw{width:36px;height:44px;flex:none;font-size:15px;color:var(--accent);margin:0 -4px 0 -4px}.selecting [data-cfold],.selecting [data-fold]{pointer-events:none;opacity:.45}   /* v38：選んでいる間は たたむ・開く を押せない（見直し役：作り直されて、見えない物を消せてしまった） */.chap.cl .chap-head{background:var(--bg)}.chap.cl .chap-head input{color:var(--sub)}   /* v38：章をたたむ（フォルダの見出しと同じ ▾▸） */
 .add{display:block;width:100%;text-align:left;padding:12px 14px;color:var(--accent);font-size:14px;border-top:1px dashed var(--line)}
 .empty{text-align:center;color:var(--sub);padding:40px 16px;font-size:14px;line-height:1.8}
 .fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
   background:var(--accent);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
 .wide-btn{display:block;width:100%;padding:14px;border-radius:12px;border:1px dashed var(--accent);color:var(--accent);font-size:15px;margin-top:4px}
-.grp{font-size:12px;color:var(--sub);padding:8px 14px;background:var(--bg);border-top:1px solid var(--line);letter-spacing:.05em}
+.grp{font-size:13px;color:var(--sub);padding:8px 14px;background:var(--bg);border-top:1px solid var(--line);letter-spacing:.05em}
 .card>.grp:first-child{border-top:0}
 
 /* ドラッグ中 */
@@ -116,7 +116,7 @@ header .del.armed{background:var(--danger)}
 /* タグ（人物は丸、世界観は四角） */
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .dot.sq{border-radius:1.5px;transform:rotate(45deg) scale(.82)}   /* v28：世界観の印は ◆（白い四角がチェック欄に見える、と使う人役3人・仮） */
-.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px 2px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 8px 2px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;border:1px solid var(--line);background:var(--paper);font-size:13px}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -125,7 +125,7 @@ header .del.armed{background:var(--danger)}
 .avatar{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:600;font-size:16px}
 .avatar.sq{border-radius:8px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{padding:5px 10px;font-size:12px;color:var(--sub)}
+.seg button{padding:5px 10px;font-size:13px;color:var(--sub)}
 .seg button.on{background:var(--accent);color:#fff}
 
 /* ネタ帳 */
@@ -139,15 +139,15 @@ header .del.armed{background:var(--danger)}
 textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var(--paper);color:var(--ink);
   font-family:var(--serif);font-size:17px;line-height:1.9;padding:16px 18px 96px;letter-spacing:.02em}
 .fields{padding:12px 16px 4px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
-.fields label{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:10px}
+.fields label{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:10px}
 .fields input{flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;outline:none;font-size:15px;padding:6px 2px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent}
 .tagbar{display:flex;align-items:center;gap:10px;margin:12px 0 2px}.tagbar .pill{max-width:80%;overflow:hidden}.tagbar .link{color:var(--accent);font-size:13px}.tagbar .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.on{color:var(--accent);border-color:var(--accent)}
 .frow{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.frow::-webkit-scrollbar{display:none}.frow .pill{flex:none;max-width:62%}.frow .pill>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;color:var(--ink);background:var(--paper)}.pill .i{width:16px;height:16px}.pill .dot{width:14px;height:14px}
-.cdot{width:40px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:-8px}.cdot small{font-size:12px;line-height:1;color:var(--sub)}.cdot .dot{width:16px;height:16px}
+.cdot{width:40px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:-8px}.cdot small{font-size:13px;line-height:1;color:var(--sub)}.cdot .dot{width:16px;height:16px}
 .sw.on{border-color:var(--ink)}
-.foot{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;font-size:12px;color:var(--sub);padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);min-height:48px}
+.foot{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;font-size:13px;color:var(--sub);padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);min-height:48px}
 .foot .grow{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .fbtn{display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap;flex:none}
 .fbtn svg.i{width:15px;height:15px}
@@ -157,13 +157,13 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:28;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--paper);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));max-height:80dvh;overflow-y:auto}
 .sheet h3{font-size:13px;color:var(--sub);font-weight:500;margin:8px 20px 6px}
-.sheet h4{font-size:12px;color:var(--sub);font-weight:500;margin:10px 20px 2px;letter-spacing:.1em}
+.sheet h4{font-size:13px;color:var(--sub);font-weight:500;margin:10px 20px 2px;letter-spacing:.1em}
 .sheet button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 20px;font-size:16px}
 .sheet button:active{background:var(--line)}
 .csheet{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.csheet h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:20px}
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 12px 0}
 .sheet .cgrid button{flex-direction:column;justify-content:center;gap:4px;padding:8px 0;border-radius:12px;width:auto;min-height:56px}
-.sheet .cgrid .dot{width:28px;height:28px}.sheet .cgrid small{font-size:12px;color:var(--sub)}
+.sheet .cgrid .dot{width:28px;height:28px}.sheet .cgrid small{font-size:13px;color:var(--sub)}
 .cfree{display:flex;align-items:center;gap:10px;margin:6px 16px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:14px;color:var(--accent);position:relative}
 .cfree.on{border:2px solid var(--accent)}.cfree .dot{width:22px;height:22px}.cfree .cmark{width:22px;height:22px}
 .cfree input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
@@ -172,22 +172,22 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet button:disabled{opacity:.35}
 .sheet .chk + .dot{width:14px;height:14px}
 .sheet button.on{color:var(--accent);font-weight:700}
-.sheet .note{font-size:12px;color:var(--sub);padding:0 20px 8px;line-height:1.6}
+.sheet .note{font-size:13px;color:var(--sub);padding:0 20px 8px;line-height:1.6}
 .sheet .chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
 .sheet .sfind{position:sticky;top:-8px;z-index:1;background:var(--paper);display:flex;align-items:center;gap:8px;padding:6px 16px 8px}
 .sheet .sfind input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.sheet .sfind-n{font-size:12px;color:var(--sub);flex:none}
+.sheet .sfind-n{font-size:13px;color:var(--sub);flex:none}
 .sheet button[hidden],.sheet h4[hidden]{display:none}
 .sheet .dot{width:18px;height:18px;flex:none}
 .sheet .chk.on{background:var(--accent);border-color:var(--accent)}
 /* v30：部品「フォルダ」 */
 .fsec{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
 .fhd{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;background:var(--accent-soft);color:var(--accent);font-size:14px;min-height:44px}
-.fhd b{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fhd small{color:var(--sub);font-size:12px}.fhd .tw{width:12px;font-size:12px}.fhd .i{width:17px;height:17px}
+.fhd b{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fhd small{color:var(--sub);font-size:13px}.fhd .tw{width:12px;font-size:13px}.fhd .i{width:17px;height:17px}
 .fhd.cl{background:var(--bg);color:var(--sub)}
 .cdot.mv{color:var(--sub)}.hint>span{white-space:nowrap}.emptyhint{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:6px 12px;margin:6px 0}.row .t .pdot{width:12px;height:12px;margin-right:8px;vertical-align:1px}.cdot.mv .i{width:19px;height:19px}
-.fbox:empty::before{content:'（空）長押しした行をここへ動かすと入ります';display:block;padding:10px 14px;font-size:12px;color:var(--sub)}.fbox{min-height:8px}.fbox>.row:first-child{border-top:0}
-.ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:12px;margin-left:2px}.ichips .chip.on small{color:#fff}.ichips .chip .i{display:inline}
+.fbox:empty::before{content:'（空）長押しした行をここへ動かすと入ります';display:block;padding:10px 14px;font-size:13px;color:var(--sub)}.fbox{min-height:8px}.fbox>.row:first-child{border-top:0}
+.ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:13px;margin-left:2px}.ichips .chip.on small{color:#fff}.ichips .chip .i{display:inline}
 .icard .t{font-weight:600}.icard .pv{-webkit-line-clamp:2;margin-top:3px;font-family:var(--serif);color:var(--ink);opacity:.8;min-height:3.1em;line-height:1.55}   /* カードの高さはそろえる（題1行＋書き出し2行） */
 /* v38：1行だけのネタ（2行目が無い）は、題を3行まで折り返して下の空きに入れる（高さは同じ。前は題が … で切れて下が空いていた） */
 .icard.solo .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.36;min-height:4.08em}
@@ -205,15 +205,15 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet.chipmode .chk + .dot,.sheet.chipmode .dot{width:12px;height:12px}
 /* v35：部品「下の帯」 */
 .lbar,.bulkbar.ibar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:space-around;align-items:stretch;background:var(--paper);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -3px 10px rgba(0,0,0,.08)}
-.lbar button,.bulkbar.ibar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;border:0;border-radius:10px;padding:0;font-size:12px;color:var(--ink);min-width:0;background:none}
+.lbar button,.bulkbar.ibar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;border:0;border-radius:10px;padding:0;font-size:13px;color:var(--ink);min-width:0;background:none}
 .lbar button .i,.bulkbar.ibar button .i{width:21px;height:21px}.lbar button:active,.bulkbar.ibar button:active{background:var(--line)}
-.bulkbar.ibar button b{font-size:16px;color:var(--accent)}.bulkbar.ibar button small{font-size:12px}
+.bulkbar.ibar button b{font-size:16px;color:var(--accent)}.bulkbar.ibar button small{font-size:13px}
 .bulkbar.ibar #bdel{min-width:0;background:none;color:var(--danger);border:0}.bulkbar.ibar #bdel.armed{background:var(--danger);color:#fff;box-shadow:none}
 .bulkbar.ibar button:disabled{opacity:.35}
 main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
 .selecting .lbar{display:none}
 .xchips{margin:0 0 4px}.xchips .chip{gap:4px}
-.subh{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px 12px 8px 24px;border-top:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--sub);min-height:40px}.subh small{margin-left:auto}.subh .tw{width:12px;font-size:12px}
+.subh{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px 12px 8px 24px;border-top:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--sub);min-height:40px}.subh small{margin-left:auto}.subh .tw{width:12px;font-size:13px}
 .sheet button small.part{margin-left:2px;font-size:12px;color:var(--accent)}
 .sheet button.mk{color:var(--accent);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .sheet button.flash{background:var(--accent-soft)}
@@ -228,13 +228,13 @@ main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sepia"]) .cmark[style*="--c"] svg{filter:drop-shadow(0 0 .6px rgba(255,255,255,.8))}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sepia"]) .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}}
 /* v28：行の札は枠なし・すき間小さく（たくさん見える）。はみ出たら右はしに「＋N」 */
-.row .m .tag{border:0;background:none;padding:0;gap:3px;font-size:12px}
+.row .m .tag{border:0;background:none;padding:0;gap:3px;font-size:13px}
 .row .m{gap:4px 10px;position:relative}
-.row .m .more{color:var(--accent);font-size:12px;font-weight:700}.row .m .cut{display:none!important}
+.row .m .more{color:var(--accent);font-size:13px;font-weight:700}.row .m .cut{display:none!important}
 .foot .grow{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
 .hint button.link{color:var(--accent)}
 /* v28：行のアイコンの下に小さく名前（👤と🏷の違いが分からない、と使う人役3人） */
-.act.lb{display:flex;flex-direction:column;gap:1px;height:48px;border-radius:12px}.act.lb .i{width:18px;height:18px}.act.lb small{font-size:12px;line-height:1;color:var(--sub);letter-spacing:0}
+.act.lb{display:flex;flex-direction:column;gap:1px;height:48px;border-radius:12px}.act.lb .i{width:18px;height:18px}.act.lb small{font-size:13px;line-height:1;color:var(--sub);letter-spacing:0}
 /* v28：行の印の名前は短く（長い名前がほかの印を押し出さない） */
 .row .m .tag,.row .m .ctag{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 .row .m .tag .dot,.row .m .ctag .cmark{vertical-align:-1px;margin-right:3px}
@@ -267,7 +267,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
 .symbar.min{height:0;padding:0;border:0;overflow:visible;position:relative;background:none}
 .symbar.min button{position:absolute;right:10px;bottom:8px;height:40px;min-width:56px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:15px;display:flex;align-items:center;gap:2px;justify-content:center}
-.symbar.min button span{font-family:var(--sans);font-size:12px;color:var(--sub)}
+.symbar.min button span{font-family:var(--sans);font-size:13px;color:var(--sub)}
 .tag .i{width:12px;height:12px}
 .foot .grow .tag{flex:none;white-space:nowrap}
 /* v6：部品「本文内検索」 */
@@ -275,7 +275,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .findbar .r{display:flex;gap:6px;align-items:center}
 .findbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 10px;font-size:15px;outline:none}
 .findbar input:focus{border-color:var(--accent)}
-.findbar .n{font-size:12px;color:var(--sub);min-width:44px;text-align:center;white-space:nowrap}
+.findbar .n{font-size:13px;color:var(--sub);min-width:44px;text-align:center;white-space:nowrap}
 .findbar button{flex:none;height:40px;min-width:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:14px}
 .findbar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .findbar button.pri.armed{background:var(--danger);border-color:var(--danger)}
@@ -300,7 +300,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .pf .pk{flex:none;width:6.2em;color:var(--ink);font-size:13px;font-weight:600;padding-top:9px;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all}
 .pf textarea{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);outline:none;resize:none;font:inherit;font-size:15px;line-height:1.6;padding:6px 2px;overflow:hidden}
 .sheet.chipmode button:disabled{opacity:.45;filter:saturate(.3)}
-.pfn{font-size:12px;color:var(--sub);font-weight:600;margin-left:6px}
+.pfn{font-size:13px;color:var(--sub);font-weight:600;margin-left:6px}
 .profnone{flex:1;min-width:0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .refbox .pfv{font-family:var(--sans);font-size:14px;margin:0 0 4px}.refbox .pfv b{display:inline-block;min-width:5.2em;color:var(--sub);font-weight:600;margin-right:6px}
 .rseg{display:flex;gap:0;margin:0 16px 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.rseg button{flex:1;height:38px;font-size:14px;color:var(--sub)}.rseg button.on{background:var(--ink);color:var(--paper);font-weight:700}
@@ -312,23 +312,23 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .rbox.join{border-width:4px;border-style:dashed;background:color-mix(in srgb,var(--c,var(--sub)) 20%,transparent)}
 .rnode{position:absolute;width:0;height:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .rnode .rc{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--paper));display:flex;align-items:center;justify-content:center;color:var(--ink);touch-action:none;text-align:center}
-.rnode .rc b{font-size:17px;font-weight:700;line-height:1.1;white-space:nowrap}.rnode .rc b.s1{font-size:16px;line-height:1.15}.rnode .rc b.s2{font-size:15px;line-height:1.15}.rnode .rc b.s3{font-size:13px;line-height:1.15}
+.rnode .rc b{font-size:17px;font-weight:700;line-height:1.1;white-space:nowrap}.rnode .rc b.s1{font-size:16px;line-height:1.15}.rnode .rc b.s2{font-size:15px;line-height:1.15}.rnode .rc b.s3{font-size:13px;line-height:1.15}.rnode .rc b.s4{font-size:14px;letter-spacing:-1px}
 .rnode.drag .rc{box-shadow:0 6px 16px rgba(0,0,0,.25)}
-.rnode.dim{opacity:.25}.rlab.dim{opacity:.18}.rnode.sel .rc{box-shadow:0 0 0 5px var(--ink);border-width:4px}
+.rnode.dim{opacity:.4}.rlab.dim{opacity:.18}.rnode.sel .rc{box-shadow:0 0 0 5px var(--ink);border-width:4px}
 .rmap.view .rnode,.rmap.view .rnode .rc{touch-action:auto}
 .rmodeb{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}.rmodeb.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.rgp{fill:color-mix(in srgb,var(--c) 9%,transparent);stroke:var(--c);stroke-width:2}.rgp.join{stroke-width:4;stroke-dasharray:8 6;fill:color-mix(in srgb,var(--c) 20%,transparent)}.rgp.on{fill:color-mix(in srgb,var(--c) 30%,transparent);stroke-width:3}.rgp.off{opacity:.35}
+.rgp{fill:color-mix(in srgb,var(--c) 9%,transparent);stroke:var(--c);stroke-width:2}.rgp.join{stroke-width:4;stroke-dasharray:8 6;fill:color-mix(in srgb,var(--c) 20%,transparent)}.rgp.on{fill:color-mix(in srgb,var(--c) 30%,transparent);stroke-width:3}.rgp.off{opacity:.35}.rmap.shape .rgname:not(.on){opacity:.35}
 .rgname{position:absolute;background:var(--paper);color:var(--c);font-size:16px;font-weight:800;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:26px;height:26px;z-index:1;border-radius:6px}.rmap.view .rgname{pointer-events:none}
-.rgrid path{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4;fill:none}.rhd{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--paper);border:3px solid var(--c);z-index:3;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}.rmap.shape .rcan{touch-action:none}.rmap.shape .rnode{opacity:.75}
+.rgrid path{stroke:var(--sub);opacity:.55;stroke-width:1;stroke-dasharray:4 4;fill:none}.rhd{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:var(--paper);border:3px solid var(--c);z-index:3;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}.rmap.shape .rcan{touch-action:none}.rmap.shape .rnode{opacity:.75}
 .rseg2{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:none}.rseg2 button{height:40px;padding:0 12px;font-size:15px;font-weight:700}.rseg2 button.on{background:var(--ink);color:var(--paper)}
 .rbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(0,0,0,.08)}.rbar .rhint{flex:1;min-width:0;font-size:14px;line-height:1.4;color:var(--ink)}.rbar .rhint.on{font-weight:700}.rbar>button{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);font-size:20px;background:var(--paper)}
-.rpanel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(0,0,0,.12);max-height:42vh;overflow:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}.rpanel .rph{display:flex;align-items:center;gap:8px;padding:4px 16px 6px}.rpanel .rph b{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpanel .rprow{display:flex;gap:6px;align-items:center;width:100%;text-align:left;padding:10px 16px;font-size:15px;min-height:44px;border-top:1px solid var(--line)}
+.rpanel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(0,0,0,.12);max-height:34vh;overflow:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}.rpanel .rph{display:flex;align-items:center;gap:8px;padding:4px 16px 6px}.rpanel .rph b{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpanel .rpl{color:var(--c);font-weight:700;min-width:96px}.rpanel .rprow{display:flex;gap:6px;align-items:center;width:100%;text-align:left;padding:10px 16px;font-size:15px;min-height:44px;border-top:1px solid var(--line)}
 .rlab{position:absolute;transform:translate(-50%,-50%);background:var(--c);color:var(--paper);border:2px solid var(--paper);font-size:16px;font-weight:700;padding:0 10px;line-height:24px;height:28px;border-radius:14px;white-space:nowrap;z-index:2}
 .rzoom{position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}.rzoom button{width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .rq{width:100%;height:40px;border:1px solid var(--line);border-radius:20px;padding:0 14px;background:var(--paper);color:var(--ink);font-size:15px;outline:none}
 .rrow{display:flex;align-items:center;gap:6px;width:100%;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
 .rrow .rp{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rrow .rp:last-child{justify-content:flex-end}.rrow .rp>span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
-.rrow .rm{flex:none;display:flex;flex-direction:column;align-items:center;color:var(--c);min-width:84px}.rrow .rm b{font-size:13px}.rrow .rm i{font-style:normal;font-size:12px;letter-spacing:-1px}
+.rrow .rm{flex:none;display:flex;flex-direction:column;align-items:center;color:var(--c);min-width:84px}.rrow .rm b{font-size:15px;background:var(--c);color:var(--paper);padding:0 10px;border-radius:12px;line-height:24px}#rrows{padding-bottom:96px}.rrow .rm i{font-style:normal;font-size:13px;letter-spacing:-1px}
 .phead{display:flex;align-items:center;gap:8px;padding:4px 16px 8px}.phead .grow{flex:1}
 .psec{margin:0 12px 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
 .psh{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;min-height:48px;border-bottom:1px solid var(--line)}.psh .grow{flex:1}
@@ -354,8 +354,8 @@ table.tl{border-collapse:separate;border-spacing:0;font-size:14px;margin:0 0 0 0
 .pmove{align-self:flex-start;font-size:13px;color:var(--accent);font-weight:700;padding:6px 4px;min-height:36px}
 .pf textarea:focus,.tl textarea:focus{border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .pf textarea::placeholder{color:var(--sub);opacity:.7}
-.wstate{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:0 6px;margin-right:6px;line-height:1.5}
-.refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
+.wstate{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:0 6px;margin-right:6px;line-height:1.5}
+.refbox .sub{font-family:var(--sans);font-size:13px;color:var(--sub);margin-bottom:6px}
 textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .printview .pbody{flex:1;overflow:auto;padding:20px 22px;font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;background:var(--paper);color:var(--ink)}
 .printview.tate .pbody{writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;overflow-y:hidden}
@@ -375,15 +375,15 @@ textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .cmark{display:inline-flex;flex:none;width:12px;height:12px;color:var(--c,var(--sub))}
 .cmark svg{width:100%;height:100%;fill:var(--c,var(--paper));stroke:var(--c,var(--sub));stroke-width:2.5;stroke-linejoin:round}
 .cmark.big{width:18px;height:18px}.sheet .cgrid .cmark.big{width:28px;height:28px}
-.ctag{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--ink)}
+.ctag{display:inline-flex;align-items:center;gap:3px;font-size:13px;color:var(--ink)}
 .pill .cmark{width:14px;height:14px}#catName{display:inline-flex;gap:6px;align-items:center}
 /* v28：部品「気になる」🐞 */
 .bugin{margin:0 16px 8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
-.bugscr{font-size:12px;color:var(--sub)}.bugscr b{color:var(--ink);font-weight:600}
+.bugscr{font-size:13px;color:var(--sub)}.bugscr b{color:var(--ink);font-weight:600}
 .bugin textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 10px;font-size:16px;line-height:1.5;resize:none;outline:none}
 .sheet .bugin button.pri{width:auto;align-self:flex-end;justify-content:center;background:var(--accent);color:#fff;border-radius:10px;padding:10px 20px;font-size:15px}
 .bugrow{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 20px;border-top:1px solid var(--line)}
-.bugtx{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-all}.bugtx small{display:block;font-size:12px;color:var(--sub)}
+.bugtx{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-all}.bugtx small{display:block;font-size:13px;color:var(--sub)}
 .sheet .bugrow .act{width:40px;padding:0;justify-content:center}.sheet .bugrow .del.armed{width:auto;padding:0 12px}
 .help b{color:var(--accent)}
 /* v36：部品「さがす帯」（どの一覧も同じ形：さがす欄＋絞り込みボタン1つ。絞り込み中だけ下に1行） */
@@ -397,11 +397,11 @@ textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .qf .i{width:17px;height:17px}
 .qf:active{background:var(--line)}
 .qf.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.qf b{background:#fff;color:var(--accent);border-radius:10px;min-width:20px;height:20px;font-size:12px;display:grid;place-items:center;padding:0 6px;margin-left:-2px}
+.qf b{background:#fff;color:var(--accent);border-radius:10px;min-width:20px;height:20px;font-size:13px;display:grid;place-items:center;padding:0 6px;margin-left:-2px}
 .qon{display:flex;align-items:center;gap:4px;margin:-2px 0 8px;min-height:36px}
 .qon-s{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
 .qon-s::-webkit-scrollbar{display:none}
-.qon-l{font-size:12px;color:var(--sub);flex:none;margin-right:2px}
+.qon-l{font-size:13px;color:var(--sub);flex:none;margin-right:2px}
 .qchip{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 11px;border-radius:17px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);font-size:13px;max-width:12em}
 .qchip>span:not(.qx):not(.dot):not(.cmark){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .qchip .dot{width:11px;height:11px}.qchip .cmark.big{width:14px;height:14px}
@@ -412,16 +412,16 @@ textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .fhw .fhd{flex:1;min-width:0;background:none}
 .fadd{width:48px;flex:none;display:grid;place-items:center;color:var(--accent)}.fadd .i{width:19px;height:19px}.fadd:active{background:rgba(0,0,0,.06)}
 .fhw.cl .fadd{color:var(--sub)}
-.chn{font-size:12px;color:var(--sub);font-family:var(--sans);margin-right:8px}
+.chn{font-size:13px;color:var(--sub);font-family:var(--sans);margin-right:8px}
 .usedmk{color:var(--accent);font-weight:600}
 body.selecting .fab{display:none!important}
 /* v36：項目・人物の画面の上のボタンは折り返して全部見せる（横にはみ出して「人物」が見えなかった） */
 .frow{flex-wrap:wrap;overflow:visible;padding-bottom:4px}.frow .pill{max-width:100%;min-height:38px}
 /* 下の帯のボタンは決まった場所（「選ぶ」はいつも左はし・2つ目は「フォルダ」／「章を足す」）。タブを替えても同じ所に同じ物 */
 .lbar{justify-content:flex-start}.lbar button{flex:0 0 25%}
-.qmode{flex:none;font-size:12px;color:var(--accent);font-weight:600;border:1px dashed var(--accent);border-radius:14px;height:30px;padding:0 10px;margin-right:2px;white-space:nowrap}
+.qmode{flex:none;font-size:13px;color:var(--accent);font-weight:600;border:1px dashed var(--accent);border-radius:14px;height:30px;padding:0 10px;margin-right:2px;white-space:nowrap}
 .chap-head .fadd{width:42px;height:40px;color:var(--accent)}.chap-head .cmenu{color:var(--sub);margin-right:-2px}
-.act.lb small{font-size:12px!important;white-space:nowrap}.act.lb{width:auto;min-width:44px;padding:0 6px}
+.act.lb small{font-size:13px!important;white-space:nowrap}.act.lb{width:auto;min-width:44px;padding:0 6px}
 .sheet.chipmode .note{padding-left:10px;padding-right:10px}
 body.selecting .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}   /* 選ぶ間のお知らせは上に（行を隠していた・使う人役2人） */
 .qin input::-webkit-search-cancel-button{display:none}
@@ -437,7 +437,7 @@ body.selecting:has(.fab) .toast,body.sheet-open:has(.fab) .toast{bottom:auto}
 /* 見やすさ（v36）：小さい字を少し大きく・濃く。窓の題は何の窓か一目で分かるように濃く */
 .sheet h3{font-size:15px;color:var(--ink);font-weight:600;margin:10px 20px 6px}.sheet h4{font-size:12.5px}
 .hint{font-size:13px}.hint>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.hint>button{flex:none;white-space:nowrap}
-.lbar button small,.bulkbar.ibar button small{font-size:12px!important}
+.lbar button small,.bulkbar.ibar button small{font-size:13px!important}
 </style>
 </head>
 <body>
@@ -660,7 +660,7 @@ const catChip = (w, c) => `<span class="ctag">${catMark(w, c)}${esc(c)}</span>`;
 const catsHtml = (w, x) => { const O = [...new Set(w.worldItems.flatMap(catsOf))]; return catsOf(x).sort((a, b) => O.indexOf(a) - O.indexOf(b)).map(c => catChip(w, c)).join('') || ''; };   // v31：分類も、いつも同じ順
 function catColorSheet(w, after, back){
   const cats = [...new Set(w.worldItems.flatMap(catsOf))];
-  sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${colName(catCol(w, c))}</span>`,
+  sheet('分類の色（押すと色の一覧）', [...cats.map(c => ({ html:`${catMark(w, c, true)}<span>${esc(c)}</span><span style="margin-left:auto;font-size:13px;color:var(--sub)">${colName(catCol(w, c))}</span>`,
     fn:() => colorSheet(w, { id:'cat:' + c, label:`分類「${c}」`, get color(){ return catCol(w, c); }, set color(v){ const m = w.catColors || (w.catColors = {}); if (v) m[c] = v; else delete m[c]; } }   /* 新しく作った作品で色が付かなかった（確認部屋で見つけた） */, 'cat', () => { after && after(); catColorSheet(w, after, back); }) })),
     back ? { keep:true, label:'← 分類の窓へ戻る', fn:back } : null],
     cats.length ? '分類の印（🏷の形）の色です。選んだ色はすぐ保存されます。' : 'まだ分類がありません。世界観の一覧の「選ぶ」→ 下の「分類」で作ると、ここで色を選べます。', null, '閉じる');
@@ -1569,7 +1569,7 @@ function workFind(w){
     out.forEach(o => {
       if (o.g !== g0){ g0 = o.g; const h = document.createElement('h4'); h.textContent = o.g; res.appendChild(h); }
       const b = document.createElement('button'); b.style.cssText = 'flex-direction:column;align-items:flex-start;gap:2px';
-      b.innerHTML = `<span>${esc(o.l)}</span>${o.s ? `<span style="font-size:12px;color:var(--sub)">${esc(o.s)}</span>` : ''}`;
+      b.innerHTML = `<span>${esc(o.l)}</span>${o.s ? `<span style="font-size:13px;color:var(--sub)">${esc(o.s)}</span>` : ''}`;
       b.onclick = () => { bg.remove(); pendingFind = o.find; if (o.syn){ try { const m = JSON.parse(localStorage.getItem(SYN_KEY) || '{}'); m[w.id] = o.syn; localStorage.setItem(SYN_KEY, JSON.stringify(m)); } catch {} if (location.hash === o.go) route(); } go(o.go); };
       res.appendChild(b);
     });
@@ -2545,7 +2545,7 @@ function renderEpisode(wid, eid, caret){
     ${fon('find') ? `<button class="fbtn" id="findBtn" aria-label="さがす">${I.find}</button>` : ''}
     ${fon('ref') ? `<button class="fbtn" id="refBtn" aria-label="資料">${I.book}資料</button>` : ''}
     ${fon('tate') ? `<button class="fbtn" id="tateBtn" aria-label="縦書きで見る" style="font-family:var(--serif)">縦</button>` : ''}
-    <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:12px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
+    <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:13px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
   const { body, ttl, del } = editorShell({ back:(editFrom && editFrom.id === ep.id && editFrom.back) || `#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
     bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除', menuExtra:[{ label:'🕘 前の版を見る・戻す（履歴）', fn:() => histSheet(w, ep) }, { label:'✓ 見直し（字下げ・かっこ・！？）', fn:() => proofSheet(document.getElementById('body')) }] });
   histSnap(ep);   // v42：開いたときの本文を控える
@@ -2875,7 +2875,7 @@ function relMap(w, pane){
   let C = cellsOf(w, ids);
   relShapeFix(w, C);   // v48：なぞった形を中の人に合わせる
   const cols = Math.max(3, ...Object.values(C).map(v => v[0] + 1)), rows = Math.max(4, ...Object.values(C).map(v => v[1] + 3));
-  const W = RM * 2 + cols * RG, H = RM * 2 + rows * RGY + (relMode === 'make' ? 150 : 90) + (relFocus ? Math.round(innerHeight * 0.42) : 0);   // v46：下の帯・－＋・関係の一覧が いちばん下の丸を隠さないよう、その分あけてスクロールできる   // 下は2行あけ、左下の －／＋ の分も空ける（丸が隠れていた、と使う人役2人）
+  const W = RM * 2 + cols * RG, H = RM * 2 + rows * RGY + (relMode === 'make' ? 150 : 90) + (relFocus ? Math.round(innerHeight * 0.34) : 0);   // v46：下の帯・－＋・関係の一覧が いちばん下の丸を隠さないよう、その分あけてスクロールできる   // 下は2行あけ、左下の －／＋ の分も空ける（丸が隠れていた、と使う人役2人）
   /* v43.2：初めは画面の幅に合わせる（左上に小さく寄っていた、と使う人役）。－／＋で変えたらそれを覚える */
   const make = relMode === 'make';
   let z; try { z = +localStorage.getItem(RZ_KEY); } catch { z = 0; } if (!z) z = Math.max(0.85, Math.min(1, (innerWidth - 8) / W)); z = Math.min(1.4, Math.max(0.5, z));
@@ -2913,8 +2913,8 @@ function relMap(w, pane){
       gsvg += `<path class="rgp${jn ? ' join' : ''}${sh ? ' on' : ''}${shapeOn && !sh ? ' off' : ''}" d="${path}" style="--c:${col}" fill-rule="evenodd"/>`;
       if (sh){ [[x.c1, x.r1, 0, 0], [x.c2, x.r1, 1, 0], [x.c1, x.r2, 0, 1], [x.c2, x.r2, 1, 1]].forEach(([c, r, ex, ey]) => {
         gnames += `<span class="rhd" data-k="${c},${r}" style="left:${RM + (c + ex) * RG + (ex ? -ins : ins)}px;top:${RM + (r + ey) * RGY + (ey ? -ins : ins)}px;--c:${col}"></span>`; }); }
-      gnames += `<button class="rgname" data-g="${x.g.id}" style="left:${L[0]}px;top:${L[1]}px;max-width:${lw}px;--c:${col}"${make ? '' : ' tabindex="-1"'}>${esc(nm)}</button>`; });
-    const boxes = (shapeOn ? relGridSvg(W, H) : '') + `<svg class="rsvg" width="${W}" height="${H}">${gsvg}</svg>` + gnames;
+      gnames += `<button class="rgname${sh ? ' on' : ''}" data-g="${x.g.id}" style="left:${L[0]}px;top:${L[1]}px;max-width:${lw}px;--c:${col}"${make ? '' : ' tabindex="-1"'}>${esc(nm)}</button>`; });
+    const sx = shapeOn && R.find(x => x.g.id === shapeOn), boxes = (sx ? relGridSvg(W, H, sx) : '') + `<svg class="rsvg" width="${W}" height="${H}">${gsvg}</svg>` + gnames;
     const defLabs = gLabs.map(L => [L[0] - 4, L[1] - 4, L[2] + 4, L[3] + 4]);   // 囲みの名前は、線の名前でふさがない
     /* v47：部品「札の置き場所」（ジヘッドさん「使って思ったけど、かなり情報がごちゃつく」2026-12-03 19:29）
        ①線を先に全部決める：同じ2人の間に何本もあるときは並べてずらす。ほかの人の丸・囲みの名前の上を通るときは、曲げてよける
@@ -2977,7 +2977,7 @@ function relMap(w, pane){
       let lead = false;
       if (best.c >= 300){   // 線の上にもわきにも空きが無い：少し離した所をさがし、点線でつなぐ
         const p = qpt(L.S, L.Q, L.E, 0.5);
-        for (let rad = 24; rad <= 132; rad += 12) for (let a = 0; a < 16; a++){ const cx = p[0] + Math.cos(a * Math.PI / 8) * rad * 1.3, cy = p[1] + Math.sin(a * Math.PI / 8) * rad, c = cost(cx, cy) + rad * 1.2 + 150;
+        for (let rad = 24; rad <= 132; rad += 12) for (let a = 0; a < 16; a++){ const cx = p[0] + Math.cos(a * Math.PI / 8) * rad * 1.3, cy = p[1] + Math.sin(a * Math.PI / 8) * rad, c = cost(cx, cy) + rad * 1.5 + 420;   // 離すのは最後の手（人が多いと、宙に浮いた札がどの線か分からなかった・見直し役）
           if (c < best.c){ best = { c, cx, cy, p }; lead = true; } }
       }
       const { cx, cy } = best; placed.push([cx - hw, cy - hh, cx + hw, cy + hh]);
@@ -2998,9 +2998,9 @@ function relMap(w, pane){
   const panel = () => { const pn = pane.querySelector('#rpanel'); if (!pn) return; const c = relFocus && charOf(w, relFocus); if (!c){ pn.hidden = true; return; }
     const mine = relsOf(w).filter(r => (r.a === c.id || r.b === c.id) && charOf(w, r.a) && charOf(w, r.b));
     pn.hidden = false;
-    pn.innerHTML = `<div class="rph"><span class="dot" style="${dotStyle(c.color)}"></span><b>${esc(cName(c))}</b><button class="link" id="rpOpen">人物を開く</button><button class="link" id="rpX">閉じる</button></div>`
-      + (mine.length ? mine.map(r => { const A = charOf(w, r.a), B = charOf(w, r.b), ar = r.dir === 'one' ? '→' : '⟷';
-        return `<button class="rprow" data-rel="${r.id}"><span>${esc(cName(A))}</span><span style="color:${r.color || 'var(--ink)'};font-weight:700">${ar} ${esc(r.label || '（名前なし）')} ${ar}</span><span>${esc(cName(B))}</span></button>`; }).join('')
+    pn.innerHTML = `<div class="rph"><span class="dot" style="${dotStyle(c.color)}"></span><b>${esc(cName(c))}</b><button class="pill" id="rpOpen">人物を開く</button><button class="pill" id="rpX">閉じる</button></div>`
+      + (mine.length ? mine.map(r => { const o = charOf(w, r.a === c.id ? r.b : r.a), ar = r.dir === 'one' ? (r.a === c.id ? '→' : '←') : '⟷';   // v47：その人の名前は上にあるので、行は「⟷ 師弟　幹部C」だけ（同じ名前が行ごとに並んで、ごちゃついた）
+        return `<button class="rprow" data-rel="${r.id}"><span class="rpl" style="--c:${r.color || 'var(--ink)'}">${ar} ${esc(r.label || '（名前なし）')}</span><span class="dot" style="${dotStyle(o.color)}"></span><span>${esc(cName(o))}</span></button>`; }).join('')
         : '<div class="empty" style="padding:10px 16px">関係はまだありません。右上の「✎ 編集」で、丸を2つ押すと作れます。</div>');
     pn.querySelector('#rpX').onclick = () => { relFocus = null; route(true); };
     pn.querySelector('#rpOpen').onclick = () => { editFrom = { id:c.id, back:`#/r/${w.id}` }; go(`#/c/${w.id}/${c.id}`); };
@@ -3010,7 +3010,7 @@ function relMap(w, pane){
   /* 作る：1人目を押す → 2人目を押す → 関係の札（3回）。同じ丸をもう1回で、その人の窓 */
   const tapNode = id => {
     if (!make){ const had = !!relFocus; relFocus = relFocus === id ? null : id; if (had !== !!relFocus) route(true); else { draw(); panel(); } return; }   // 一覧が出る・消えるときは、下をあけて描き直す
-    if (!relSel){ relSel = id; draw(); hint(`${cName(charOf(w, id))}：関係の相手の丸を押してください（もう1回押すと、この人のメニュー）`); return; }
+    if (!relSel){ relSel = id; draw(); hint(`${cName(charOf(w, id))} → 相手の丸を押す（同じ丸でメニュー）`); return; }
     if (relSel === id){ relSel = null; draw(); hint(); relNodeSheet(w, charOf(w, id)); return; }
     const A = charOf(w, relSel), B = charOf(w, id); relSel = null; draw(); hint(); if (A && B) relLabelSheet(w, A, B, null);
   };
@@ -3096,11 +3096,13 @@ function relMap(w, pane){
   const key = w.id; if (relScroll[key]) { map.scrollLeft = relScroll[key][0]; map.scrollTop = relScroll[key][1]; }
   map.addEventListener('scroll', () => { relScroll[key] = [map.scrollLeft, map.scrollTop]; }, { passive:true });
   const zoom = f => { try { localStorage.setItem(RZ_KEY, String(Math.min(1.4, Math.max(0.5, Math.round(z * f * 10) / 10)))); } catch {} route(true); };
-  if (make){ const zo = pane.querySelector('#rzo'), zi = pane.querySelector('#rzi'); if (zo) zo.onclick = () => zoom(0.8); if (zi) zi.onclick = () => zoom(1.25); hint(relSel ? `${cName(charOf(w, relSel))}：関係の相手の丸を押してください` : ''); }
+  if (make){ const zo = pane.querySelector('#rzo'), zi = pane.querySelector('#rzi'); if (zo) zo.onclick = () => zoom(0.8); if (zi) zi.onclick = () => zoom(1.25); hint(relSel ? `${cName(charOf(w, relSel))} → 相手の丸を押す（同じ丸でメニュー）` : ''); }
   else panel();
 }
 /* v48：形を変えるときだけ、マスの線をうすく見せる */
-function relGridSvg(W, H){ let d = ''; for (let x = RM; x <= W; x += RG) d += `M${x},${RM}V${H}`; for (let y = RM; y <= H; y += RGY) d += `M${RM},${y}H${W}`; return `<svg class="rsvg rgrid" width="${W}" height="${H}"><path d="${d}"/></svg>`; }
+function relGridSvg(W, H, x){   // その囲みのまわり1マスだけ（画面全体に引くと、どこをなぞるか迷った・見直し役）
+  const c1 = Math.max(0, x.c1 - 1), c2 = x.c2 + 2, r1 = Math.max(0, x.r1 - 1), r2 = x.r2 + 2, X = c => Math.min(W, RM + c * RG), Y = r => Math.min(H, RM + r * RGY);
+  let d = ''; for (let c = c1; c <= c2; c++) d += `M${X(c)},${Y(r1)}V${Y(r2)}`; for (let r = r1; r <= r2; r++) d += `M${X(c1)},${Y(r)}H${X(c2)}`; return `<svg class="rsvg rgrid" width="${W}" height="${H}"><path d="${d}"/></svg>`; }
 /* v47：札の字の幅を測る（キャンバスの字の幅。札の四角どうしを比べるため） */
 let relMC = null;
 function relMeasure(el){ if (!relMC) relMC = document.createElement('canvas').getContext('2d'); relMC.font = `700 16px ${getComputedStyle(el).fontFamily}`; return relMC; }
@@ -3110,7 +3112,13 @@ function relNodeHtml(c, p){
   const nm = (cName(c) || '').replace(/[（(].*/, '').trim() || '？', col = c.color || REL_GRAY;
   /* v47：丸を小さくした（68→60）ので、4字から2行に分ける（4字＝2字ずつ・5〜6字・7〜8字は字を小さく） */
   let t; if (nm.length <= 3) t = `<b>${esc(nm)}</b>`;
-  else { const x = nm.length > 8 ? nm.slice(0, 7) + '…' : nm, h = Math.ceil(x.length / 2); t = `<b class="${x.length <= 4 ? 's1' : x.length <= 6 ? 's2' : 's3'}">${esc(x.slice(0, h))}<br>${esc(x.slice(h))}</b>`; }
+  else if (nm.length === 4) t = `<b class="s4">${esc(nm)}</b>`;   // 4字は1行（「ディ／ーナ」と切れて読みにくかった・見直し役）
+  else { const x = nm.length > 8 ? nm.slice(0, 7) + '…' : nm, n = x.length;
+    /* 2行に分ける所：真ん中に近く、字の種類が変わる所（幹部｜B-1）を選ぶ。2行目が ー・ッ・小さい字・記号 で始まる切り方はしない（魔族指／揮官 → 魔族｜指揮官 は字では決められないので真ん中） */
+    const kind = ch => /[\u4e00-\u9fff々]/.test(ch) ? 'k' : /[\u3040-\u309f]/.test(ch) ? 'h' : /[\u30a0-\u30ff]/.test(ch) ? 'K' : 'a';
+    let h = Math.ceil(n / 2), best = 1e9;
+    for (let i = 1; i < n; i++){ let s = Math.abs(i - n / 2) * 2; if (/^[ーッャュョァィゥェォっゃゅょ、。・\-）」]/.test(x[i])) s += 50; if (kind(x[i]) !== kind(x[i - 1])) s -= 1.5; if (Math.max(i, n - i) > 4) s += 20; if (i < n / 2) s += 0.2; if (s < best){ best = s; h = i; } }
+    t = `<b class="${n <= 6 ? 's2' : 's3'}">${esc(x.slice(0, h))}<br>${esc(x.slice(h))}</b>`; }
   return `<div class="rnode" data-id="${c.id}" style="left:${p[0]}px;top:${p[1]}px;--c:${col}" aria-label="${esc(cName(c))}"><span class="rc">${t}</span></div>`;
 }
 
@@ -3241,7 +3249,7 @@ function relMenu(w){
       'フォルダとは別です。1人がいくつの囲みにも入れます。図の丸を囲みの中へ動かしても入れられます。', null, '閉じる') },
     { label:'並べ直す（囲みごとに自動で・↶ で戻せます）', fn:() => { rec(); relLayout(w, relShown(w).map(c => c.id)); relRe(w); toast('並べ直しました', true); } },
     { label:'線の色の見本', fn:() => sheet('線の色の見本（関係の名前から自動で。あとで変えられます）', [['#e6789f', '恋人・好き・片思い・気になる・憧れ'], ['#e2572b', '敵・対立'], ['#e3a21a', '家族・兄弟・親子・いとこ'], ['#4f9a3a', '友達・幼なじみ'], ['#3a6fd0', '仲間・師弟・主従'], ['#3fa7b0', '元恋人・破局'], ['', 'そのほか（墨）']].map(([c, t]) => ({ html:`<span class="dot" style="${c ? `background:${c}` : 'background:var(--ink)'}"></span><span>${t}</span>`, fn:() => {} })), null, null, '閉じる') },
-  ], '丸の色は人物の色です。囲みは中の人に合わせて自動で広がります。「✎ 編集」で丸を囲みの中へ動かすと入り、外へ動かすと出ます。', null, '閉じる');
+  ], '丸の色は人物の色です。「✎ 編集」で：丸を2つ押すと関係ができます。丸を囲みの中へ動かすと入り、外へ動かすと出ます。囲みの名前を押すと、形を変えられます（L字・凹も）。', null, '閉じる');
 }
 
 /* 画面「人物」と「世界観の項目」（ほぼ同じ形） */
@@ -3481,7 +3489,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v46';
+const ROOM_VER = 'v48';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -3493,7 +3501,8 @@ async function addCheckRoom(){
   w.characters.slice(0, 5).forEach((c, k) => { c.folder = k < 3 ? '主人公陣営' : '敵対陣営'; });
   const C = w.characters; w.rels = [{ id:uid(), a:C[0].id, b:C[1].id, label:'幼なじみ', dir:'both', color:relAuto('幼なじみ') },
     { id:uid(), a:C[2].id, b:C[1].id, label:'片思い', dir:'one', color:relAuto('片思い') }, { id:uid(), a:C[0].id, b:C[3].id, label:'ライバル', dir:'both', color:'' },
-    { id:uid(), a:C[6].id, b:C[0].id, label:'親子', dir:'both', color:relAuto('親子') }];
+    { id:uid(), a:C[6].id, b:C[0].id, label:'親子', dir:'both', color:relAuto('親子') },
+    ...[[0, 2, '親友'], [1, 4, '元恋人'], [3, 4, '仲間'], [2, 7, '兄弟'], [1, 2, '幼なじみ']].map(([a, b, l]) => ({ id:uid(), a:C[a].id, b:C[b].id, label:l, dir:'both', color:relAuto(l) }))];   // v48：札が重なりやすい形（せまい所に関係が多い）
   /* v45：囲み（フォルダと別）。アルスは主人公陣営と家族の両方 */
   C[0].color = '#3a5f9a'; C[1].color = '#9a4a7a'; C[3].color = '#8a3b2e'; C[6].name = 'ハルト・グレイヴス';
   w.relGroups = [{ id:uid(), name:'主人公陣営', color:'#3a6fd0', members:[C[0].id, C[1].id, C[2].id] }, { id:uid(), name:'敵対陣営', color:'#e2572b', members:[C[3].id, C[4].id] },
@@ -3510,46 +3519,34 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑥は相関図の新しい所・5分。⑦〜⑩は前の版の確かめ）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑥・5分。相関図の「ごちゃつく」を直した版と、囲みの形を変える版）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
-ここは確かめ用です。ジヘッドさんの作品で直接試してもかまいません（↶ で戻せます）。
+ここは確かめ用です。ジヘッドさんの作品（主人公陣営・敵対陣営の図）で直接試すのがいちばんです（↶ で戻せます）。
 
 ① 相関図を開く（見る）
-　人物タブ → いちばん下の帯の「相関図」。開いたときは「見る」：全員が画面の幅に入り、丸は動きません。
-　この部屋は前の版のように置き場所をばらばら（右に4列目・すき間）にしてあるので、開くと1回だけ詰めて並べ直します（「詰めて並べ直しました」。↶ で戻せます）。
+　人物タブ → いちばん下の帯の「相関図」。関係の札（親友・仲間など）が、ほかの札・丸・囲みの名前に重ならず、自分の線の上かすぐわきに出ます。
+　丸と丸の間を広げたので、図は前より縦に長くなります（下へなぞって見ます）。空きがどうしても無い札だけ、少し離れて細い点線で線とつながります。
 
 ② その人の関係を見る
-　アルスの丸を押す → アルスと関係がある人・線だけ濃くなり、下に「アルス ⟷ 幼なじみ ⟷ ベルナ」などが並びます。行を押すと直せます。「人物を開く」も。図のあいた所を押すと閉じます。
+　アルスの丸を押す → 下の行が「⟷ 幼なじみ　● ベルナ」の形になりました（アルスの名前は上に1回だけ）。
 
-③ 関係を作る（3回）
-　右上の「✎ 編集」→ ジークの丸を押す → ミナではなくカイルの丸を押す → 関係の札（例：仲間）を押す。これで「ジーク ⟷ 仲間 ⟷ カイル」ができます。
-　向きを変えるときは、線の札（仲間）を押す →「向きを変える」。
+③ 編集
+　右上の「✎ 編集」→ 下の帯が1本（説明と －／＋）。前は説明の窓と －／＋ が図の下の丸を隠していました。
+　丸を2つ押す → 関係の札、は前と同じです。
 
-④ 丸を囲みに入れる・出す（作る）
-　「✎ 編集」のまま、ジークの丸を主人公陣営の囲みの中へ動かす → 囲みが光り、離すと「主人公陣営に入れました」。
-　次に、ジークの丸を囲みの外へ動かす → 囲みはジークを残さず元の大きさに戻り、離すと「主人公陣営から出しました」。↶ で戻せます。
+④ 囲みの形を変える（なぞって足す・消す）
+　「✎ 編集」のまま、囲みの名前「主人公陣営」を押す →「▱ 形を変える」。マスの線がうすく出ます。
+　下の帯が「＋ 足す」のまま、囲みのとなりのマスを指でなぞる → マスが塗られて囲みが広がります（L字にもできます）。
+　「－ 消す」に切り替えてなぞる → 消えます。人がいるマス・囲みが2つに分かれる所は消せません（お知らせが出ます）。
+　四すみの白い丸を引くと、その角まで四角く広がります。2本指でなぞると図が動きます。
+　終わったら右上の「✓ 形を決める」。↶ で戻せます。
 
-⑤ 人の窓
-　「✎ 編集」で同じ丸を2回押すと、その人のメニュー（囲み・関係・人物を開く）。右上の「✓ 完了」で見るに戻ります。
+⑤ 形を四角に戻す
+　もう一度 囲みの名前を押す →「形を四角に戻す」。⋮ →「並べ直す」でも四角に戻ります。
 
-⑥ 並べ直す・囲みを作る
-　右上の ⋮ →「並べ直す」「囲み（作る・名前・色・入る人）」は前と同じです。
-
-⑦ プロット（あらすじタブ）
-　あらすじタブの上に「あらすじ｜プロット｜年表」。プロットは 起・承・転・結 の段に分かれ、段の右の ＋ で場面のカードを足します。カードを押すと書けます（何も書かずに外を押すと消えます）。
-　カードを長押しでつかむと、ほかの段へ動かせます。上の「起承転結 ▾」で 序破急・三幕構成・自由 に変えられます（カードはそのまま）。「全体プロット ▾」で、プロットをいくつも作れます（第1章だけ、など）。
-
-⑧ 年表
-　「年表」→「＋ 行を足す」→ いつ（例：1年目 春）と、ストーリー・イベントのマスに書く。右上の「＋ 列」で 伏線・伏線回収・登場人物・感情 などの列を足せます。列の名前を押すと、名前・左右・消す。行の ⋮ で上下・消す。
-　表は横になぞって動かせます（いつ の列は動きません）。
-
-⑨ 企画（あらすじタブ）
-　「あらすじ」の上に「企画」：テーマ・結末・ログライン の欄がいつも並びます。「＋ 欄を足す」で ジャンル・読者・予定の字数・キャッチコピー も。下の大きな欄は、今までどおりあらすじです。
-
-⑩ 前の版に戻す（履歴）・作品の状態
-　この話の右上の ⋮ →「🕘 前の版を見る・戻す」。話を開いたとき・ほかの画面へ移ったとき・書いている途中10分ごとに控えています。押すと中身が見られて、「この版に戻す」で戻せます（↶ でまた元に）。
-　作品の画面（タブのある画面）の右上の ⋮ →「作品の状態」で 完結・投稿済み・中断・保留。作品一覧の行に小さく出ます。
+⑥ 小さい字
+　12px だった小さい字（件数・「移動」・「書き出す」など）を13pxにしました。人物・世界観・ネタ帳の一覧で、はみ出しや折り返しが無いか見てください。
 
 この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 
