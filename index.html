@@ -331,6 +331,7 @@ table.tl{border-collapse:separate;border-spacing:0;font-size:14px;margin:0 0 0 0
 .tl th.tladdc{min-width:0;border-right:0}.tladdc button{color:var(--accent);font-weight:700;white-space:nowrap;padding:0 4px}
 .tlfoot{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 120px}.tlfoot .hint{flex-basis:100%}
 .synseg{margin-top:10px}
+.wstate{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:0 6px;margin-right:6px;line-height:1.5}
 .refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
 textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .printview .pbody{flex:1;overflow:auto;padding:20px 22px;font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;background:var(--paper);color:var(--ink)}
@@ -525,7 +526,7 @@ let loadFailed = false; // 読み込みに失敗したら、空のデータで�
 function save(){ if (loadFailed){ setStatus('!'); return Promise.resolve(); } return dbSet('data', data).then(() => setStatus('✓')).catch(() => setStatus('!')); }
 function saveSoon(){ setStatus('…'); clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; save(); }, 600); }
 function flushSave(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = null; save(); } }
-document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ flushSave(); const q = location.hash.split('/'); if (q[0] === '#' && q[1] === 'e'){ const w0 = findWork(q[2]), x0 = w0 && findEp(w0, q[3]); if (x0) histSnap(x0.e); } } });
 window.addEventListener('pagehide', flushSave);
 
 let lastHash = null; const listScroll = {};
@@ -1324,7 +1325,7 @@ function bulkSelect(root){
 function editorMenu(delLabel, extra){
   sheet('メニュー', [
     bugItem(),
-    ...(extra && extra.length ? [{ head:'この項目' }, ...extra] : []),
+    ...(extra && extra.length ? [{ head:'この画面' }, ...extra] : []),
     { head:'表示（この端末だけ）' },
     { label:'文字の大きさ', fn:() => fontSheet() },
     { label:'画面の明るさ（明るい・暗い）', fn:themeSheet },
@@ -1525,6 +1526,7 @@ function workFind(w){
     w.worldItems.forEach(x => { const pt = profText(x); if (((x.title || '') + (x.cat || '') + (x.body || '') + pt).includes(k)) out.push({ g:'世界観', l:xName(x), s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : pt.includes(k) ? snip(pt, pt.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
     w.ideas.forEach(x => { if (x.text.includes(k)) out.push({ g:'ネタ帳', l:x.text.trim().slice(0, 30), s:'', go:`#/i/${w.id}/${x.id}`, find:k }); });
     if (w.synopsis.includes(k)) out.push({ g:'あらすじ', l:'あらすじ', s:snip(w.synopsis, w.synopsis.indexOf(k), k.length), go:`#/w/${w.id}/synopsis` });
+    if (w.plan){ const t = profText(w.plan); if (t.includes(k)) out.push({ g:'企画', l:'企画', s:snip(t, t.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'syn' }); }
     (w.plots || []).forEach(p => p.secs.forEach(sc => sc.cards.forEach(c => { if (c.text.includes(k)) out.push({ g:'プロット', l:`${p.title}・${sc.name}`, s:snip(c.text, c.text.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'plot' }); })));   // v41
     if (w.tline) w.tline.rows.forEach(r => { const t = [r.when, ...Object.values(r.cells || {})].join(' '); if (t.includes(k)) out.push({ g:'年表', l:r.when || '（いつ未定）', s:snip(t, t.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'tl' }); });
     if (!out.length){ res.innerHTML = '<div class="note">見つかりません</div>'; return; }
@@ -1602,7 +1604,7 @@ function renderHome(){
         <div class="row">
           <button class="main" data-open="${w.id}">
             <div class="t">${esc(w.title)}</div>
-            <div class="m">${fmtN(workChars(w))} 字 ・ ${w.chapters.length} 章 ・ 更新 ${fmtDate(w.updatedAt)}</div>
+            <div class="m">${w.state ? `<span class="wstate">${esc(w.state)}</span>` : ''}${fmtN(workChars(w))} 字 ・ ${w.chapters.length} 章 ・ 更新 ${fmtDate(w.updatedAt)}</div>
           </button>
           <button class="act lb" data-txt="${w.id}" aria-label="書き出す">${I.dl}<small>書き出す</small></button>
           <span hidden data-delw="${w.id}"></span>
@@ -1725,7 +1727,9 @@ function renderWork(wid, tab){
   bindUndo();
   document.getElementById('back').onclick = () => go('#/');
   document.getElementById('wfind').onclick = () => workFind(w);
-  document.getElementById('wmenu').onclick = () => editorMenu();   // v28：作品の画面にも ⋮（どの画面にもメニュー・当たり前の形 #1）
+  /* v42：部品「作品の状態」（Nola の書籍設定：制作中・制作終了・中断・保留）。作品一覧の行に小さく出す（制作中は出さない） */
+  document.getElementById('wmenu').onclick = () => editorMenu(undefined, [{ label:`作品の状態：${w.state || '制作中'} ▾`, fn:() => sheet('作品の状態', ['制作中', '完結', '投稿済み', '中断', '保留'].map(st => ({ radio:true,
+    get:() => ({ label:st, on:(w.state || '制作中') === st }), fn:() => { rec(); w.state = st === '制作中' ? '' : st; touch(w); save(); toast(`「${st}」にしました（作品一覧の行に出ます）`); } })), '作品一覧の行に小さく出ます（制作中は出しません）。', null, '閉じる') }]);   // v28：作品の画面にも ⋮（どの画面にもメニュー・当たり前の形 #1）
   const ttl = document.getElementById('wttl');
   ttl.addEventListener('input', () => { rec('wt:' + w.id); w.title = ttl.value.trim() || '無題の作品'; touch(w); saveSoon(); });
   $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => switchTab(w, b.dataset.tab));
@@ -1963,7 +1967,9 @@ function paneSynopsis(w, pane){
   const box = pane.querySelector('#synbox');
   if (v === 'plot') plotView(w, box); else if (v === 'tl') tlView(w, box);
   else {
-    box.innerHTML = `<textarea class="body" id="syn" placeholder="物語全体のあらすじ、テーマ、結末の予定などを自由に書けます" style="min-height:calc(100dvh - 170px)">${esc(w.synopsis)}</textarea>`;
+    const plan = w.plan || (w.plan = { id:'plan', prof:[] }); profFill(w, 'plan', plan);
+    box.innerHTML = `<div class="fields" style="border-bottom:1px solid var(--line)"><div class="prof" id="planBox"></div></div><textarea class="body" id="syn" placeholder="あらすじ（自由に）" style="min-height:calc(100dvh - 220px)">${esc(w.synopsis)}</textarea>`;
+    profBlock(w, plan, 'plan', box.querySelector('#planBox'));   // v42：部品「企画」（Nola の企画：テーマ・終着点・ログライン…）。人物のプロフィールと同じ形
     const t = box.querySelector('#syn');
     t.addEventListener('input', () => { rec('syn:' + w.id); w.synopsis = t.value; touch(w); saveSoon(); });
   }
@@ -2409,6 +2415,39 @@ function editorShell({ back, title, titlePh, fields, bodyText, bodyPh, foot, sym
 function selectAllIfNew(inp){ if (inp && location.hash.endsWith('?new')){ inp.focus(); inp.select(); history.replaceState(null, '', location.hash.replace('?new', '')); } }
 function keepCaret(body, pos){ if (pos != null){ try { body.focus(); body.setSelectionRange(pos, pos); } catch {} } }
 
+
+/* ===== v42：部品「原稿の履歴」（Nola の履歴をまねた。Nola は100件まで）：話の本文を、開いたとき・離れたとき・書いている途中10分ごとに控え、前の版を見て戻せる。
+   控えはスマホの中（IndexedDB の 'hist'）。バックアップには入れない（重くなるため・仮）。1話につき30版まで（古い物から消える） */
+const HIST_MAX = 30, HIST_GAP = 10 * 60 * 1000;
+let histCache = null, histT = 0;
+async function histLoad(){ if (histCache) return histCache; try { histCache = (await dbGet('hist')) || {}; } catch { histCache = {}; } return histCache; }
+async function histSnap(ep, force){
+  if (!ep || loadFailed) return; const H = await histLoad(), L = H[ep.id] || (H[ep.id] = []), last = L[L.length - 1];
+  if (last && last[1] === ep.body) return;
+  if (!force && last && !ep.body) return;
+  if (!ep.body && !last) return;
+  L.push([now(), ep.body]); while (L.length > HIST_MAX) L.shift();
+  clearTimeout(histT); histT = setTimeout(() => { dbSet('hist', histCache).catch(() => {}); }, 300);
+}
+function histTick(ep){ histLoad().then(H => { const L = H[ep.id] || []; const last = L[L.length - 1]; if (!last || now() - last[0] > HIST_GAP) histSnap(ep); }); }
+const fmtT = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+async function histSheet(w, ep){
+  await histSnap(ep);
+  const L = ((await histLoad())[ep.id] || []).slice().reverse();
+  const cur = ep.body.length;
+  sheet(`前の版：${ep.title}`, L.length ? L.map(([t, b], i) => ({ html:`<span style="flex:1">${fmtT(t)}${i === 0 && b === ep.body ? '（いま）' : ''}</span><small style="color:var(--sub)">${b.length.toLocaleString()}字${b.length !== cur ? `（${b.length > cur ? '+' : ''}${(b.length - cur).toLocaleString()}）` : ''}</small>`,
+    fn:() => histView(w, ep, t, b) })) : [], L.length ? '押すと中身を見られます。「この版に戻す」で本文を戻せます（↶ でまた元に戻せます）。' : 'まだ前の版がありません。話を開いたとき・ほかの画面へ移ったとき・書いている途中10分ごとに控えます。', null, '閉じる');
+}
+function histView(w, ep, t, b){
+  const v = document.createElement('div'); v.className = 'vview';
+  v.innerHTML = `<div class="vhead"><b style="flex:1;padding-left:8px">${fmtT(t)} の版（${b.length.toLocaleString()}字）</b><button class="ibtn" id="hclose" aria-label="閉じる">${I.x}</button></div>
+    <div style="flex:1;overflow:auto;padding:16px 20px;white-space:pre-wrap;font-family:var(--serif);font-size:16px;line-height:1.9;color:var(--ink)">${esc(b) || '（空）'}</div>
+    <div style="display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)"><button class="pill" id="hback" style="flex:1;justify-content:center">閉じる</button><button class="pill" id="hput" style="flex:1;justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)">この版に戻す</button></div>`;
+  document.body.appendChild(v);
+  v.querySelector('#hclose').onclick = v.querySelector('#hback').onclick = () => v.remove();
+  v.querySelector('#hput').onclick = () => { if (b === ep.body){ v.remove(); toast('いまの本文と同じです'); return; } histSnap(ep); rec(); ep.body = b; ep.updatedAt = now(); touch(w); save(); v.remove(); route(true); toast(`${fmtT(t)} の版に戻しました`, true); };
+}
+
 /* 画面「本文」 */
 function renderEpisode(wid, eid, caret){
   const w = findWork(wid); if (!w){ go('#/'); return; }
@@ -2422,7 +2461,8 @@ function renderEpisode(wid, eid, caret){
     ${fon('tate') ? `<button class="fbtn" id="tateBtn" aria-label="縦書きで見る" style="font-family:var(--serif)">縦</button>` : ''}
     <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:12px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
   const { body, ttl, del } = editorShell({ back:(editFrom && editFrom.id === ep.id && editFrom.back) || `#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
-    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除' });
+    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除', menuExtra:[{ label:'🕘 前の版を見る・戻す（履歴）', fn:() => histSheet(w, ep) }] });
+  histSnap(ep);   // v42：開いたときの本文を控える
   bindSymbar(body);
   const foot = document.querySelector('.foot');
   /* v38.2：下の帯の札の欄が狭いとき（360幅）、半分切れた札が「C」の形に見えていた（使う人役）→ 札1つが入らない幅なら隠す */
@@ -2472,7 +2512,7 @@ function renderEpisode(wid, eid, caret){
     }
     lastLen = body.value.length;
   });
-  body.addEventListener('input', () => { rec('ep:' + ep.id); ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); });
+  body.addEventListener('input', () => { rec('ep:' + ep.id); ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); histTick(ep); });
   ttl.addEventListener('input', () => { rec('et:' + ep.id); ep.title = ttl.value.trim() || '無題'; ep.updatedAt = now(); touch(w); saveSoon(); });
   twoTap(del, () => { rec(); x.c.episodes = x.c.episodes.filter(e => e !== ep); touch(w); save(); go(`#/w/${wid}/body`); });
   /* v28：部品「話ごとの続きから」：話を開くと、前にその話で書いていた所（カーソルと表示位置）から（この端末に覚える） */
@@ -2494,9 +2534,10 @@ function renderEpisode(wid, eid, caret){
    項目名は自分で足せる（Nola は有料・レビューに「項目を足したい・隠したい」）。中身が空の欄は、次に開いたとき消える。
    保存：x.prof = [[項目名, 中身], ...]（古いデータは []）・作品ごとの項目の候補 w.profKeys = { chars:[...], world:[...] } */
 const PROF_DEF = { chars:['別名', '年齢', '性別', '誕生日', '血液型', '身長', '体重', '性格', '個性', '口調', '特技', '能力・スキル', '見た目', '生い立ち', '背景', 'その他'],
-  world:['時代', '法律', '政治', '経済', '軍事', '宗教', '歴史', '言語', '自然環境', '生活環境', 'その他'] };
+  world:['時代', '法律', '政治', '経済', '軍事', '宗教', '歴史', '言語', '自然環境', '生活環境', 'その他'],
+  plan:['テーマ', '結末', 'ログライン', 'ジャンル', '読者', '予定の字数', 'キャッチコピー', 'その他'] };   // v42：企画（Nola の企画ページ）
 /* v40：「いつも出す欄」：どの人物を開いても、書いていなくても並ぶ欄（Nola と同じ・2026-12-03 ジヘッドさん「お願いします」）。作品ごと w.profAlways。欄は仮 */
-const PROF_ALWAYS = { chars:['年齢', '性別', '誕生日', '身長', '性格', '見た目'], world:[] };
+const PROF_ALWAYS = { chars:['年齢', '性別', '誕生日', '身長', '性格', '見た目'], world:[], plan:['テーマ', '結末', 'ログライン'] };
 const profAlways = (w, fk) => { const a = w.profAlways || (w.profAlways = {}); return Array.isArray(a[fk]) ? a[fk] : (a[fk] = [...PROF_ALWAYS[fk]]); };
 function profFill(w, fk, it){   // 書いていない欄は消し、いつも出す欄を足す（順は候補の順）
   const keys = profKeys(w, fk), P = profOf(it).filter(p => !blank(p[1]));
@@ -2513,11 +2554,11 @@ function profBlock(w, it, fk, wrap){
   const P = profOf(it), rk = () => `pf:${it.id}`;
   let open; try { open = localStorage.getItem(PF_OPEN) !== '0'; } catch { open = true; }
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
-  const LB = fk === 'world' ? 'くわしい設定' : 'プロフィール';   // v39.1：「設定欄」はアプリの設定に読める（使う人役）。人物は Nola と同じ言葉（仮）
+  const LB = fk === 'world' ? 'くわしい設定' : fk === 'plan' ? '企画' : 'プロフィール';   // v39.1：「設定欄」はアプリの設定に読める（使う人役）。人物は Nola と同じ言葉（仮）
   const draw = focusK => {
     const n = P.length;
     wrap.innerHTML = `<div class="profhd"><button class="profbtn" id="pfTog" aria-expanded="${open}">${n ? `<span class="tri">${open ? '▾' : '▸'}</span>` : ''}${LB}${n ? ` ${n}` : ''}</button>
-        ${!open && n ? `<button class="profsum" id="pfSum">${esc(profSum(it)) || '（空）'}</button>` : n ? '<span class="grow"></span>' : `<span class="profnone">${fk === 'world' ? '時代・宗教・言語' : '年齢・性格・見た目'} など</span>`}
+        ${!open && n ? `<button class="profsum" id="pfSum">${esc(profSum(it)) || '（空）'}</button>` : n ? '<span class="grow"></span>' : `<span class="profnone">${fk === 'world' ? '時代・宗教・言語' : fk === 'plan' ? 'テーマ・結末・ログライン' : '年齢・性格・見た目'} など</span>`}
         <button class="pill profadd" id="pfAdd">＋ 欄を足す</button></div>
       ${open && n ? `<div class="proflist">${P.map(([k, v], i) => `<label class="pf"><span class="pk">${esc(k)}</span><textarea rows="1" data-i="${i}" spellcheck="false" enterkeyhint="enter">${esc(v)}</textarea></label>`).join('')}</div>` : ''}
 `;
@@ -2536,7 +2577,7 @@ function profBlock(w, it, fk, wrap){
   const add = k => { const order = profKeys(w, fk); let i = P.findIndex(p => { const a = order.indexOf(p[0]); return a > order.indexOf(k) || a < 0; }); if (i < 0) i = P.length; P.splice(i, 0, [k, '']); };
   let last = null;
   const pick = () => {
-    sheet(`${LB}の欄：${fk === 'chars' ? cName(it) : xName(it)}`, [
+    sheet(`${LB}の欄${fk === 'plan' ? '' : '：' + (fk === 'chars' ? cName(it) : xName(it))}`, [
       ...profKeys(w, fk).map(k => ({ stay:true, get:() => ({ html:chkHtml(has(k) >= 0, '', k), off:has(k) >= 0 && (!blank(P[has(k)][1]) || profAlways(w, fk).includes(k)) }), fn:() => {
         const i = has(k);
         if (i >= 0){ if (!blank(P[i][1])) return; P.splice(i, 1); if (last === k) last = null; }   // v39.1：書いてある欄は窓から外さない（札がずれて押し間違えた、と使う人役）。外すのは中身を消してから
@@ -2545,7 +2586,7 @@ function profBlock(w, it, fk, wrap){
       { keep:true, label:'＋ 新しい欄の名前を作る', fn:() => {
         const k = (prompt('新しい欄の名前（例：好きな食べ物・弱点）') || '').trim().slice(0, 20); if (!k){ draw(); pick(); return; }   // やめたときは窓に戻る
         rec(); if (!profKeys(w, fk).includes(k)) profKeys(w, fk).push(k); if (has(k) < 0) add(k); last = k; open = true; touch(w); save(); draw(k); } },
-      { keep:true, label:`☆ どの${fk === 'world' ? '項目' : '人物'}にもいつも出す欄を選ぶ`, fn:() => alwaysPick() },
+      fk === 'plan' ? null : { keep:true, label:`☆ どの${fk === 'world' ? '項目' : '人物'}にもいつも出す欄を選ぶ`, fn:() => alwaysPick() },
     ], '押すとすぐ欄が出ます。もう一度押すとしまいます（字を書いた欄・いつも出す欄は薄く、しまえません）。', { q:'' }, null, () => draw(last));
   };
   draw();
@@ -2925,7 +2966,8 @@ function route(keep){
   const prevH = lastHash;
   const same = h === lastHash; if (lastHash && !same) listScroll[lastHash] = window.scrollY; lastHash = h;
   if (editFrom && editFrom.id !== p[2]) editFrom = null;   // 「← で元の画面へ」は、その画面にいるあいだだけ
-  if (prevH && !same) dropIfEmpty(prevH);   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
+  if (prevH && !same) dropIfEmpty(prevH);
+  if (prevH && !same && prevH.startsWith('#/e/')){ const q = prevH.split('/'), w0 = findWork(q[2]), x0 = w0 && findEp(w0, q[3]); if (x0) histSnap(x0.e); }   // v42：話から離れたら控える   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
   else if (p[0] === 'e' && p[2]) renderEpisode(p[1], p[2], caret);
   else if (p[0] === 'c' && p[2]) renderTagItem(p[1], p[2], 'c');
@@ -3002,7 +3044,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v41';
+const ROOM_VER = 'v42';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -3023,7 +3065,7 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑧・7分）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑩・8分）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
 ここは確かめ用です。ジヘッドさんの作品で直接試してもかまいません（↶ で戻せます）。
@@ -3056,6 +3098,13 @@ async function addCheckRoom(){
 ⑧ 年表
 　「年表」→「＋ 行を足す」→ いつ（例：1年目 春）と、ストーリー・イベントのマスに書く。右上の「＋ 列」で 伏線・伏線回収・登場人物・感情 などの列を足せます。列の名前を押すと、名前・左右・消す。行の ⋮ で上下・消す。
 　表は横になぞって動かせます（いつ の列は動きません）。
+
+⑨ 企画（あらすじタブ）
+　「あらすじ」の上に「企画」：テーマ・結末・ログライン の欄がいつも並びます。「＋ 欄を足す」で ジャンル・読者・予定の字数・キャッチコピー も。下の大きな欄は、今までどおりあらすじです。
+
+⑩ 前の版に戻す（履歴）・作品の状態
+　この話の右上の ⋮ →「🕘 前の版を見る・戻す」。話を開いたとき・ほかの画面へ移ったとき・書いている途中10分ごとに控えています。押すと中身が見られて、「この版に戻す」で戻せます（↶ でまた元に）。
+　作品の画面（タブのある画面）の右上の ⋮ →「作品の状態」で 完結・投稿済み・中断・保留。作品一覧の行に小さく出ます。
 
 この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 
