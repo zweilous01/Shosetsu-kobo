@@ -2816,12 +2816,19 @@ function relLayout(w, ids){
       G.filter(h => !done.has(h) && h.members.some(m => inIds.has(m) && g.members.includes(m))).forEach(h => { done.add(h); q.push(h); }); }
   }
   const put = (id, anchor) => { C[id] = relFree(w, C, id, anchor) || [0, relNextRow(C)]; };
+  /* v48：関係がある人どうしを近くに（人が多いと長い線が図をまたいで交差した・見直し役）。すでに置いた相手が多い人から、その相手の近くへ */
+  const nb = {}; relsOf(w).forEach(r => { (nb[r.a] = nb[r.a] || []).push(r.b); (nb[r.b] = nb[r.b] || []).push(r.a); });
   order.forEach(g => {
     const ms = g.members.filter(m => inIds.has(m) && !C[m]).sort((a, b) => nIn(a) - nIn(b));
     if (!ms.length) return;
     const placed = g.members.filter(m => C[m]).map(m => C[m]);
     const anchor = placed.length ? [Math.round(placed.reduce((a, v) => a + v[0], 0) / placed.length), Math.round(placed.reduce((a, v) => a + v[1], 0) / placed.length)] : [0, relNextRow(C)];
-    ms.forEach(id => put(id, anchor));
+    const rest = [...ms];
+    while (rest.length){
+      const sc = id => (nb[id] || []).filter(m => C[m]).length * 10 + (nb[id] || []).length - nIn(id) * 3;
+      rest.sort((a, b) => sc(b) - sc(a)); const id = rest.shift(), ps = (nb[id] || []).filter(m => C[m]).map(m => C[m]);
+      const an = ps.length ? [Math.round(ps.reduce((a, v) => a + v[0], 0) / ps.length), Math.round(ps.reduce((a, v) => a + v[1], 0) / ps.length)] : anchor;
+      put(id, an); }
   });
   const rest = ids.filter(id => !C[id]); const a0 = [0, relNextRow(C)]; rest.forEach(id => put(id, a0));
   w.relPos = {}; Object.entries(C).forEach(([id, v]) => { w.relPos[id] = pxOf(...v); });
