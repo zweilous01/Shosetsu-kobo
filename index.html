@@ -142,7 +142,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .frow{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.frow::-webkit-scrollbar{display:none}.frow .pill{flex:none;max-width:62%}.frow .pill>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;color:var(--ink);background:var(--paper)}.pill .i{width:16px;height:16px}.pill .dot{width:14px;height:14px}
 .cdot{width:40px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:-8px}.cdot small{font-size:12px;line-height:1;color:var(--sub)}.cdot .dot{width:16px;height:16px}
 .sw.on{border-color:var(--ink)}
-.foot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);min-height:48px}
+.foot{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;font-size:12px;color:var(--sub);padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);min-height:48px}
 .foot .grow{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .fbtn{display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap;flex:none}
 .fbtn svg.i{width:15px;height:15px}
@@ -296,6 +296,22 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .pf textarea{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);outline:none;resize:none;font:inherit;font-size:15px;line-height:1.6;padding:6px 2px;overflow:hidden}
 .profnone{flex:1;min-width:0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .refbox .pfv{font-family:var(--sans);font-size:14px;margin:0 0 4px}.refbox .pfv b{display:inline-block;min-width:5.2em;color:var(--sub);font-weight:600;margin-right:6px}
+.rseg{display:flex;gap:0;margin:0 16px 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.rseg button{flex:1;height:38px;font-size:14px;color:var(--sub)}.rseg button.on{background:var(--ink);color:var(--paper);font-weight:700}
+.rmap{position:fixed;left:0;right:0;bottom:0;top:var(--rtop,104px);overflow:auto;background:var(--paper);overscroll-behavior:contain}
+.rsize{position:relative}.rcan{position:absolute;left:0;top:0;transform-origin:0 0}
+.rsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.rbox{position:absolute;border:2px solid var(--c,var(--sub));border-radius:16px;background:color-mix(in srgb,var(--c,var(--sub)) 9%,transparent)}
+.rbox>span{position:absolute;left:12px;top:-12px;background:var(--paper);color:var(--c,var(--sub));font-size:13px;font-weight:800;padding:0 6px;white-space:nowrap}
+.rnode{position:absolute;width:0;height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.rnode .rc{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;border:3px solid var(--c);background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--c);font-family:var(--serif)}
+.rnode .rn{position:absolute;left:50%;top:32px;transform:translateX(-50%);background:var(--c);color:#fff;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.rnode.drag .rc{box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.rlab{position:absolute;transform:translate(-50%,-50%);background:var(--paper);color:var(--c);border:1.5px solid var(--c);font-size:13px;font-weight:700;padding:2px 8px;border-radius:12px;white-space:nowrap;min-height:28px;z-index:2}
+.rzoom{position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}.rzoom button{width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.rq{width:100%;height:40px;border:1px solid var(--line);border-radius:20px;padding:0 14px;background:var(--paper);color:var(--ink);font-size:15px;outline:none}
+.rrow{display:flex;align-items:center;gap:6px;width:100%;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.rrow .rp{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rrow .rp:last-child{justify-content:flex-end}.rrow .rp>span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rrow .rm{flex:none;display:flex;flex-direction:column;align-items:center;color:var(--c);min-width:84px}.rrow .rm b{font-size:13px}.rrow .rm i{font-style:normal;font-size:12px;letter-spacing:-1px}
 .refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
 textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .printview .pbody{flex:1;overflow:auto;padding:20px 22px;font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;background:var(--paper);color:var(--ink)}
@@ -405,6 +421,7 @@ const I = {
   sort:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>',
   folder:'<svg class="i" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
   filter:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V18l-4 2v-7.5z"/></svg>',
+  rel:'<svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="18" r="3"/><path d="M9 7h6M7.5 9.6l3 5.8M16.5 9.6l-3 5.8"/></svg>',
   plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   chap:'<svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 4v16"/></svg>',
   goal:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/></svg>',
@@ -473,6 +490,8 @@ function migrate(d){
     Object.keys(FOLDER_DEF).forEach(k => { if (!Array.isArray(w.folders[k])) w.folders[k] = [...FOLDER_DEF[k]]; });
     [...w.characters, ...w.worldItems, ...w.ideas].forEach(x => { if (typeof x.folder !== 'string') x.folder = ''; });
     [...w.characters, ...w.worldItems].forEach(x => { if (!Array.isArray(x.prof)) x.prof = []; });   // v39：部品「項目」（古いデータは項目なし）
+    if (!Array.isArray(w.rels)) w.rels = [];   // v40：相関図（古いデータは関係なし）
+    if (!w.relPos || typeof w.relPos !== 'object') w.relPos = {};
     if (!w.profKeys || typeof w.profKeys !== 'object') w.profKeys = {};
     Object.keys(PROF_DEF).forEach(k => { if (!Array.isArray(w.profKeys[k])) w.profKeys[k] = [...PROF_DEF[k]]; });   // v28：分類ごとの色（古いデータは無し＝全部白）
   });
@@ -1990,7 +2009,7 @@ function folderEdit(w, k, after){
 const lbtn = (id, icon, l) => `<button id="${id}">${icon}<small>${l}</small></button>`;
 function lbarHtml(k, w){
   if (k === 'body') return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbChap', I.chap, '章を足す')}</div>`;
-  return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbFld', I.folder, 'フォルダ編集')}${k === 'world' ? lbtn('lbCat', I.tag, '分類の編集') + lbtn('lbSort', I.sort, '並び') : ''}</div>`;
+  return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbFld', I.folder, 'フォルダ編集')}${k === 'chars' ? lbtn('lbRel', I.rel, '相関図') : ''}${k === 'world' ? lbtn('lbCat', I.tag, '分類の編集') + lbtn('lbSort', I.sort, '並び') : ''}</div>`;
 }
 function bindLbar(w, k, pane, rerender){
   const g = id => pane.querySelector('#' + id);
@@ -2000,6 +2019,7 @@ function bindLbar(w, k, pane, rerender){
   if (g('lbGoal')) g('lbGoal').onclick = () => goalSheet(w, rerender);
   if (g('lbFld')) g('lbFld').onclick = () => folderEdit(w, k, rerender);
   if (g('lbCat')) g('lbCat').onclick = () => catManage(w, rerender);
+  if (g('lbRel')) g('lbRel').onclick = () => go(`#/r/${w.id}`);
 }
 /* 分類の管理：色・名前・消す（どの項目からも外す。項目は消えない） */
 function catManage(w, after){
@@ -2097,6 +2117,7 @@ function removeTag(w, id){
   allEpisodes(w).forEach(x => x.e.tags = x.e.tags.filter(t => t !== id));
   w.ideas.forEach(i => i.tags = i.tags.filter(t => t !== id));
   w.worldItems.forEach(x => x.tags = (x.tags || []).filter(t => t !== id));
+  w.rels = relsOf(w).filter(r => r.a !== id && r.b !== id); delete relPosOf(w)[id];   // v40：相関図からも
   touch(w);
 }
 
@@ -2355,6 +2376,15 @@ function renderEpisode(wid, eid, caret){
    保存：x.prof = [[項目名, 中身], ...]（古いデータは []）・作品ごとの項目の候補 w.profKeys = { chars:[...], world:[...] } */
 const PROF_DEF = { chars:['別名', '年齢', '性別', '誕生日', '血液型', '身長', '体重', '性格', '個性', '口調', '特技', '能力・スキル', '見た目', '生い立ち', '背景', 'その他'],
   world:['時代', '法律', '政治', '経済', '軍事', '宗教', '歴史', '言語', '自然環境', '生活環境', 'その他'] };
+/* v40：「いつも出す欄」：どの人物を開いても、書いていなくても並ぶ欄（Nola と同じ・2026-12-03 ジヘッドさん「お願いします」）。作品ごと w.profAlways。欄は仮 */
+const PROF_ALWAYS = { chars:['年齢', '性別', '誕生日', '身長', '性格', '見た目'], world:[] };
+const profAlways = (w, fk) => { const a = w.profAlways || (w.profAlways = {}); return Array.isArray(a[fk]) ? a[fk] : (a[fk] = [...PROF_ALWAYS[fk]]); };
+function profFill(w, fk, it){   // 書いていない欄は消し、いつも出す欄を足す（順は候補の順）
+  const keys = profKeys(w, fk), P = profOf(it).filter(p => !blank(p[1]));
+  profAlways(w, fk).forEach(k => { if (!P.some(p => p[0] === k)) P.push([k, '']); });
+  const ix = k => { const i = keys.indexOf(k); return i < 0 ? 999 : i; };
+  it.prof = P.map((p, i) => [p, i]).sort((a, b) => ix(a[0][0]) - ix(b[0][0]) || a[1] - b[1]).map(x => x[0]);
+}
 const profOf = x => Array.isArray(x.prof) ? x.prof : (x.prof = []);
 const profKeys = (w, fk) => { const k = w.profKeys || (w.profKeys = {}); return Array.isArray(k[fk]) ? k[fk] : (k[fk] = [...PROF_DEF[fk]]); };
 const profText = x => profOf(x).map(([k, v]) => `${k} ${v}`).join(' ');
@@ -2380,11 +2410,15 @@ function profBlock(w, it, fk, wrap){
     if (focusK != null){ const t = [...wrap.querySelectorAll('textarea[data-i]')].find(x => P[+x.dataset.i][0] === focusK); if (t){ t.focus(); t.scrollIntoView({ block:'nearest' }); } }
   };
   const has = k => P.findIndex(p => p[0] === k);
+  const alwaysPick = () => sheet(`いつも出す欄（${fk === 'world' ? '世界観のどの項目' : 'どの人物'}にも）`, profKeys(w, fk).map(k => ({ stay:true,
+    get:() => ({ html:chkHtml(profAlways(w, fk).includes(k), '', k) }),
+    fn:() => { rec(); const a = profAlways(w, fk), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else { a.push(k); if (has(k) < 0) add(k); } touch(w); save(); } })),
+    '選んだ欄は、書いていなくても並びます（この作品の全部に）。', null, null, () => { profFill(w, fk, it); P.length = 0; it.prof.forEach(p => P.push(p)); it.prof = P; draw(); });
   const add = k => { const order = profKeys(w, fk); let i = P.findIndex(p => { const a = order.indexOf(p[0]); return a > order.indexOf(k) || a < 0; }); if (i < 0) i = P.length; P.splice(i, 0, [k, '']); };
   let last = null;
   const pick = () => {
     sheet(`${LB}の欄：${fk === 'chars' ? cName(it) : xName(it)}`, [
-      ...profKeys(w, fk).map(k => ({ stay:true, get:() => ({ html:chkHtml(has(k) >= 0, '', k), off:has(k) >= 0 && !blank(P[has(k)][1]) }), fn:() => {
+      ...profKeys(w, fk).map(k => ({ stay:true, get:() => ({ html:chkHtml(has(k) >= 0, '', k), off:has(k) >= 0 && (!blank(P[has(k)][1]) || profAlways(w, fk).includes(k)) }), fn:() => {
         const i = has(k);
         if (i >= 0){ if (!blank(P[i][1])) return; P.splice(i, 1); if (last === k) last = null; }   // v39.1：書いてある欄は窓から外さない（札がずれて押し間違えた、と使う人役）。外すのは中身を消してから
         else { add(k); last = k; open = true; try { localStorage.setItem(PF_OPEN, '1'); } catch {} }
@@ -2392,10 +2426,227 @@ function profBlock(w, it, fk, wrap){
       { keep:true, label:'＋ 新しい欄の名前を作る', fn:() => {
         const k = (prompt('新しい欄の名前（例：好きな食べ物・弱点）') || '').trim().slice(0, 20); if (!k){ draw(); pick(); return; }   // やめたときは窓に戻る
         rec(); if (!profKeys(w, fk).includes(k)) profKeys(w, fk).push(k); if (has(k) < 0) add(k); last = k; open = true; touch(w); save(); draw(k); } },
-    ], '押すとすぐ欄が出ます。もう一度押すとしまいます（字を書いた欄は薄くなり、しまえません。しまうときは中身を消してから）。', { q:'' }, null, () => draw(last));
+      { keep:true, label:`☆ どの${fk === 'world' ? '項目' : '人物'}にもいつも出す欄を選ぶ`, fn:() => alwaysPick() },
+    ], '押すとすぐ欄が出ます。もう一度押すとしまいます（字を書いた欄・いつも出す欄は薄く、しまえません）。', { q:'' }, null, () => draw(last));
   };
   draw();
 }
+/* ===== v40：部品「相関図」（Nola の相関関係・相関図をまねた。見本はジヘッドさんの画像3枚：丸＋名前の札・所属の色つき囲み・線の真ん中に関係の名前・一方向／両向きの矢印）
+   画面 #/r/作品id。上で「図｜一覧」。囲み＝人物のフォルダ（仮）。人を押す → 人物を開く・関係を作る、人を指でつかんで動かす、関係の名前を押す → 直す・消す。
+   保存：w.rels = [{ id, a, b, label, dir:'both'|'one'(a→b), color }]・w.relPos = { 人物id:[x, y] }（古いデータは無し＝空）・w.relHide＝図から外した人 */
+const REL_LABELS = ['恋人', '片思い', '好き', '気になる', '友達', '親友', '幼なじみ', '仲間', '家族', '兄弟', '姉妹', '親子', 'いとこ', '師弟', '主従', 'ライバル', '敵', '元恋人', '恩人', '憧れ'];
+const REL_COLORS = ['', '#e6789f', '#e2572b', '#e3a21a', '#4f9a3a', '#3fa7b0', '#3a6fd0', '#8a5ad0', '#8a8f96'];
+const REL_COLOR_NAMES = ['墨', '桃', '赤', '山吹', '緑', '浅葱', '青', '紫', '灰'];
+const relAuto = l => /恋|好き|片思|気にな|憧|婚|夫|妻/.test(l) ? '#e6789f' : /敵|対立|憎|殺|仇/.test(l) ? '#e2572b' : /元|破局|別れ/.test(l) ? '#3fa7b0'
+  : /家族|兄|弟|姉|妹|親|子|いとこ|祖|叔|伯/.test(l) ? '#e3a21a' : /友|幼なじみ/.test(l) ? '#4f9a3a' : /仲間|同僚|師|主従|部下|上司/.test(l) ? '#3a6fd0' : '';
+const relsOf = w => Array.isArray(w.rels) ? w.rels : (w.rels = []);
+const relPosOf = w => (w.relPos && typeof w.relPos === 'object') ? w.relPos : (w.relPos = {});
+const relArrow = r => r.dir === 'one' ? '→' : '⟷';
+const RZ_KEY = 'kobo-relzoom', RV_KEY = 'kobo-relview';
+let relScroll = {}, relBack = null;   // relBack：人物の画面から開いたら ← でそこへ
+function relShown(w){
+  const ids = new Set(Object.keys(relPosOf(w)));
+  relsOf(w).forEach(r => { ids.add(r.a); ids.add(r.b); });
+  return w.characters.filter(c => ids.has(c.id));
+}
+/* 置き場所の決まっていない人を、同じフォルダの人の近くの空いた所へ（どのフォルダも無ければ下へ） */
+/* 置き場所：フォルダごとの囲みを2列に並べ、囲みの中は2人ずつ（v40・仮）。新しく置く人は同じフォルダの人の近くの空いた所、
+   同じフォルダの人がまだいなければ、空いている方の列の下へ */
+const RX = [80, 340], RGX = 112, RGY = 140;
+function relPlace(w, c){
+  const P = relPosOf(w), f = c.folder || '';
+  const mates = w.characters.filter(x => x.id !== c.id && (x.folder || '') === f && P[x.id]).map(x => P[x.id]);
+  const all = Object.entries(P).filter(([k]) => k !== c.id).map(e => e[1]);
+  const free = (x, y) => all.every(p => Math.hypot(p[0] - x, p[1] - y) > 100);
+  if (mates.length){
+    const x0 = Math.min(...mates.map(p => p[0])), y0 = Math.min(...mates.map(p => p[1]));
+    for (let k = 0; k < 80; k++){ const x = x0 + (k % 2) * RGX, y = y0 + Math.floor(k / 2) * RGY; if (free(x, y)){ P[c.id] = [x, y]; return; } }
+  }
+  const bottom = cx => { const ys = all.filter(p => Math.abs(p[0] - cx) < 200).map(p => p[1]); return ys.length ? Math.max(...ys) + 200 : 110; };
+  const cx = bottom(RX[0]) <= bottom(RX[1]) ? RX[0] : RX[1];
+  let y = bottom(cx); while (!free(cx, y)) y += RGY;
+  P[c.id] = [cx, y];
+}
+function relLayout(w, ids){
+  w.relPos = {};
+  (w.folders.chars || []).concat(['']).forEach(f => w.characters.filter(c => ids.includes(c.id) && (c.folder || '') === f).forEach(c => relPlace(w, c)));
+}
+const FOLDER_COLORS = ['#3a6fd0', '#e2572b', '#e3a21a', '#4f9a3a', '#8a5ad0', '#3fa7b0', '#e6789f', '#8a8f96'];
+const fCol = (w, f) => { const i = (w.folders.chars || []).indexOf(f); return i < 0 ? '' : FOLDER_COLORS[i % FOLDER_COLORS.length]; };
+
+function renderRel(wid){
+  const w = findWork(wid); if (!w){ go('#/'); return; }
+  let view; try { view = localStorage.getItem(RV_KEY) || 'map'; } catch { view = 'map'; }
+  $app.innerHTML = `
+    <div class="top"><header class="bar">
+      <button class="ibtn" id="back" aria-label="戻る">${I.back}</button>
+      <h1 style="font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">相関図</h1>
+      <span class="status" id="status"></span>${undoBtns()}
+      <button class="ibtn" id="rmenu" aria-label="メニュー">${I.menu}</button>
+    </header>
+    <nav class="rseg"><button data-v="map" class="${view === 'map' ? 'on' : ''}">図</button><button data-v="list" class="${view === 'list' ? 'on' : ''}">一覧（${relsOf(w).length}）</button></nav></div>
+    <main id="rpane"></main>`;
+  bindUndo();
+  document.getElementById('back').onclick = () => { flushSave(); const b = relBack || `#/w/${wid}/chars`; relBack = null; go(b); };
+  document.getElementById('rmenu').onclick = () => relMenu(w);
+  $app.querySelectorAll('.rseg [data-v]').forEach(b => b.onclick = () => { try { localStorage.setItem(RV_KEY, b.dataset.v); } catch {} renderRel(wid); });
+  const pane = document.getElementById('rpane');
+  if (view === 'list') relList(w, pane); else relMap(w, pane);
+}
+const relRe = w => { touch(w); save(); route(true); };
+
+function relMap(w, pane){
+  let P = relPosOf(w); const shown = relShown(w);
+  let changed = false; const miss = shown.filter(c => !P[c.id]);
+  if (miss.length === shown.length && miss.length){ relLayout(w, shown.map(c => c.id)); changed = true; } else miss.forEach(c => { relPlace(w, c); changed = true; });
+  if (changed) save();
+  P = relPosOf(w);
+  let z; try { z = +(localStorage.getItem(RZ_KEY) || 0.8); } catch { z = 0.8; } z = Math.min(1.4, Math.max(0.5, z || 0.8));   // 初めは 0.8（360幅で囲みが2列見える）
+  const pts = shown.map(c => P[c.id]);
+  const W = Math.max(360, ...pts.map(p => p[0] + 110)), H = Math.max(500, ...pts.map(p => p[1] + 120));
+  pane.innerHTML = shown.length ? `<div class="rmap" id="rmap"><div class="rsize" style="width:${W * z}px;height:${H * z}px"><div class="rcan" id="rcan" style="width:${W}px;height:${H}px;transform:scale(${z})"></div></div></div>
+    <div class="rzoom"><button id="rzo" aria-label="小さく">－</button><button id="rzi" aria-label="大きく">＋</button></div>
+    <button class="fab" id="rAdd" aria-label="関係を作る">＋</button>`
+    : `<div class="empty" style="padding:40px 24px;text-align:center;line-height:1.9">まだ関係がありません。<br>右下の ＋ で「誰と誰が、どんな関係か」を作ると、ここに図ができます。</div>
+       <div style="text-align:center"><button class="pill" id="rAll" style="margin:auto">人物を全部 図に置く（${w.characters.length}人）</button></div>
+       <button class="fab" id="rAdd" aria-label="関係を作る">＋</button>`;
+  pane.querySelector('#rAdd').onclick = () => relNew(w);
+  const ra = pane.querySelector('#rAll'); if (ra) ra.onclick = () => { if (!w.characters.length){ toast('まず「人物」タブで人物を足してください'); return; } rec(); relLayout(w, w.characters.map(c => c.id)); relRe(w); };
+  if (!shown.length) return;
+  const can = pane.querySelector('#rcan'), map = pane.querySelector('#rmap');
+  const tp = document.querySelector('.top'); if (tp) map.style.top = Math.round(tp.getBoundingClientRect().bottom) + 'px';
+  const draw = () => {
+    const ids = new Set(shown.map(c => c.id));
+    /* 囲み（フォルダ）：中の人の丸と名前を囲む */
+    const boxes = (w.folders.chars || []).map(f => { const ms = shown.filter(c => c.folder === f); if (!ms.length) return '';
+      const xs = ms.map(c => P[c.id][0]), ys = ms.map(c => P[c.id][1]), col = fCol(w, f);
+      const x1 = Math.min(...xs) - 50, y1 = Math.min(...ys) - 58, x2 = Math.max(...xs) + 50, y2 = Math.max(...ys) + 62;
+      return `<div class="rbox" style="left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px;--c:${col}"><span>${esc(f)}</span></div>`; }).join('');
+    /* 線：同じ2人の間に何本もあるときは並べてずらす（好き／気になる） */
+    const pair = {}; relsOf(w).forEach(r => { if (!ids.has(r.a) || !ids.has(r.b)) return; const k = [r.a, r.b].sort().join('|'); (pair[k] = pair[k] || []).push(r); });
+    let svg = '', labels = '';
+    Object.values(pair).forEach(rs => rs.forEach((r, k) => {
+      const [ax, ay] = P[r.a], [bx, by] = P[r.b], d = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / d, uy = (by - ay) / d;
+      const sgn = r.a < r.b ? 1 : -1, off = (k - (rs.length - 1) / 2) * 22 * sgn, nx = -uy * off, ny = ux * off, R = 34;
+      const x1 = ax + ux * R + nx, y1 = ay + uy * R + ny, x2 = bx - ux * R + nx, y2 = by - uy * R + ny, col = r.color || 'var(--ink)';
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5" />`;
+      const head = (x, y, vx, vy) => `<path d="M${x},${y} L${x - vx * 11 - vy * 6},${y - vy * 11 + vx * 6} L${x - vx * 11 + vy * 6},${y - vy * 11 - vx * 6} Z" fill="${col}"/>`;
+      svg += head(x2, y2, ux, uy); if (r.dir !== 'one') svg += head(x1, y1, -ux, -uy);
+      const nodesP = shown.map(c => P[c.id]); let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
+      for (const t of [0.5, 0.38, 0.62, 0.28, 0.72]){ const tx = x1 + (x2 - x1) * t, ty = y1 + (y2 - y1) * t; if (nodesP.every(q => Math.hypot(q[0] - tx, q[1] - ty) > 52)){ lx = tx; ly = ty; break; } }
+      labels += `<button class="rlab" data-rel="${r.id}" style="left:${lx}px;top:${ly}px;--c:${r.color || 'var(--ink)'}">${esc(r.label || '（名前なし）')}${r.dir === 'one' ? '' : ''}</button>`;
+    }));
+    const nodes = shown.map(c => { const [x, y] = P[c.id], col = c.color || fCol(w, c.folder) || 'var(--sub)', nm = cName(c);
+      return `<div class="rnode" data-id="${c.id}" style="left:${x}px;top:${y}px;--c:${col}"><span class="rc">${esc(nm.replace(/[（(].*/, '').slice(0, 1) || '？')}</span><span class="rn">${esc(nm)}</span></div>`; }).join('');
+    can.innerHTML = boxes + `<svg class="rsvg" width="${W}" height="${H}">${svg}</svg>` + nodes + labels;
+    can.querySelectorAll('.rlab').forEach(b => b.onclick = e => { e.stopPropagation(); const r = relsOf(w).find(x => x.id === b.dataset.rel); if (r) relEdit(w, r); });
+    can.querySelectorAll('.rnode').forEach(bindNode);
+  };
+  /* 人の丸は指でつかんでそのまま動かせる（動かさずに離すと、人の窓） */
+  const bindNode = el => {
+    const id = el.dataset.id; let sx, sy, ox, oy, moved = false, down = false;
+    el.addEventListener('pointerdown', e => { down = true; moved = false; sx = e.clientX; sy = e.clientY; [ox, oy] = P[id]; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (!down) return; const dx = (e.clientX - sx) / z, dy = (e.clientY - sy) / z;
+      if (!moved && Math.hypot(dx, dy) < 6) return; if (!moved){ moved = true; rec(); el.classList.add('drag'); }
+      P[id] = [Math.max(50, Math.round(ox + dx)), Math.max(60, Math.round(oy + dy))]; draw(); });
+    const up = () => { if (!down) return; down = false; if (moved){ touch(w); save(); } else relNodeSheet(w, charOf(w, id)); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { down = false; if (moved){ touch(w); save(); } });
+  };
+  draw();
+  const key = w.id; if (relScroll[key]) { map.scrollLeft = relScroll[key][0]; map.scrollTop = relScroll[key][1]; }
+  map.addEventListener('scroll', () => { relScroll[key] = [map.scrollLeft, map.scrollTop]; }, { passive:true });
+  const zoom = f => { try { localStorage.setItem(RZ_KEY, String(Math.min(1.4, Math.max(0.5, Math.round(z * f * 10) / 10)))); } catch {} route(true); };
+  pane.querySelector('#rzo').onclick = () => zoom(0.8); pane.querySelector('#rzi').onclick = () => zoom(1.25);
+}
+
+function relList(w, pane){
+  const rs = relsOf(w).filter(r => charOf(w, r.a) && charOf(w, r.b));
+  const q0 = pane.dataset.q || '';
+  pane.innerHTML = `<div style="padding:4px 16px 8px"><input type="search" id="rq" class="rq" placeholder="名前・関係でさがす" value="${esc(q0)}"></div>
+    <div id="rrows">${rs.length ? rs.map(r => { const A = charOf(w, r.a), B = charOf(w, r.b);
+      return `<button class="rrow" data-rel="${r.id}" data-q="${esc(kanaN(`${cName(A)} ${cName(B)} ${r.label}`))}"><span class="rp"><span class="dot" style="${dotStyle(A.color)}"></span><span>${esc(cName(A))}</span></span>
+        <span class="rm" style="--c:${r.color || 'var(--ink)'}"><b>${esc(r.label || '（名前なし）')}</b><i>${r.dir === 'one' ? '──→' : '←──→'}</i></span>
+        <span class="rp"><span class="dot" style="${dotStyle(B.color)}"></span><span>${esc(cName(B))}</span></span></button>`; }).join('')
+      : '<div class="empty" style="padding:32px 24px;text-align:center">まだ関係がありません。右下の ＋ で作れます。</div>'}</div>
+    <button class="fab" id="rAdd" aria-label="関係を作る">＋</button>`;
+  pane.querySelector('#rAdd').onclick = () => relNew(w);
+  pane.querySelectorAll('.rrow').forEach(b => b.onclick = () => { const r = relsOf(w).find(x => x.id === b.dataset.rel); if (r) relEdit(w, r); });
+  const q = pane.querySelector('#rq'); q.oninput = () => { const k = kanaN(q.value.trim()); pane.querySelectorAll('.rrow').forEach(b => b.hidden = !!k && !b.dataset.q.includes(k)); };
+  if (q0) q.oninput();
+}
+
+/* 人を選ぶ窓（フォルダごとの見出し・さがす） */
+function relPickChar(w, title, note, except, fn){
+  const heads = folderHeads(w, 'chars', '人物');
+  sheet(title, heads.flatMap(([h, xs]) => { const ys = xs.filter(c => c.id !== except); return ys.length ? [{ head:h }, ...ys.map(c => ({ html:`<span class="dot" style="${dotStyle(c.color)}"></span><span>${esc(cName(c))}</span>`, fn:() => fn(c) }))] : []; }),
+    note, { q:'' });
+}
+function relNew(w, a){
+  if (w.characters.length < 2){ toast('関係を作るには、「人物」タブで人物を2人以上足してください'); return; }
+  const step2 = A => relPickChar(w, `関係を作る：${cName(A)} と 誰？`, '2人目を選びます。', A.id, B => relLabelSheet(w, A, B, null));
+  if (a) step2(a); else relPickChar(w, '関係を作る：1人目', '「誰と誰が」の1人目を選びます。', null, step2);
+}
+/* 関係の名前：よく使う名前の札から選ぶ（自分で書くも） */
+function relLabelSheet(w, A, B, r){
+  const used = [...new Set(relsOf(w).map(x => x.label).filter(Boolean))];
+  const opts = [...used, ...REL_LABELS.filter(l => !used.includes(l))];
+  const pick = l => r ? (rec(), r.label = l, r.color = r.color || relAuto(l), relRe(w)) : relDirSheet(w, A, B, l);
+  sheet(`${cName(A)} と ${cName(B)}：どんな関係？`, [
+    ...opts.map(l => ({ html:`<span>${esc(l)}</span>`, fn:() => pick(l) })),
+    { keep:true, label:'＋ 自分で書く', fn:() => { const l = (prompt('関係の名前（例：命の恩人・腐れ縁）', r ? r.label : '') || '').trim().slice(0, 16); if (l) pick(l); } },
+  ], null, { q:'' }, 'やめる');
+  document.querySelector('.sheet-bg:last-child .sheet')?.classList.add('chipmode');
+}
+function relDirSheet(w, A, B, l){
+  const make = (a, b, dir) => { rec(); const r = { id:uid(), a:a.id, b:b.id, label:l, dir, color:relAuto(l) }; relsOf(w).push(r);
+    [a, b].forEach(c => { if (!relPosOf(w)[c.id]) relPlace(w, c); }); touch(w); save();
+    if (location.hash.startsWith('#/r/')) route(true); toast(`関係「${l}」を作りました`, true); };
+  const one = /片思|好き|気にな|憧|恩/.test(l);
+  const items = [
+    { label:`⟷　おたがい（${cName(A)} と ${cName(B)}）`, fn:() => make(A, B, 'both') },
+    { label:`→　${cName(A)} から ${cName(B)} へ`, fn:() => make(A, B, 'one') },
+    { label:`←　${cName(B)} から ${cName(A)} へ`, fn:() => make(B, A, 'one') },
+  ];
+  sheet(`「${l}」の向き`, one ? [items[1], items[2], items[0]] : items, '矢印の向きです。片思いなど、気持ちが一方だけのときは → か ←。', null, 'やめる');
+}
+function relEdit(w, r){
+  const A = charOf(w, r.a), B = charOf(w, r.b); if (!A || !B) return;
+  sheet(`${cName(A)} ${relArrow(r)} ${r.label || '（名前なし）'} ${relArrow(r)} ${cName(B)}`, [
+    { label:'名前を変える', fn:() => relLabelSheet(w, A, B, r) },
+    { label:'向きを変える', fn:() => sheet('向き', [
+      { radio:true, get:() => ({ label:`⟷　おたがい`, on:r.dir !== 'one' }), fn:() => { rec(); r.dir = 'both'; relRe(w); } },
+      { radio:true, get:() => ({ label:`→　${cName(A)} から ${cName(B)} へ`, on:r.dir === 'one' }), fn:() => { rec(); r.dir = 'one'; relRe(w); } },
+      { radio:true, get:() => ({ label:`←　${cName(B)} から ${cName(A)} へ`, on:false }), fn:() => { rec(); r.dir = 'one'; [r.a, r.b] = [r.b, r.a]; relRe(w); } },
+    ], null, null, '閉じる') },
+    { label:'色を変える', fn:() => sheet(`線の色：${r.label}`, REL_COLORS.map((c, i) => ({ radio:true, get:() => ({ html:`<span class="dot" style="${c ? `background:${c}` : 'background:var(--ink)'}"></span><span>${REL_COLOR_NAMES[i]}</span>`, on:(r.color || '') === c }),
+      fn:() => { rec(); r.color = c; relRe(w); } })), null, null, '閉じる') },
+    { label:`${cName(A)} を開く`, fn:() => { editFrom = { id:A.id, back:`#/r/${w.id}` }; go(`#/c/${w.id}/${A.id}`); } },
+    { label:`${cName(B)} を開く`, fn:() => { editFrom = { id:B.id, back:`#/r/${w.id}` }; go(`#/c/${w.id}/${B.id}`); } },
+    { label:'🗑 この関係を消す', fn:() => { rec(); w.rels = relsOf(w).filter(x => x !== r); relRe(w); toast('関係を消しました', true); } },
+  ], null, null, '閉じる');
+}
+function relNodeSheet(w, c){
+  if (!c) return;
+  const mine = relsOf(w).filter(r => (r.a === c.id || r.b === c.id) && charOf(w, r.a) && charOf(w, r.b));
+  sheet(cName(c), [
+    { label:`＋ ${cName(c)} と誰かの関係を作る`, fn:() => relNew(w, c) },
+    ...mine.map(r => { const o = charOf(w, r.a === c.id ? r.b : r.a); const ar = r.dir === 'one' ? (r.a === c.id ? '→' : '←') : '⟷';
+      return { html:`<span style="color:${r.color || 'var(--ink)'};font-weight:700">${ar} ${esc(r.label || '（名前なし）')}</span><span>${esc(cName(o))}</span>`, fn:() => relEdit(w, r) }; }),
+    { label:'人物を開く', fn:() => { editFrom = { id:c.id, back:`#/r/${w.id}` }; go(`#/c/${w.id}/${c.id}`); } },
+    mine.length ? null : { label:'図から外す（人物は消えません）', fn:() => { rec(); delete relPosOf(w)[c.id]; relRe(w); } },
+  ], mine.length ? '丸は指でつかんで動かせます。' : '丸は指でつかんで動かせます。関係が無い人は、図から外せます。', null, '閉じる');
+}
+function relMenu(w){
+  const P = relPosOf(w), on = c => !!P[c.id] || relsOf(w).some(r => r.a === c.id || r.b === c.id);
+  sheet('相関図', [
+    { label:'人物を図に置く・外す', fn:() => sheet('図に置く人（押すたびに切り替え）', folderHeads(w, 'chars', '人物').flatMap(([h, xs]) => [{ head:h }, ...xs.map(c => ({ stay:true,
+      get:() => ({ html:chkHtml(on(c), `<span class="dot" style="${dotStyle(c.color)}"></span>`, cName(c)), off:relsOf(w).some(r => r.a === c.id || r.b === c.id) }),
+      fn:() => { rec(); if (P[c.id]) delete P[c.id]; else relPlace(w, c); touch(w); save(); } }))]), '関係がある人は外せません（薄い札）。', { q:'' }, null, () => route(true)) },
+    { label:'並べ直す（フォルダごとに自動で）', fn:() => { rec(); relLayout(w, relShown(w).map(c => c.id)); relRe(w); toast('並べ直しました', true); } },
+    { label:'囲みの色・名前（＝人物のフォルダ）', fn:() => toast('囲みは人物のフォルダです。名前・順番は「人物」タブの下の「フォルダ編集」で変えられます') },
+  ], '囲みは人物のフォルダ、丸の色は人物の色です。', null, '閉じる');
+}
+
 /* 画面「人物」と「世界観の項目」（ほぼ同じ形） */
 function renderTagItem(wid, id, kind){
   const w = findWork(wid); if (!w){ go('#/'); return; }
@@ -2404,7 +2655,7 @@ function renderTagItem(wid, id, kind){
   const backTab = isChar ? 'chars' : 'world';
   const fromBack = editFrom && editFrom.id === id ? editFrom.back : null;
   if (!it){ go(`#/w/${wid}/${backTab}`); return; }
-  it.prof = profOf(it).filter(p => !blank(p[1]));   // v39：前に足して書かなかった欄は消す（中身は変わらない）
+  profFill(w, isChar ? 'chars' : 'world', it);   // v39：前に足して書かなかった欄は消す（中身は変わらない）・v40：いつも出す欄を足す
   const eps = allEpisodes(w).filter(x => x.e.tags.includes(id));
   const nIdeas = ideaCount(w, id);
   const nameKey = isChar ? 'name' : 'title';
@@ -2418,7 +2669,7 @@ function renderTagItem(wid, id, kind){
     </div>`,
     bodyText:it.body, bodyPh:isChar ? 'メモ（自由に）：ほかの人物との関係、場面での動き、決めかねていることなど' : 'メモ（自由に）：設定の中身',
     menuExtra:isChar ? [] : [{ label:'💡 ネタ帳へ移す（場面のかけら・テーマなど）', fn:() => moveToIdeas(w, it) }],
-    foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
+    foot:`<button class="fbtn" id="seeEps">${I.page}登場話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeRel">${I.rel}関係 ${relsOf(w).filter(r => r.a === id || r.b === id).length}</button>` : ''}${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
   bindSymbar(body);
   profBlock(w, it, isChar ? 'chars' : 'world', document.getElementById('prof'));
   selectAllIfNew(isChar ? ttl : body);
@@ -2441,7 +2692,7 @@ function renderTagItem(wid, id, kind){
   const pickEps = () => sheet(`「${nm()}」が出る話（いくつでも）`, w.chapters.flatMap(c => [{ head:c.title },
     ...c.episodes.map(e => ({ stay:true, get:() => ({ html:chkHtml(e.tags.includes(id), '', e.title) }), fn:() => { rec('ept:' + id); const k = e.tags.indexOf(id); if (k >= 0) e.tags.splice(k, 1); else e.tags.push(id); touch(w); save(); updEps(); } }))]),
     '押すたびに付ける・はずすが切り替わります。', { q:'' });
-  const updEps = () => { const n = allEpisodes(w).filter(x => x.e.tags.includes(id)).length; const b = document.getElementById('seeEps'); if (b) b.innerHTML = `${I.page}登場する話 ${n}`; };
+  const updEps = () => { const n = allEpisodes(w).filter(x => x.e.tags.includes(id)).length; const b = document.getElementById('seeEps'); if (b) b.innerHTML = `${I.page}登場話 ${n}`; };
   document.getElementById('seeEps').onclick = () => {
     const now_ = allEpisodes(w).filter(x => x.e.tags.includes(id));
     if (!now_.length){ pickEps(); return; }
@@ -2460,6 +2711,13 @@ function renderTagItem(wid, id, kind){
     if (!xs.length){ pickW(); return; }
     sheet(`「${cName(it)}」が出てくる世界観`, [...xs.map(x => ({ html:`${dotHtml(tagOf(w, x.id))}<span>${esc(xName(x))}</span>`, fn:() => { editFrom = { id:x.id, back:`#/c/${wid}/${id}` }; go(`#/x/${wid}/${x.id}`); } })),
       { keep:true, label:'＋ 世界観に付ける・はずす', fn:pickW }]); };   // ← で人物の画面へ戻る
+  const sr = document.getElementById('seeRel');
+  if (sr) sr.onclick = () => { const mine = relsOf(w).filter(r => (r.a === id || r.b === id) && charOf(w, r.a) && charOf(w, r.b));
+    if (!mine.length){ relNew(w, it); return; }
+    sheet(`「${cName(it)}」の関係`, [...mine.map(r => { const o = charOf(w, r.a === id ? r.b : r.a), ar = r.dir === 'one' ? (r.a === id ? '→' : '←') : '⟷';
+      return { html:`<span style="color:${r.color || 'var(--ink)'};font-weight:700">${ar} ${esc(r.label || '（名前なし）')}</span><span>${esc(cName(o))}</span>`, fn:() => relEdit(w, r) }; }),
+      { keep:true, label:'＋ 関係を作る', fn:() => relNew(w, it) },
+      { keep:true, label:'相関図で見る', fn:() => { relBack = `#/c/${wid}/${id}`; go(`#/r/${wid}`); } }]); };
   twoTap(del, () => { rec(); removeTag(w, id); save(); go(`#/w/${wid}/${backTab}`); });
 }
 
@@ -2516,7 +2774,7 @@ function moveToWorld(w, it){
 /* v32：部品「空は残さない」：ネタ・世界観の項目・人物の画面から出たとき、中身が空（空白だけも）なら自動で消す（Keep と同じ）。
    ほかの話やネタにつながっている物は消さない。↶・お知らせの「元に戻す」で戻せる */
 const blank = t => !String(t || '').replace(/[\s　]/g, '');
-function linkedTo(w, id){ return allEpisodes(w).some(x => x.e.tags.includes(id)) || w.ideas.some(i => i.tags.includes(id)) || w.worldItems.some(x => (x.tags || []).includes(id)); }
+function linkedTo(w, id){ return relsOf(w).some(r => r.a === id || r.b === id) || allEpisodes(w).some(x => x.e.tags.includes(id)) || w.ideas.some(i => i.tags.includes(id)) || w.worldItems.some(x => (x.tags || []).includes(id)); }
 function isEmpty(w, k, it){
   if (k === 'ideas') return blank(it.text) && !it.epIds.length;
   const noProf = !profOf(it).some(p => !blank(p[1]));
@@ -2554,6 +2812,7 @@ function route(keep){
   else if (p[0] === 'c' && p[2]) renderTagItem(p[1], p[2], 'c');
   else if (p[0] === 'x' && p[2]) renderTagItem(p[1], p[2], 'x');
   else if (p[0] === 'i' && p[2]) renderIdea(p[1], p[2], caret);
+  else if (p[0] === 'r' && p[1]) renderRel(p[1]);
   else renderHome();
   window.scrollTo(0, same ? sy : (p[0] === 'w' && listScroll[h]) || 0);   // v28：話から一覧へ戻ると、さっき見ていた所から
   if (same && taTop != null){ const t2 = document.getElementById('body'); if (t2) t2.scrollTop = taTop; }   // v28：↶ で本文が先頭に飛ばない
@@ -2624,7 +2883,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v39';
+const ROOM_VER = 'v40';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -2633,6 +2892,9 @@ async function addCheckRoom(){
   ['アルス','ベルナ','カイル','ディーナ','エルザ','ファルコ','ハルト','イリス','ジーク','ミナ'].forEach(n =>
     w.characters.push({ id:uid(), name:n, role:'確かめ用の人物', color:'', body:'確かめ用の人物です。', prof:[] }));
   w.characters[0].prof = [['年齢', '17'], ['性別', '男'], ['身長', '168'], ['性格', 'まっすぐで、困っている人を放っておけない。']];
+  w.characters.slice(0, 5).forEach((c, k) => { c.folder = k < 3 ? '主人公陣営' : '敵対陣営'; });
+  const C = w.characters; w.rels = [{ id:uid(), a:C[0].id, b:C[1].id, label:'幼なじみ', dir:'both', color:relAuto('幼なじみ') },
+    { id:uid(), a:C[2].id, b:C[1].id, label:'片思い', dir:'one', color:relAuto('片思い') }, { id:uid(), a:C[0].id, b:C[3].id, label:'ライバル', dir:'both', color:'' }];
   ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名、組織','組織'][k], color:'', body:'確かめ用の世界観の項目です。', prof:[], tags:k === 0 ? w.characters.slice(0, 5).map(c => c.id) : [] }));
   ['港町で休む話', '第1話の冒頭を雨にする', '魔女の名前を決める'].forEach(t => w.ideas.push({ id:uid(), text:t, tags:[w.characters[0].id], used:false, epIds:[], createdAt:now(), folder:'' }));
   /* v38 の確かめ用：1行だけの長いネタ・使ったネタ・空のネタ・フォルダに入ったネタ */
@@ -2642,27 +2904,31 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑤・5分）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑥・5分）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
 ここは確かめ用です。ジヘッドさんの作品で直接試してもかまいません（↶ で戻せます）。
 
-① 人物に「プロフィール」（Nola の登場人物の項目と同じ）
-　人物タブ →「アルス」を開く。色・フォルダのボタンの下に「▾ プロフィール 4」があり、年齢・性別・身長・性格の欄が並んでいます。
-　右の「＋ 欄を足す」→ 名前（誕生日・血液型・口調・生い立ち など）を押すと、すぐ欄が出ます。「完了」で閉じて字を打ちます。字を書いた欄は窓の中で薄くなり、押してもしまえません（押し間違い防ぎ）。
+① 相関図を開く
+　人物タブ → いちばん下の帯の「相関図」。アルス・ベルナ・カイルの関係が、もう3つ入れてあります。囲みは人物のフォルダ（主人公陣営など）、線の真ん中が関係の名前です。
 
-② 欄はたためる
-　「▾ プロフィール 4」を押す → 1行に「年齢 17　性別 男 …」とまとまり、下のメモが広くなります。もう一度押すと開きます（次に開いたときも、たたんだまま）。
+② 関係を作る
+　右下の ＋ →「ディーナ」→「エルザ」→「いとこ」→「⟷ おたがい」。図に2人と線が出ます。
+　片思いのように一方だけのときは、向きで「→」を選ぶと矢印が片方だけになります。
 
-③ 自分の欄の名前を作る
-　「＋ 欄を足す」→ いちばん下の「＋ 新しい欄の名前を作る」→ 例「好きな食べ物」。この作品のほかの人物の「＋ 欄を足す」にも出るようになります。
+③ 動かす・直す
+　丸を指でつかんで動かせます（動かさずに離すと、その人の窓）。線の真ん中の名前を押すと、名前・向き・色を変える・消す。
+　左下の －／＋ で図の大きさ。上の「一覧」に切り替えると、関係が1行ずつ並びます。
 
-④ 空の欄は残らない
-　欄を足して何も書かずに ← で戻り、もう一度開くと、その欄は消えています。
+④ 人物の画面からも
+　人物タブで「アルス」を開く → いちばん下の「関係 2」→ アルスの関係と「＋ 関係を作る」「相関図で見る」。
 
-⑤ 世界観には「くわしい設定」（人物のプロフィールと同じ形）
-　世界観タブ →「王都」を開く →「＋ 欄を足す」に 時代・法律・政治・経済・軍事・宗教・歴史・言語・自然環境・生活環境・その他。
-　書いた中身は、上の 🔍（作品の中をさがす）・一覧の「さがす」・書く画面の「資料」でも出ます。
+⑤ プロフィールがいつも並ぶ
+　どの人物を開いても「年齢・性別・誕生日・身長・性格・見た目」の欄が並びます（書かなくても並んだまま）。
+　並べる欄は「＋ 欄を足す」→ いちばん下の「☆ どの人物にもいつも出す欄を選ぶ」で変えられます（この作品の全部）。
+
+⑥ 図に置く人
+　相関図の右上の ⋮ →「人物を図に置く・外す」。関係が無い人も図に置けます（猫などの見本のように）。「並べ直す」で、フォルダごとに並べ直します（↶ で戻せます）。
 
 この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 
