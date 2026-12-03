@@ -2780,7 +2780,7 @@ function renderRel(wid){
       <span class="status" id="status"></span>${undoBtns()}
       <button class="ibtn" id="rmenu" aria-label="メニュー">${I.menu}</button>
     </header>
-    <nav class="rseg"><button data-v="map" class="${view === 'map' ? 'on' : ''}">図</button><button data-v="list" class="${view === 'list' ? 'on' : ''}">一覧（${relsOf(w).length}）</button></nav></div>
+    <nav class="rseg"><button data-v="map" class="${view === 'map' ? 'on' : ''}">図</button><button data-v="list" class="${view === 'list' ? 'on' : ''}">関係の一覧（${relsOf(w).length}）</button></nav></div>
     <main id="rpane"></main>`;
   bindUndo();
   document.getElementById('back').onclick = () => { flushSave(); const b = relBack || `#/w/${wid}/chars`; relBack = null; go(b); };
@@ -2802,8 +2802,8 @@ function relMap(w, pane){
   if (changed) save();
   P = relPosOf(w);
   let C = cellsOf(w, ids);
-  const cols = Math.max(3, ...Object.values(C).map(v => v[0] + 1)), rows = Math.max(4, ...Object.values(C).map(v => v[1] + 2));
-  const W = RM * 2 + cols * RG, H = RM * 2 + rows * RGY;
+  const cols = Math.max(3, ...Object.values(C).map(v => v[0] + 1)), rows = Math.max(4, ...Object.values(C).map(v => v[1] + 3));
+  const W = RM * 2 + cols * RG, H = RM * 2 + rows * RGY + 90;   // 下は2行あけ、左下の －／＋ の分も空ける（丸が隠れていた、と使う人役2人）
   /* v43.2：初めは画面の幅に合わせる（左上に小さく寄っていた、と使う人役）。－／＋で変えたらそれを覚える */
   let z; try { z = +localStorage.getItem(RZ_KEY); } catch { z = 0; } if (!z) z = Math.max(0.85, Math.min(1, (innerWidth - 8) / W)); z = Math.min(1.4, Math.max(0.5, z));
   pane.innerHTML = shown.length ? `<div class="rmap" id="rmap"><div class="rsize" style="width:${W * z}px;height:${H * z}px"><div class="rcan" id="rcan" style="width:${W}px;height:${H}px;transform:scale(${z})"></div></div></div>
@@ -2824,7 +2824,15 @@ function relMap(w, pane){
     const geo = R.map((x, i) => { const k = Math.min(2, R.slice(0, i).filter(y => rHit(x, y)).length), ins = 4 + k * 5;
       const [ax, ay] = pxOf(x.c1, x.r1), [bx, by] = pxOf(x.c2, x.r2); return { x, x1:ax - RG / 2 + ins, y1:ay - RGY / 2 + ins, x2:bx + RG / 2 - ins, y2:by + RGY / 2 - ins }; });
     const nodesP = shown.map(c => [c.id, P[c.id]]);
-    const defLabs = geo.map(({ x, x1, y1 }) => [x1, y1 - 16, x1 + 24 + (x.g.name || '（名前なし）').length * 16 + 14, y1 + 16]);   // 囲みの名前のいつもの場所（左上）は、線の名前でふさがない
+    /* 囲みの名前の札：上の左 → 上の右 → 下の左 → 下の右 の順に、ほかの囲みの名前とぶつからない所へ（先に決めて、線の名前がよける）（細い囲みでも「…」で切らない。図の右はしまで） */
+    const gLabs = [], ov = (L, o) => L[0] < o[2] && o[0] < L[2] && L[1] < o[3] && o[1] < L[3];
+    const boxes = geo.map(({ x, x1, y1, x2, y2 }) => { const nm = x.g.name || '（名前なし）', lw = Math.min(nm.length * 16 + 14, W - 12);
+      const cands = [[x1 + 12, y1], [x2 - 12 - lw, y1], [x1 + 12, y2], [x2 - 12 - lw, y2]].map(([lx, ly]) => { const l = Math.max(4, Math.min(lx, W - 6 - lw)); return [l, ly - 13, l + lw, ly + 13]; });
+      const score = L => gLabs.filter(o => ov(L, o)).length * 3;   // 線の名前では動かさない（囲みの名前があちこちへ飛んだ、と使う人役2人）。線の名前のほうが左上をよける
+      let L = cands[0]; for (const c of cands){ if (score(c) < score(L)) L = c; if (!score(c)){ L = c; break; } } gLabs.push(L);
+      const jn = dragId && join && join.has(x.g.id) && !x.g.members.includes(dragId);
+      return `<div class="rbox${jn ? ' join' : ''}" style="left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px;--c:${x.g.color || 'var(--sub)'}"><span style="left:${L[0] - x1}px;top:${L[1] - y1}px;max-width:${lw}px">${esc(nm)}</span></div>`; }).join('');
+    const defLabs = gLabs.map(L => [L[0] - 4, L[1] - 4, L[2] + 4, L[3] + 4]);   // 囲みの名前は、線の名前でふさがない
     /* 線：同じ2人の間に何本もあるときは並べてずらす（好き／気になる）。v45：ほかの人の丸の上を通るときは、丸をよけて曲げる */
     const pair = {}; relsOf(w).forEach(r => { if (!idset.has(r.a) || !idset.has(r.b)) return; const k = [r.a, r.b].sort().join('|'); (pair[k] = pair[k] || []).push(r); });
     let svg = '', labels = ''; const placed = [], relLabs = [];
@@ -2845,23 +2853,16 @@ function relMap(w, pane){
       /* 札は丸・ほかの札から いちばん離れた所へ（丸が大きくなって、札が人の名前を隠していた）。線の上の何か所と、線の両わきを試す */
       const side0 = rs.length > 1 && !bend ? (k - (rs.length - 1) / 2) * 2 * 30 * sgn : 0, hw = (r.label || '（名前なし）').length * 8 + 14;
       let lx = 0, ly = 0, best = -1e9;
-      for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) for (const sd of [side0, side0 + 26, side0 - 26, side0 + 48, side0 - 48]){
+      for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) for (const sd of [side0, side0 + 26, side0 - 26, side0 + 48, side0 - 48, side0 + 72, side0 - 72, side0 + 96, side0 - 96]){
         const p = qpt(S, Q, E, t), tx = p[0] + nx * sd, ty = p[1] + ny * sd;
-        const onDef = defLabs.some(o => tx - hw < o[2] && o[0] < tx + hw && ty - 16 < o[3] && o[1] < ty + 16) || tx - hw < 0 || tx + hw > W;
-        const cl = Math.min(...nodesP.map(e => Math.hypot(e[1][0] - tx, e[1][1] - ty) - 34), ...placed.map(q => Math.hypot((q[0] - tx) * 0.6, q[1] - ty) - 8), 99) - Math.abs(sd) * 0.15 - (onDef ? 30 : 0);
+        const onDef = defLabs.some(o => tx - hw < o[2] && o[0] < tx + hw && ty - 16 < o[3] && o[1] < ty + 16) || tx - hw < 0 || tx + hw > W || ty < 18 || ty > H - 18;   // 図の外（上・下）も、あとで寄せると囲みの名前にかぶった
+        const cl = Math.min(...nodesP.map(e => Math.hypot(e[1][0] - tx, e[1][1] - ty) - 34), ...placed.map(q => Math.hypot((q[0] - tx) * 0.6, q[1] - ty) - 8), 99) - Math.abs(sd) * 0.15 - (onDef ? 80 : 0);
         if (cl > best + 0.5){ best = cl; lx = tx; ly = ty; } if (cl > 40 && sd === side0) break;
       }
+      lx = Math.max(hw + 4, Math.min(W - hw - 4, lx)); ly = Math.max(16, ly);   // 図の外で切れない（並べ直しのあと「片思い」が左はしで切れた）
       placed.push([lx, ly]); relLabs.push([lx - hw, ly - 16, lx + hw, ly + 16]);
       labels += `<button class="rlab" data-rel="${r.id}" style="left:${lx}px;top:${ly}px;--c:${col}">${esc(r.label || '（名前なし）')}</button>`;
     }));
-    /* 囲みの名前の札：上の左 → 上の右 → 下の左 → 下の右 の順に、線の名前・ほかの囲みの名前とぶつからない所へ（細い囲みでも「…」で切らない。図の右はしまで） */
-    const gLabs = [], ov = (L, o) => L[0] < o[2] && o[0] < L[2] && L[1] < o[3] && o[1] < L[3];
-    const boxes = geo.map(({ x, x1, y1, x2, y2 }) => { const nm = x.g.name || '（名前なし）', lw = Math.min(nm.length * 16 + 14, W - 12);
-      const cands = [[x1 + 12, y1], [x2 - 12 - lw, y1], [x1 + 12, y2], [x2 - 12 - lw, y2]].map(([lx, ly]) => { const l = Math.max(4, Math.min(lx, W - 6 - lw)); return [l, ly - 13, l + lw, ly + 13]; });
-      const score = L => relLabs.filter(o => ov(L, o)).length * 2 + gLabs.filter(o => ov(L, o)).length * 3;
-      let L = cands[0]; for (const c of cands){ if (score(c) < score(L)) L = c; if (!score(c)){ L = c; break; } } gLabs.push(L);
-      const jn = dragId && join && join.has(x.g.id) && !x.g.members.includes(dragId);
-      return `<div class="rbox${jn ? ' join' : ''}" style="left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px;--c:${x.g.color || 'var(--sub)'}"><span style="left:${L[0] - x1}px;top:${L[1] - y1}px;max-width:${lw}px">${esc(nm)}</span></div>`; }).join('');
     if (!can.querySelector('.rnode')){ can.innerHTML = '<div id="rlinks"></div>' + shown.map(c => relNodeHtml(c, P[c.id])).join(''); can.querySelectorAll('.rnode').forEach(bindNode); }
     /* v43.2：線と札だけ描き直す（丸まで作り直すと、指でつかんでいる丸が入れ替わって動かなかった・押しても何も起きなかった） */
     can.querySelector('#rlinks').innerHTML = boxes + `<svg class="rsvg" width="${W}" height="${H}">${svg}</svg>` + labels;
@@ -2872,7 +2873,8 @@ function relMap(w, pane){
   const bindNode = el => {
     const id = el.dataset.id; let sx, sy, ox, oy, moved = false, down = false, join = new Set(), bumped = false, start = null;
     const setCell = v => { C[id] = v; P[id] = pxOf(...v); el.style.left = P[id][0] + 'px'; el.style.top = P[id][1] + 'px'; };
-    el.addEventListener('pointerdown', e => { down = true; moved = false; bumped = false; join = new Set(); sx = e.clientX; sy = e.clientY; [ox, oy] = P[id]; start = C[id]; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerdown', e => { document.querySelectorAll('.toast').forEach(t => t.remove());   // 古いお知らせを残さない（Keep と同じ・使う人役2人）
+      down = true; moved = false; bumped = false; join = new Set(); sx = e.clientX; sy = e.clientY; [ox, oy] = P[id]; start = C[id]; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => { if (!down) return; const dx = (e.clientX - sx) / z, dy = (e.clientY - sy) / z;
       if (!moved && Math.hypot(dx, dy) < 8) return; if (!moved){ moved = true; rec(); el.classList.add('drag'); }
       const t = cellOf([ox + dx, oy + dy]); t[0] = Math.min(t[0], cols - 1); t[1] = Math.min(t[1], rows - 1);   // 図の外へは出さない（下はいつも1行あいている）
@@ -2886,10 +2888,14 @@ function relMap(w, pane){
       if (!bumped){ bumped = true; toast('ほかの囲みや丸にぶつかるので、そこへは動かせません'); }
     });
     const up = () => { if (!down) return; down = false; el.classList.remove('drag'); if (!moved) return;
-      if (start && start[0] === C[id][0] && start[1] === C[id][1]){ route(true); return; }
-      const gs = groupsOf(w).filter(g => join.has(g.id) && !g.members.includes(id)); gs.forEach(g => g.members.push(id));
+      const gs = groupsOf(w).filter(g => join.has(g.id) && !g.members.includes(id));
+      if (start && start[0] === C[id][0] && start[1] === C[id][1] && !gs.length){ route(true); if (bumped) toast('ほかの囲みや丸にぶつかるので、そこへは置けません'); return; }   // 使う人役2人：止まった理由が出なかった
+      /* 入っている囲みが、動かした丸について広がったか（使う人役2人：外へ出したつもりが囲みが広がり、びっくりした） */
+      const before = relRects(w, { ...C, [id]:start }), grew = relRects(w, C).filter(x => x.ms.has(id) && !gs.some(g => g.id === x.g.id)).filter(x => { const b = before.find(y => y.g.id === x.g.id); return b && (x.c1 < b.c1 || x.c2 > b.c2 || x.r1 < b.r1 || x.r2 > b.r2); });
+      gs.forEach(g => g.members.push(id));
       touch(w); save(); route(true);
-      if (gs.length) toast(`「${gs.map(g => g.name || '名前なし').join('」「')}」に入れました`, true); };
+      if (gs.length) toast(`「${gs.map(g => g.name || '名前なし').join('」「')}」に入れました`, true);
+      else if (grew.length) toast(`「${grew.map(x => x.g.name || '名前なし').join('」「')}」が広がりました（出すのは 丸を押す→囲み）`); };
     el.addEventListener('click', () => { if (!moved) relNodeSheet(w, charOf(w, id)); });   // 押しただけなら人の窓（click で開く：pointerup で開くと、続く click で窓がすぐ閉じた）
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   };
@@ -2978,11 +2984,11 @@ function relNodeSheet(w, c){
   const mine = relsOf(w).filter(r => (r.a === c.id || r.b === c.id) && charOf(w, r.a) && charOf(w, r.b));
   const gs = groupsOf(w).filter(g => g.members.includes(c.id));
   sheet(cName(c), [
+    /* v45：入る囲み（いくつでも）。いつもいちばん上（関係の数で行の位置がずれて、押し間違えた、と使う人役） */
+    { html:`<span>囲み：</span><span style="font-weight:700">${gs.length ? gs.map(g => `<span style="color:${g.color || 'var(--sub)'}">${esc(g.name || '名前なし')}</span>`).join('・') : 'なし'}</span><span style="margin-left:auto">▾</span>`, fn:() => relGroupPick(w, c) },
     { label:`＋ ${cName(c)} と誰かの関係を作る`, fn:() => relNew(w, c) },
     ...mine.map(r => { const A = charOf(w, r.a), B = charOf(w, r.b), ar = r.dir === 'one' ? '→' : '⟷';   // v44.1：「← 片思い カイル」では誰から誰か分からなかった → 「カイル → 片思い → ベルナ」
       return { html:`<span>${esc(cName(A))}</span><span style="color:${r.color || 'var(--ink)'};font-weight:700">${ar} ${esc(r.label || '（名前なし）')} ${ar}</span><span>${esc(cName(B))}</span>`, fn:() => relEdit(w, r) }; }),
-    /* v45：入る囲み（いくつでも） */
-    { html:`<span>囲み：</span><span style="font-weight:700">${gs.length ? gs.map(g => `<span style="color:${g.color || 'var(--sub)'}">${esc(g.name || '名前なし')}</span>`).join('・') : 'なし'}</span><span style="margin-left:auto">▾</span>`, fn:() => relGroupPick(w, c) },
     { label:'人物を開く', fn:() => { editFrom = { id:c.id, back:`#/r/${w.id}` }; go(`#/c/${w.id}/${c.id}`); } },
     mine.length ? null : { label:'図から外す（人物は消えません）', fn:() => { rec(); delete relPosOf(w)[c.id]; relRe(w); } },
   ], mine.length ? '丸は指でつかんで動かせます。' : '丸は指でつかんで動かせます。関係が無い人は、図から外せます。', null, '閉じる');
@@ -3001,7 +3007,7 @@ function relGroupPick(w, c){
   sheet(`${cName(c)} が入る囲み（いくつでも）`, [
     ...groupsOf(w).map(g => ({ stay:true, get:() => ({ html:chkHtml(g.members.includes(c.id), gDot(g), g.name || '名前なし') }),
       fn:() => { rec(); const k = g.members.indexOf(c.id); if (k >= 0) g.members.splice(k, 1); else g.members.push(c.id); relFix(w, c.id); touch(w); save(); } })),
-    { keep:true, label:'＋ 新しい囲みを作る', fn:() => relGroupNew(w, g => { g.members.push(c.id); relFix(w, c.id); touch(w); save(); route(true); toast(`「${g.name}」を作って、${cName(c)} を入れました`, true); }) },
+    { keep:true, label:'＋ 新しい囲みを作る', fn:() => relGroupNew(w, g => { g.members.push(c.id); relFix(w, c.id); touch(w); save(); route(true); toast(`「${g.name}」を作りました`, true); }) },
   ], groupsOf(w).length ? '押すたびに入れる・出すが切り替わります。囲みは中の人に合わせて自動で広がります。' : 'まだ囲みがありません。「＋ 新しい囲みを作る」から。', { q:'' }, null, () => route(true));
 }
 function relGroupMembers(w, g){
@@ -3030,7 +3036,7 @@ function relMenu(w){
       ...groupsOf(w).map(g => ({ html:`${gDot(g)}<span>${esc(g.name || '名前なし')}</span><span style="margin-left:auto;color:var(--sub)">${g.members.filter(m => charOf(w, m)).length}人</span>`, fn:() => relGroupEdit(w, g) })),
       { keep:true, label:'＋ 新しい囲みを作る', fn:() => relGroupNew(w) }],
       'フォルダとは別です。1人がいくつの囲みにも入れます。図の丸を囲みの中へ動かしても入れられます。', null, '閉じる') },
-    { label:'並べ直す（囲みごとに自動で）', fn:() => { rec(); relLayout(w, relShown(w).map(c => c.id)); relRe(w); toast('並べ直しました', true); } },
+    { label:'並べ直す（囲みごとに自動で・↶ で戻せます）', fn:() => { rec(); relLayout(w, relShown(w).map(c => c.id)); relRe(w); toast('並べ直しました', true); } },
     { label:'線の色の見本', fn:() => sheet('線の色の見本（関係の名前から自動で。あとで変えられます）', [['#e6789f', '恋人・好き・片思い・気になる・憧れ'], ['#e2572b', '敵・対立'], ['#e3a21a', '家族・兄弟・親子・いとこ'], ['#4f9a3a', '友達・幼なじみ'], ['#3a6fd0', '仲間・師弟・主従'], ['#3fa7b0', '元恋人・破局'], ['', 'そのほか（墨）']].map(([c, t]) => ({ html:`<span class="dot" style="${c ? `background:${c}` : 'background:var(--ink)'}"></span><span>${t}</span>`, fn:() => {} })), null, null, '閉じる') },
   ], '丸の色は人物の色です。囲みは中の人に合わせて自動で広がります（手では動かしません）。', null, '閉じる');
 }
