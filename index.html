@@ -17,11 +17,16 @@
   --sans:system-ui,-apple-system,"Noto Sans JP","Hiragino Sans",sans-serif;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root:not([data-theme="light"]):not([data-theme="sepia"]){
     --bg:#1c1b19; --paper:#24231f; --ink:#e8e4da; --sub:#9b968a; --line:#36342f;
     --accent:#e08a74; --accent-soft:#3a2924; --warn:#e3a35e; --warn-soft:#3a2e20; --danger:#ff7b6b;
     --head:#141311; --head-ink:#e8e4da; --snack:#8a3b2e;
   }
+}
+:root[data-theme="sepia"]{   /* v44：セピア（Nola の表示モード・目が疲れにくい紙の色） */
+    --bg:#ece0c6; --paper:#f5ead3; --ink:#3a2e20; --sub:#64543c; --line:#d8c6a2;
+    --accent:#8a3b2e; --accent-soft:#ead3c2; --warn:#9a5418; --warn-soft:#f1dcbd; --danger:#b03020;
+    --head:#5a4630; --head-ink:#f5ead3; --snack:#f2b6a2;
 }
 :root[data-theme="dark"]{
     --bg:#1c1b19; --paper:#24231f; --ink:#e8e4da; --sub:#9b968a; --line:#36342f;
@@ -220,8 +225,8 @@ main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env
 .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--sub);flex:none;display:grid;place-items:center}.radio.on{border-color:var(--accent)}.radio.on::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--accent)}
 :root[data-theme="dark"] .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 :root[data-theme="dark"] .cmark[style*="--c"] svg{filter:drop-shadow(0 0 .6px rgba(255,255,255,.8))}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cmark[style*="--c"] svg{filter:drop-shadow(0 0 .6px rgba(255,255,255,.8))}}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sepia"]) .cmark[style*="--c"] svg{filter:drop-shadow(0 0 .6px rgba(255,255,255,.8))}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sepia"]) .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}}
 /* v28：行の札は枠なし・すき間小さく（たくさん見える）。はみ出たら右はしに「＋N」 */
 .row .m .tag{border:0;background:none;padding:0;gap:3px;font-size:12px}
 .row .m{gap:4px 10px;position:relative}
@@ -236,7 +241,7 @@ main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env
 /* 窓が開いているときのお知らせは上に（窓の中の文字に重ねない） */
 body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 :root[data-theme="dark"] .chk{border-color:var(--sub)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chk{border-color:var(--sub)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sepia"]) .chk{border-color:var(--sub)}}
 .chk:not(.on){color:transparent}   /* v28：暗い画面で、付いていないチェックにも ✓ が見えていた */
 .toast.snack{white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
@@ -1128,7 +1133,7 @@ function applyPrefs(){
   const dark = prefs.theme === 'dark' || (prefs.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#141311' : '#3b3a36');
 }
-const THEMES = [['auto','スマホに合わせる'],['light','明るい（紙の色）'],['dark','暗い（夜向け）']];
+const THEMES = [['auto','スマホに合わせる'],['light','明るい（紙の色）'],['sepia','セピア（古い紙の色）'],['dark','暗い（夜向け）']];
 function themeSheet(){
   sheet('画面の明るさ', THEMES.map(([v, l]) => ({ radio:true, label:l, on:prefs.theme === v, fn:() => { prefs.theme = v; savePrefs(); toast(`画面の明るさ：${l}`); } })), 'この端末だけの設定です。');
 }
@@ -1140,7 +1145,10 @@ function fontSheet(after){
 }
 function helpSheet(){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v36）</h3><div class="help">
+  bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v44）</h3><div class="help">
+    <b>相関図（人物タブの下の「相関図」）</b><br>丸は指でつかんで動かす・押すとその人の窓。線の真ん中の名前を押すと 名前・向き・色・消す。⋮ で 人物を置く・外す・並べ直す・色の見本<br><br>
+    <b>プロット・年表（あらすじタブの上）</b><br>カードは長押しでつかんで動かす（書いているときは下の「⇅ ほかの段へ移す」でも）。年表の列の名前を押すと 名前・左右・消す、行の ⋮ で 上下・消す<br><br>
+    <b>話の右上の ⋮</b><br>🕘 前の版を見る・戻す／✓ 見直し（字下げ・かっこ・！？）<br><br>
     <b>本文の画面の下</b><br>
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
     ・ルビ：ふりがなを付けたい文字を選んで押すと「｜漢字《》」の形になり、《》の中にふりがなを打てます（なろう・カクヨムの書き方）。選ばずに押したときは、漢字を打ってから<b>もう一度「ルビ」</b>で《》の中へ飛びます<br>
@@ -2759,6 +2767,7 @@ function relMap(w, pane){
       const ts = rs.length > 1 ? [0.3 + 0.4 * k / (rs.length - 1), 0.5, 0.38, 0.62] : [0.5, 0.38, 0.62, 0.28, 0.72];   // 同じ2人に2本あるときは札をずらして重ねない
       /* 2本並ぶときは、札を線の外側へ */
       if (rs.length > 1){ const side = (k - (rs.length - 1) / 2) * 2 * 36 * sgn; lx = x1 + (x2 - x1) * ts[0] - uy * side; ly = y1 + (y2 - y1) * ts[0] + ux * side; } else for (const t of ts){ const tx = x1 + (x2 - x1) * t, ty = y1 + (y2 - y1) * t; if (nodesP.every(q => Math.hypot(q[0] - tx, q[1] - ty) > 52)){ lx = tx; ly = ty; break; } }
+      if (rs.length === 1 && Math.hypot(x2 - x1, y2 - y1) < 90){ let px = -uy, py = ux; if (py > 0.01 || (Math.abs(py) <= 0.01 && px < 0)){ px = -px; py = -py; } lx += px * 24; ly += py * 24; }   // 短い線は札で線が隠れるので、線の上（縦の線なら右）へ
       labels += `<button class="rlab" data-rel="${r.id}" style="left:${lx}px;top:${ly}px;--c:${r.color || 'var(--ink)'}">${esc(r.label || '（名前なし）')}${r.dir === 'one' ? '' : ''}</button>`;
     }));
     const nodes = shown.map(c => { const [x, y] = P[c.id], col = c.color || fCol(w, c.folder) || 'var(--sub)', nm = cName(c);
@@ -2869,6 +2878,7 @@ function relMenu(w){
       get:() => ({ html:chkHtml(on(c), `<span class="dot" style="${dotStyle(c.color)}"></span>`, cName(c)), off:relsOf(w).some(r => r.a === c.id || r.b === c.id) }),
       fn:() => { rec(); if (P[c.id]) delete P[c.id]; else relPlace(w, c); touch(w); save(); } }))]), '関係がある人は外せません（薄い札）。', { q:'' }, null, () => route(true)) },
     { label:'並べ直す（フォルダごとに自動で）', fn:() => { rec(); relLayout(w, relShown(w).map(c => c.id)); relRe(w); toast('並べ直しました', true); } },
+    { label:'線の色の見本', fn:() => sheet('線の色の見本（関係の名前から自動で。あとで変えられます）', [['#e6789f', '恋人・好き・片思い・憧れ'], ['#e2572b', '敵・対立'], ['#e3a21a', '家族・兄弟・親子・いとこ'], ['#4f9a3a', '友達・幼なじみ'], ['#3a6fd0', '仲間・師弟・主従'], ['#3fa7b0', '元恋人・破局'], ['', 'そのほか（墨）']].map(([c, t]) => ({ html:`<span class="dot" style="${c ? `background:${c}` : 'background:var(--ink)'}"></span><span>${t}</span>`, fn:() => {} })), null, null, '閉じる') },
     { label:'囲みの色・名前（＝人物のフォルダ）', fn:() => toast('囲みは人物のフォルダです。名前・順番は「人物」タブの下の「フォルダ編集」で変えられます') },
   ], '囲みは人物のフォルダ、丸の色は人物の色です。', null, '閉じる');
 }
