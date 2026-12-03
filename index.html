@@ -1200,7 +1200,7 @@ function helpSheet(){
 
 /* ===== v28：部品「気になる」🐞（⋮ から。今の画面の名前が自動で入り、一言打つだけでこの端末にたまる。一覧をコピーしてClaudeに貼れる）
    形は仮（ポケカの🐞をこの回は見られなかったため、よくある「不具合メモ」の形：画面名・時刻・一言・一覧をコピー）。原稿のデータとは別（バックアップに入らない） */
-const APP_VER = 'v36';
+const APP_VER = 'v45';
 const BUG_KEY = 'kobo-kininaru';
 function bugList(){ try { return JSON.parse(localStorage.getItem(BUG_KEY) || '[]'); } catch { return []; } }
 function bugSave(l){ try { localStorage.setItem(BUG_KEY, JSON.stringify(l)); return true; } catch { return false; } }
@@ -2856,8 +2856,8 @@ function relMap(w, pane){
       for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) for (const sd of [side0, side0 + 26, side0 - 26, side0 + 48, side0 - 48, side0 + 72, side0 - 72, side0 + 96, side0 - 96]){
         const p = qpt(S, Q, E, t), tx = p[0] + nx * sd, ty = p[1] + ny * sd;
         const onDef = defLabs.some(o => tx - hw < o[2] && o[0] < tx + hw && ty - 16 < o[3] && o[1] < ty + 16) || tx - hw < 0 || tx + hw > W || ty < 18 || ty > H - 18;   // 図の外（上・下）も、あとで寄せると囲みの名前にかぶった
-        const cl = Math.min(...nodesP.map(e => Math.hypot(e[1][0] - tx, e[1][1] - ty) - 34), ...placed.map(q => Math.hypot((q[0] - tx) * 0.6, q[1] - ty) - 8), 99) - Math.abs(sd) * 0.15 - (onDef ? 80 : 0);
-        if (cl > best + 0.5){ best = cl; lx = tx; ly = ty; } if (cl > 40 && sd === side0) break;
+        const cl = Math.min(...nodesP.map(e => Math.hypot(Math.max(0, Math.abs(e[1][0] - tx) - hw), Math.max(0, Math.abs(e[1][1] - ty) - 15)) - 36), ...placed.map(q => Math.hypot((q[0] - tx) * 0.6, q[1] - ty) - 8), 99) - Math.abs(sd) * 0.25 - (onDef ? 80 : 0);   // 線から離れすぎると、どの線の名前か分からない（使う人役）   // 丸との間は札の四角で測る（札の幅も見る）
+        if (cl > best + 0.5){ best = cl; lx = tx; ly = ty; } if (cl > 6 && sd === side0) break;
       }
       lx = Math.max(hw + 4, Math.min(W - hw - 4, lx)); ly = Math.max(16, ly);   // 図の外で切れない（並べ直しのあと「片思い」が左はしで切れた）
       placed.push([lx, ly]); relLabs.push([lx - hw, ly - 16, lx + hw, ly + 16]);
@@ -2891,7 +2891,7 @@ function relMap(w, pane){
       const gs = groupsOf(w).filter(g => join.has(g.id) && !g.members.includes(id));
       if (start && start[0] === C[id][0] && start[1] === C[id][1] && !gs.length){ route(true); if (bumped) toast('ほかの囲みや丸にぶつかるので、そこへは置けません'); return; }   // 使う人役2人：止まった理由が出なかった
       /* 入っている囲みが、動かした丸について広がったか（使う人役2人：外へ出したつもりが囲みが広がり、びっくりした） */
-      const before = relRects(w, { ...C, [id]:start }), grew = relRects(w, C).filter(x => x.ms.has(id) && !gs.some(g => g.id === x.g.id)).filter(x => { const b = before.find(y => y.g.id === x.g.id); return b && (x.c1 < b.c1 || x.c2 > b.c2 || x.r1 < b.r1 || x.r2 > b.r2); });
+      const before = relRects(w, { ...C, [id]:start }), grew = relRects(w, C).filter(x => x.ms.has(id) && x.ms.size > 1 && !gs.some(g => g.id === x.g.id)).filter(x => { const b = before.find(y => y.g.id === x.g.id); return b && (x.c1 < b.c1 || x.c2 > b.c2 || x.r1 < b.r1 || x.r2 > b.r2); });
       gs.forEach(g => g.members.push(id));
       touch(w); save(); route(true);
       if (gs.length) toast(`「${gs.map(g => g.name || '名前なし').join('」「')}」に入れました`, true);
