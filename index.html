@@ -191,6 +191,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet.chipmode h4{display:block}
 .sheet.chipmode button:not(.keep){display:inline-flex;width:auto;max-width:calc(50% - 8px);margin:4px;padding:0 12px 0 10px;height:40px;gap:6px;border:1px solid var(--line);border-radius:20px;font-size:15px;vertical-align:top;background:var(--paper)}
 .sheet.chipmode button:not(.keep) .chk{display:none}
+.sheet.chipmode button[hidden],.sheet.chipmode h4[hidden]{display:none!important}   /* v38.4：札の窓で「さがす」に打っても札が隠れなかった（札の display が hidden に勝っていた）。使う人役：見つからないのに一覧が全部出て、作るボタンが7回なぞった先 */
 .sheet.chipmode button:not(.keep) .chk ~ span:last-child{max-width:6.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet.chipmode button:not(.keep):has(.chk.on){background:var(--accent);border-color:var(--accent);color:#fff;font-weight:400}
 .sheet.chipmode button:not(.keep):has(.chk.on) .dot{box-shadow:0 0 0 2px #fff}
@@ -1948,7 +1949,9 @@ function folderSheet(w, k, it, after, row){
   if (row){ row.classList.add('editing'); requestAnimationFrame(() => {   // 何を動かすか見えるように、行を光らせて窓の上に見せる（下の方の行は、すき間を足して送る）
     const sh = document.querySelector('.sheet-bg .sheet'); if (!sh) return;
     const over = row.getBoundingClientRect().bottom - (innerHeight - sh.getBoundingClientRect().height) + 12;
-    if (over > 0){ const pad = document.createElement('div'); pad.className = 'scrollpad'; pad.style.height = over + 'px'; $app.appendChild(pad); window.scrollBy(0, over); } }); }
+    if (over > 0){ const pad = document.createElement('div'); pad.className = 'scrollpad'; pad.style.height = over + 'px'; $app.appendChild(pad); window.scrollBy(0, over); }
+    /* v38.4：送っても行が窓の上に重なるとき（一覧が短い・さがした後など）、光らせた行が窓の選ぶ物を隠していた（使う人役）→ 行は窓の後ろへ（題に名前が出ている） */
+    setTimeout(() => { const s2 = document.querySelector('.sheet-bg .sheet'); if (s2 && row.isConnected && row.getBoundingClientRect().bottom > s2.getBoundingClientRect().top + 2) row.classList.remove('editing'); }, 350); }); }
   sheet(`${row ? '移動' : 'フォルダ'}：${k === 'chars' ? cName(it) : k === 'world' ? xName(it) : 'このネタ'}`, [
     ...w.folders[k].map(f => ({ radio:true, label:f, on:fOf(w, k, it) === f, fn:() => { rec('fd:' + it.id); it.folder = f; touch(w); save(); after(); } })),
     { radio:true, label:'フォルダなし', on:!fOf(w, k, it), fn:() => { rec('fd:' + it.id); it.folder = ''; touch(w); save(); after(); } },
