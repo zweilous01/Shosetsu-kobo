@@ -2766,7 +2766,8 @@ function relMap(w, pane){
       const nodesP = shown.map(c => P[c.id]); let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
       const ts = rs.length > 1 ? [0.3 + 0.4 * k / (rs.length - 1), 0.5, 0.38, 0.62] : [0.5, 0.38, 0.62, 0.28, 0.72];   // 同じ2人に2本あるときは札をずらして重ねない
       /* 2本並ぶときは、札を線の外側へ */
-      if (rs.length > 1){ const side = (k - (rs.length - 1) / 2) * 2 * 36 * sgn; lx = x1 + (x2 - x1) * ts[0] - uy * side; ly = y1 + (y2 - y1) * ts[0] + ux * side; } else for (const t of ts){ const tx = x1 + (x2 - x1) * t, ty = y1 + (y2 - y1) * t; if (nodesP.every(q => Math.hypot(q[0] - tx, q[1] - ty) > 52)){ lx = tx; ly = ty; break; } }
+      if (rs.length > 1){ const side = (k - (rs.length - 1) / 2) * 2 * 36 * sgn; const others = shown.filter(c => c.id !== r.a && c.id !== r.b).map(c => P[c.id]);
+        for (const t of [0.5, 0.36, 0.64, 0.26, 0.74]){ lx = x1 + (x2 - x1) * t - uy * side; ly = y1 + (y2 - y1) * t + ux * side; if (others.every(q => Math.hypot(q[0] - lx, q[1] - ly) > 58)) break; } } else for (const t of ts){ const tx = x1 + (x2 - x1) * t, ty = y1 + (y2 - y1) * t; if (nodesP.every(q => Math.hypot(q[0] - tx, q[1] - ty) > 52)){ lx = tx; ly = ty; break; } }
       if (rs.length === 1 && Math.hypot(x2 - x1, y2 - y1) < 90){ let px = -uy, py = ux; if (py > 0.01 || (Math.abs(py) <= 0.01 && px < 0)){ px = -px; py = -py; } lx += px * 24; ly += py * 24; }   // 短い線は札で線が隠れるので、線の上（縦の線なら右）へ
       labels += `<button class="rlab" data-rel="${r.id}" style="left:${lx}px;top:${ly}px;--c:${r.color || 'var(--ink)'}">${esc(r.label || '（名前なし）')}${r.dir === 'one' ? '' : ''}</button>`;
     }));
@@ -2865,8 +2866,8 @@ function relNodeSheet(w, c){
   const mine = relsOf(w).filter(r => (r.a === c.id || r.b === c.id) && charOf(w, r.a) && charOf(w, r.b));
   sheet(cName(c), [
     { label:`＋ ${cName(c)} と誰かの関係を作る`, fn:() => relNew(w, c) },
-    ...mine.map(r => { const o = charOf(w, r.a === c.id ? r.b : r.a); const ar = r.dir === 'one' ? (r.a === c.id ? '→' : '←') : '⟷';
-      return { html:`<span style="color:${r.color || 'var(--ink)'};font-weight:700">${ar} ${esc(r.label || '（名前なし）')}</span><span>${esc(cName(o))}</span>`, fn:() => relEdit(w, r) }; }),
+    ...mine.map(r => { const o = charOf(w, r.a === c.id ? r.b : r.a); const A = charOf(w, r.a), B = charOf(w, r.b), ar = r.dir === 'one' ? '→' : '⟷';   // v44.1：「← 片思い カイル」では誰から誰か分からなかった → 「カイル → 片思い → ベルナ」
+      return { html:`<span>${esc(cName(A))}</span><span style="color:${r.color || 'var(--ink)'};font-weight:700">${ar} ${esc(r.label || '（名前なし）')} ${ar}</span><span>${esc(cName(B))}</span>`, fn:() => relEdit(w, r) }; }),
     { label:'人物を開く', fn:() => { editFrom = { id:c.id, back:`#/r/${w.id}` }; go(`#/c/${w.id}/${c.id}`); } },
     mine.length ? null : { label:'図から外す（人物は消えません）', fn:() => { rec(); delete relPosOf(w)[c.id]; relRe(w); } },
   ], mine.length ? '丸は指でつかんで動かせます。' : '丸は指でつかんで動かせます。関係が無い人は、図から外せます。', null, '閉じる');
@@ -2878,7 +2879,7 @@ function relMenu(w){
       get:() => ({ html:chkHtml(on(c), `<span class="dot" style="${dotStyle(c.color)}"></span>`, cName(c)), off:relsOf(w).some(r => r.a === c.id || r.b === c.id) }),
       fn:() => { rec(); if (P[c.id]) delete P[c.id]; else relPlace(w, c); touch(w); save(); } }))]), '関係がある人は外せません（薄い札）。', { q:'' }, null, () => route(true)) },
     { label:'並べ直す（フォルダごとに自動で）', fn:() => { rec(); relLayout(w, relShown(w).map(c => c.id)); relRe(w); toast('並べ直しました', true); } },
-    { label:'線の色の見本', fn:() => sheet('線の色の見本（関係の名前から自動で。あとで変えられます）', [['#e6789f', '恋人・好き・片思い・憧れ'], ['#e2572b', '敵・対立'], ['#e3a21a', '家族・兄弟・親子・いとこ'], ['#4f9a3a', '友達・幼なじみ'], ['#3a6fd0', '仲間・師弟・主従'], ['#3fa7b0', '元恋人・破局'], ['', 'そのほか（墨）']].map(([c, t]) => ({ html:`<span class="dot" style="${c ? `background:${c}` : 'background:var(--ink)'}"></span><span>${t}</span>`, fn:() => {} })), null, null, '閉じる') },
+    { label:'線の色の見本', fn:() => sheet('線の色の見本（関係の名前から自動で。あとで変えられます）', [['#e6789f', '恋人・好き・片思い・気になる・憧れ'], ['#e2572b', '敵・対立'], ['#e3a21a', '家族・兄弟・親子・いとこ'], ['#4f9a3a', '友達・幼なじみ'], ['#3a6fd0', '仲間・師弟・主従'], ['#3fa7b0', '元恋人・破局'], ['', 'そのほか（墨）']].map(([c, t]) => ({ html:`<span class="dot" style="${c ? `background:${c}` : 'background:var(--ink)'}"></span><span>${t}</span>`, fn:() => {} })), null, null, '閉じる') },
     { label:'囲みの色・名前（＝人物のフォルダ）', fn:() => toast('囲みは人物のフォルダです。名前・順番は「人物」タブの下の「フォルダ編集」で変えられます') },
   ], '囲みは人物のフォルダ、丸の色は人物の色です。', null, '閉じる');
 }
@@ -2950,8 +2951,8 @@ function renderTagItem(wid, id, kind){
   const sr = document.getElementById('seeRel');
   if (sr) sr.onclick = () => { const mine = relsOf(w).filter(r => (r.a === id || r.b === id) && charOf(w, r.a) && charOf(w, r.b));
     if (!mine.length){ relNew(w, it); return; }
-    sheet(`「${cName(it)}」の関係`, [...mine.map(r => { const o = charOf(w, r.a === id ? r.b : r.a), ar = r.dir === 'one' ? (r.a === id ? '→' : '←') : '⟷';
-      return { html:`<span style="color:${r.color || 'var(--ink)'};font-weight:700">${ar} ${esc(r.label || '（名前なし）')}</span><span>${esc(cName(o))}</span>`, fn:() => relEdit(w, r) }; }),
+    sheet(`「${cName(it)}」の関係`, [...mine.map(r => { const A = charOf(w, r.a), B = charOf(w, r.b), ar = r.dir === 'one' ? '→' : '⟷';
+      return { html:`<span>${esc(cName(A))}</span><span style="color:${r.color || 'var(--ink)'};font-weight:700">${ar} ${esc(r.label || '（名前なし）')} ${ar}</span><span>${esc(cName(B))}</span>`, fn:() => relEdit(w, r) }; }),
       { keep:true, label:'＋ 関係を作る', fn:() => relNew(w, it) },
       { keep:true, label:'相関図で見る', fn:() => { relBack = `#/c/${wid}/${id}`; go(`#/r/${wid}`); } }]); };
   twoTap(del, () => { rec(); removeTag(w, id); save(); go(`#/w/${wid}/${backTab}`); });
