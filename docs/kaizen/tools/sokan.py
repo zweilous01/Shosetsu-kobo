@@ -11,7 +11,7 @@
 import asyncio, sys, os, json
 from playwright.async_api import async_playwright
 
-HTML = open(sys.argv[1] if len(sys.argv) > 1 else 'index.html', encoding='utf-8').read()
+HTML = open(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith('.html') else 'index.html', encoding='utf-8').read() if os.path.exists(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith('.html') else 'index.html') else ''
 OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/sokan'
 os.makedirs(OUT, exist_ok=True)
 
@@ -65,7 +65,8 @@ def data(kind):
 
 MEASURE = r"""(()=>{
  const R=e=>e.getBoundingClientRect(), ov=(a,b,m=0)=>a.left<b.right-m&&b.left<a.right-m&&a.top<b.bottom-m&&b.top<a.bottom-m;
- const labs=[...document.querySelectorAll('.rlab')], nodes=[...document.querySelectorAll('.rnode .rc')], names=[...document.querySelectorAll('.rbox>span')], boxes=[...document.querySelectorAll('.rbox')];
+ const labs=[...document.querySelectorAll('.rlab')], nodes=[...document.querySelectorAll('.rnode .rc')], names=[...document.querySelectorAll('.rgname')];
+ const gps=[...document.querySelectorAll('.rgp')].map(el=>{const n=el.getTotalLength(),m=el.getScreenCTM(),pts=[];for(let i=0;i<=200;i++){const p=el.getPointAtLength(n*i/200);pts.push([p.x*m.a+m.e,p.y*m.d+m.f])}return {pts}});
  const segs=[...document.querySelectorAll('.rsvg [data-rel]')].map(el=>{const n=el.getTotalLength(),m=el.getScreenCTM(),pts=[];for(let i=0;i<=40;i++){const p=el.getPointAtLength(n*i/40);pts.push([p.x*m.a+m.e,p.y*m.d+m.f])}return {rel:el.dataset.rel,a:el.dataset.a,b:el.dataset.b,pts}});
  const out={'札×札':[],'札×丸':[],'札×名':[],'札×枠':[],'札×線':[],'線×丸':[],'線×名':[],'遠い札':[]};
  const T=e=>e.textContent.trim().slice(0,6);
@@ -73,8 +74,7 @@ MEASURE = r"""(()=>{
   labs.slice(i+1).forEach(m=>{if(ov(a,R(m),1))out['札×札'].push(T(l)+'/'+T(m))});
   nodes.forEach(n=>{const b=R(n),cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2,r=b.width/2,dx=Math.max(a.left-cx,0,cx-a.right),dy=Math.max(a.top-cy,0,cy-a.bottom);if(Math.hypot(dx,dy)<r-1)out['札×丸'].push(T(l)+'/'+T(n))});
   names.forEach(n=>{if(ov(a,R(n),1))out['札×名'].push(T(l)+'/'+T(n))});
-  boxes.forEach(bx=>{const b=R(bx);const edges=[[b.left,b.top,b.right,b.top+2],[b.left,b.bottom-2,b.right,b.bottom],[b.left,b.top,b.left+2,b.bottom],[b.right-2,b.top,b.right,b.bottom]];
-   if(edges.some(e=>a.left<e[2]-1&&e[0]<a.right-1&&a.top<e[3]-1&&e[1]<a.bottom-1))out['札×枠'].push(T(l)+'/'+T(bx.querySelector('span')||bx))});
+  gps.forEach(g=>{if(g.pts.some(p=>p[0]>a.left+2&&p[0]<a.right-2&&p[1]>a.top+2&&p[1]<a.bottom-2))out['札×枠'].push(T(l))});
   segs.forEach(s=>{if(s.rel!==l.dataset.rel&&s.pts.some(p=>p[0]>a.left+2&&p[0]<a.right-2&&p[1]>a.top+2&&p[1]<a.bottom-2))out['札×線'].push(T(l))});
   const own=segs.filter(s=>s.rel===l.dataset.rel).flatMap(s=>s.pts);
   if(own.length){const d=Math.min(...own.map(p=>Math.hypot(Math.max(a.left-p[0],0,p[0]-a.right),Math.max(a.top-p[1],0,p[1]-a.bottom))));if(d>14&&!l.dataset.lead)out['遠い札'].push(T(l)+' '+Math.round(d)+'px')}
@@ -82,7 +82,7 @@ MEASURE = r"""(()=>{
  const nodeById={};document.querySelectorAll('.rnode').forEach(n=>nodeById[n.dataset.id]=R(n.querySelector('.rc')));
  segs.forEach(s=>{Object.entries(nodeById).forEach(([id,b])=>{if(id===s.a||id===s.b)return;const cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2,r=b.width/2;if(s.pts.some(p=>Math.hypot(p[0]-cx,p[1]-cy)<r+8))out['線×丸'].push(s.rel)});
   names.forEach(n=>{const b=R(n);if(s.pts.some(p=>p[0]>b.left&&p[0]<b.right&&p[1]>b.top&&p[1]<b.bottom))out['線×名'].push(s.rel+'/'+T(n))})});
- const small=[...document.querySelectorAll('.rlab,.rnode b,.rbox>span')].map(e=>parseFloat(getComputedStyle(e).fontSize)*(R(e).width/(e.offsetWidth||1))).filter(f=>f<12.5).length;
+ const small=[...document.querySelectorAll('.rlab,.rnode b,.rgname')].map(e=>parseFloat(getComputedStyle(e).fontSize)*(R(e).width/(e.offsetWidth||1))).filter(f=>f<12.5).length;
  out['見た目12.5px未満の字']=small; out['横はみ出し']=document.documentElement.scrollWidth>innerWidth;
  return out})()"""
 
@@ -124,4 +124,4 @@ async def main():
     await br.close()
   print('合計（明るい）', total)
 
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

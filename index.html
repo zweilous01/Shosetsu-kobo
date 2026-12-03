@@ -317,6 +317,10 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .rnode.dim{opacity:.25}.rlab.dim{opacity:.18}.rnode.sel .rc{box-shadow:0 0 0 5px var(--ink);border-width:4px}
 .rmap.view .rnode,.rmap.view .rnode .rc{touch-action:auto}
 .rmodeb{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}.rmodeb.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rgp{fill:color-mix(in srgb,var(--c) 9%,transparent);stroke:var(--c);stroke-width:2}.rgp.join{stroke-width:4;stroke-dasharray:8 6;fill:color-mix(in srgb,var(--c) 20%,transparent)}.rgp.on{fill:color-mix(in srgb,var(--c) 30%,transparent);stroke-width:3}.rgp.off{opacity:.35}
+.rgname{position:absolute;background:var(--paper);color:var(--c);font-size:16px;font-weight:800;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:26px;height:26px;z-index:1;border-radius:6px}.rmap.view .rgname{pointer-events:none}
+.rgrid path{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4;fill:none}.rhd{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--paper);border:3px solid var(--c);z-index:3;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}.rmap.shape .rcan{touch-action:none}.rmap.shape .rnode{opacity:.75}
+.rseg2{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:none}.rseg2 button{height:40px;padding:0 12px;font-size:15px;font-weight:700}.rseg2 button.on{background:var(--ink);color:var(--paper)}
 .rbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(0,0,0,.08)}.rbar .rhint{flex:1;min-width:0;font-size:14px;line-height:1.4;color:var(--ink)}.rbar .rhint.on{font-weight:700}.rbar>button{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);font-size:20px;background:var(--paper)}
 .rpanel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(0,0,0,.12);max-height:42vh;overflow:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}.rpanel .rph{display:flex;align-items:center;gap:8px;padding:4px 16px 6px}.rpanel .rph b{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpanel .rprow{display:flex;gap:6px;align-items:center;width:100%;text-align:left;padding:10px 16px;font-size:15px;min-height:44px;border-top:1px solid var(--line)}
 .rlab{position:absolute;transform:translate(-50%,-50%);background:var(--c);color:var(--paper);border:2px solid var(--paper);font-size:16px;font-weight:700;padding:0 10px;line-height:24px;height:28px;border-radius:14px;white-space:nowrap;z-index:2}
@@ -2689,7 +2693,7 @@ const relArrow = r => r.dir === 'one' ? '→' : '⟷';
 const RZ_KEY = 'kobo-relzoom', RV_KEY = 'kobo-relview';
 let relScroll = {}, relBack = null;
 /* v46：相関図は「見る」と「作る」に分ける（ジヘッドさん「使いづらいし見づらい」2026-12-03）。見る＝動かない・全員が画面の幅に入る・丸を押すとその人の関係。作る＝丸→丸→関係の札の3回・丸を動かす */
-let relMode = 'view', relSel = null, relFocus = null;   // relBack：人物の画面から開いたら ← でそこへ
+let relMode = 'view', relSel = null, relFocus = null, relShapeG = null, relShapeMode = 'add';   // relShapeG：形を変えている囲み（v48）   // relBack：人物の画面から開いたら ← でそこへ
 function relShown(w){
   const ids = new Set(Object.keys(relPosOf(w)));
   relsOf(w).forEach(r => { ids.add(r.a); ids.add(r.b); });
@@ -2706,13 +2710,56 @@ const cellOf = p => [Math.max(0, Math.round((p[0] - RM - RG / 2) / RG)), Math.ma
 const pxOf = (c, r) => [RM + c * RG + RG / 2, RM + r * RGY + RGY / 2];
 const groupsOf = w => Array.isArray(w.relGroups) ? w.relGroups : (w.relGroups = []);
 const cellsOf = (w, ids) => { const P = relPosOf(w), C = {}; ids.forEach(id => { if (P[id]) C[id] = cellOf(P[id]); }); return C; };
-/* 囲みの四角（マスの範囲）。join＝その人が仮に入る囲み（動かしている途中） */
+/* 囲みの四角（マスの範囲）。join＝その人が仮に入る囲み（動かしている途中）
+   v48：囲みの形は「マスの集まり」。g.cells（["列,行", ...]）があればその形（ジヘッドさんがなぞって足す・消した形）、無ければ今までどおり中の人をぴったり包む四角（古いデータ・バックアップもそのまま） */
+const ck = (c, r) => c + ',' + r, cp = k => k.split(',').map(Number);
+function relShape(g, C, ms){
+  const S = new Set();
+  if (Array.isArray(g.cells) && g.cells.length){ g.cells.forEach(k => S.add(k)); ms.forEach(m => S.add(ck(...C[m]))); }
+  else { const cs = [...ms].map(m => C[m]), c1 = Math.min(...cs.map(x => x[0])), c2 = Math.max(...cs.map(x => x[0])), r1 = Math.min(...cs.map(x => x[1])), r2 = Math.max(...cs.map(x => x[1]));
+    for (let c = c1; c <= c2; c++) for (let r = r1; r <= r2; r++) S.add(ck(c, r)); }
+  return S;
+}
 function relRects(w, C, id, join, leave){
   return groupsOf(w).map(g => { const ms = new Set(g.members.filter(m => C[m])); if (id && join && join.has(g.id) && C[id]) ms.add(id); if (id && leave && leave.has(g.id)) ms.delete(id); if (!ms.size) return null;
-    const cs = [...ms].map(m => C[m]); return { g, ms, c1:Math.min(...cs.map(x => x[0])), c2:Math.max(...cs.map(x => x[0])), r1:Math.min(...cs.map(x => x[1])), r2:Math.max(...cs.map(x => x[1])) }; }).filter(Boolean);
+    const cells = relShape(g, C, ms), cs = [...cells].map(cp);
+    return { g, ms, cells, c1:Math.min(...cs.map(x => x[0])), c2:Math.max(...cs.map(x => x[0])), r1:Math.min(...cs.map(x => x[1])), r2:Math.max(...cs.map(x => x[1])) }; }).filter(Boolean);
 }
-const rIn = (x, c, r) => c >= x.c1 && c <= x.c2 && r >= x.r1 && r <= x.r2;
-const rHit = (x, y) => x.c1 <= y.c2 && y.c1 <= x.c2 && x.r1 <= y.r2 && y.r1 <= x.r2;
+const rIn = (x, c, r) => x.cells.has(ck(c, r));
+const rHit = (x, y) => { for (const k of x.cells) if (y.cells.has(k)) return true; return false; };
+/* v48：なぞった形の囲みを、中の人に合わせて直す：入った人のマスは足して、いちばん近いマスまでつなぐ（1マスずつ伸びる）。入っていない人の丸があるマスは外す */
+function relShapeFix(w, C){
+  groupsOf(w).forEach(g => { if (!Array.isArray(g.cells) || !g.cells.length) return;
+    const S = new Set(g.cells), mem = new Set(g.members);
+    g.members.filter(m => C[m]).forEach(m => { const [c, r] = C[m]; if (S.has(ck(c, r))) return;
+      let best = null; S.forEach(k => { const [a, b] = cp(k), d = Math.abs(a - c) + Math.abs(b - r); if (!best || d < best[2]) best = [a, b, d]; });
+      if (best){ let [a, b] = best; while (a !== c){ a += Math.sign(c - a); S.add(ck(a, b)); } while (b !== r){ b += Math.sign(r - b); S.add(ck(a, b)); } }
+      S.add(ck(c, r)); });
+    Object.entries(C).forEach(([id, v]) => { if (!mem.has(id)) S.delete(ck(...v)); });
+    g.cells = [...S];
+  });
+}
+/* v48：形の線（マスの集まりのふち）を、内側へ ins だけ寄せた角の丸い線にする */
+function relOutline(S, ins){
+  const E = new Map(), add = (a, b) => { const k = a.join(','); (E.get(k) || E.set(k, []).get(k)).push(b); };
+  S.forEach(k => { const [c, r] = cp(k), x0 = RM + c * RG, x1 = x0 + RG, y0 = RM + r * RGY, y1 = y0 + RGY;
+    if (!S.has(ck(c, r - 1))) add([x0, y0], [x1, y0]); if (!S.has(ck(c + 1, r))) add([x1, y0], [x1, y1]);
+    if (!S.has(ck(c, r + 1))) add([x1, y1], [x0, y1]); if (!S.has(ck(c - 1, r))) add([x0, y1], [x0, y0]); });
+  const loops = [];
+  while (E.size){ const [k0] = E.keys(); let cur = k0.split(',').map(Number); const pts = [cur];
+    for (let n = 0; n < 4000; n++){ const k = cur.join(','), nx = E.get(k); if (!nx || !nx.length) break; const b = nx.shift(); if (!nx.length) E.delete(k); cur = b; if (b.join(',') === k0) break; pts.push(b); }
+    const P = pts.filter((p, i) => { const a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length]; return !((a[0] === p[0] && p[0] === b[0]) || (a[1] === p[1] && p[1] === b[1])); });
+    if (P.length < 4) continue;
+    const Q = P.map((p, i) => { const a = P[(i - 1 + P.length) % P.length], b = P[(i + 1) % P.length];
+      const d1 = [Math.sign(p[0] - a[0]), Math.sign(p[1] - a[1])], d2 = [Math.sign(b[0] - p[0]), Math.sign(b[1] - p[1])];
+      return [p[0] + ins * (-d1[1] - d2[1]), p[1] + ins * (d1[0] + d2[0])]; });
+    loops.push(Q); }
+  const path = loops.map(Q => Q.map((p, i) => { const a = Q[(i - 1 + Q.length) % Q.length], b = Q[(i + 1) % Q.length];
+    const la = Math.hypot(p[0] - a[0], p[1] - a[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), rr = Math.min(14, la / 2, lb / 2);
+    const s = [p[0] + (a[0] - p[0]) / la * rr, p[1] + (a[1] - p[1]) / la * rr], e = [p[0] + (b[0] - p[0]) / lb * rr, p[1] + (b[1] - p[1]) / lb * rr];
+    return `${i ? 'L' : 'M'}${s[0]},${s[1]} Q${p[0]},${p[1]} ${e[0]},${e[1]}`; }).join(' ') + ' Z').join(' ');
+  return { path, loops };
+}
 function relOk(w, C, id, join, leave){
   const R = relRects(w, C, id, join, leave), seen = new Set();
   for (const k in C){ const v = C[k].join(','); if (seen.has(v)) return false; seen.add(v); }   // 同じマスに2人は置かない
@@ -2778,6 +2825,7 @@ function relLayout(w, ids){
   });
   const rest = ids.filter(id => !C[id]); const a0 = [0, relNextRow(C)]; rest.forEach(id => put(id, a0));
   w.relPos = {}; Object.entries(C).forEach(([id, v]) => { w.relPos[id] = pxOf(...v); });
+  groupsOf(w).forEach(g => { delete g.cells; });   // v48：並べ直すと、なぞった囲みの形は中の人をぴったり包む四角に戻る
 }
 /* 囲みの出し入れのあと：決まりが守れなくなったら、その人だけ近くの空いた所へ。それでもだめなら全部並べ直す */
 function relFix(w, id){
@@ -2795,7 +2843,7 @@ function renderRel(wid){
       <button class="ibtn" id="back" aria-label="戻る">${I.back}</button>
       <h1 style="font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">相関図</h1>
       <span class="status" id="status"></span>${undoBtns()}
-      ${view === 'map' && relShown(w).length ? `<button class="rmodeb${relMode === 'make' ? ' on' : ''}" id="rmode">${relMode === 'make' ? '✓ 完了' : '✎ 編集'}</button>` : ''}
+      ${view === 'map' && relShown(w).length ? `<button class="rmodeb${relMode === 'make' ? ' on' : ''}" id="rmode">${relMode === 'make' ? (relShapeG ? '✓ 形を決める' : '✓ 完了') : '✎ 編集'}</button>` : ''}
       <button class="ibtn" id="rmenu" aria-label="メニュー">${I.menu}</button>
     </header>
     <nav class="rseg"><button data-v="map" class="${view === 'map' ? 'on' : ''}">図</button><button data-v="list" class="${view === 'list' ? 'on' : ''}">関係の一覧（${relsOf(w).length}）</button></nav></div>
@@ -2803,7 +2851,7 @@ function renderRel(wid){
   bindUndo();
   document.getElementById('back').onclick = () => { flushSave(); const b = relBack || `#/w/${wid}/chars`; relBack = null; go(b); };
   document.getElementById('rmenu').onclick = () => relMenu(w);
-  const mb = document.getElementById('rmode'); if (mb) mb.onclick = () => { relMode = relMode === 'make' ? 'view' : 'make'; relSel = null; relFocus = null; route(true); };
+  const mb = document.getElementById('rmode'); if (mb) mb.onclick = () => { if (relShapeG){ relShapeG = null; route(true); toast('囲みの形を決めました'); return; } relMode = relMode === 'make' ? 'view' : 'make'; relSel = null; relFocus = null; route(true); };
   $app.querySelectorAll('.rseg [data-v]').forEach(b => b.onclick = () => { try { localStorage.setItem(RV_KEY, b.dataset.v); } catch {} renderRel(wid); });
   const pane = document.getElementById('rpane');
   if (view === 'list') relList(w, pane); else relMap(w, pane);
@@ -2825,6 +2873,7 @@ function relMap(w, pane){
   if (changed) save();
   P = relPosOf(w);
   let C = cellsOf(w, ids);
+  relShapeFix(w, C);   // v48：なぞった形を中の人に合わせる
   const cols = Math.max(3, ...Object.values(C).map(v => v[0] + 1)), rows = Math.max(4, ...Object.values(C).map(v => v[1] + 3));
   const W = RM * 2 + cols * RG, H = RM * 2 + rows * RGY + (relMode === 'make' ? 150 : 90) + (relFocus ? Math.round(innerHeight * 0.42) : 0);   // v46：下の帯・－＋・関係の一覧が いちばん下の丸を隠さないよう、その分あけてスクロールできる   // 下は2行あけ、左下の －／＋ の分も空ける（丸が隠れていた、と使う人役2人）
   /* v43.2：初めは画面の幅に合わせる（左上に小さく寄っていた、と使う人役）。－／＋で変えたらそれを覚える */
@@ -2833,7 +2882,8 @@ function relMap(w, pane){
   if (!make) z = Math.max(0.45, Math.min(1, (innerWidth - 8) / W));   // 見る：いつも全員が画面の幅に入る
   const HINT = '丸を2つ押す → 関係を作る。丸は指でつかんで動かす';   // v47：説明の窓と －／＋ が図の下の丸を隠していた → 下の帯1本に
   pane.innerHTML = shown.length ? `<div class="rmap${make ? '' : ' view'}" id="rmap"><div class="rsize" style="width:${W * z}px;height:${H * z}px"><div class="rcan" id="rcan" style="width:${W}px;height:${H}px;transform:scale(${z})"></div></div></div>
-    ${make ? `<div class="rbar"><div class="rhint" id="rhint">${HINT}</div><button id="rzo" aria-label="小さく">－</button><button id="rzi" aria-label="大きく">＋</button></div>` : '<div class="rpanel" id="rpanel" hidden></div>'}`
+    ${make && relShapeG && groupsOf(w).some(g => g.id === relShapeG) ? `<div class="rbar"><div class="rhint"><b>「${esc(groupsOf(w).find(g => g.id === relShapeG).name || '名前なし')}」の形</b><br>マスをなぞる・角の丸を引く</div><div class="rseg2"><button data-m="add" class="${relShapeMode === 'add' ? 'on' : ''}">＋ 足す</button><button data-m="cut" class="${relShapeMode === 'cut' ? 'on' : ''}">－ 消す</button></div></div>`
+    : make ? `<div class="rbar"><div class="rhint" id="rhint">${HINT}</div><button id="rzo" aria-label="小さく">－</button><button id="rzi" aria-label="大きく">＋</button></div>` : '<div class="rpanel" id="rpanel" hidden></div>'}`
     : `<div class="empty" style="padding:40px 24px;text-align:center;line-height:1.9">まだ関係がありません。<br>右下の ＋ で「誰と誰が、どんな関係か」を作ると、ここに図ができます。</div>
        <div style="text-align:center"><button class="pill" id="rAll" style="margin:auto">人物を全部 図に置く（${w.characters.length}人）</button></div>
        <button class="fab" id="rAdd" aria-label="関係を作る">＋</button>`;
@@ -2844,19 +2894,27 @@ function relMap(w, pane){
   const tp = document.querySelector('.top'); if (tp) map.style.top = Math.round(tp.getBoundingClientRect().bottom) + 'px';
   const draw = (dragId, join, leave) => {
     const idset = new Set(ids);
-    /* 囲み：中の人のマスをぴったり包む（手では動かさない）。同じマスを包む囲みは少しずつ内側へ */
+    /* 囲み：中の人のマス（なぞった形があればその形）を包む。同じマスを包む囲みは少しずつ内側へ。v48：形はマスの集まりの線（L字・凹も） */
     const R = relRects(w, C, dragId, join, leave);
-    const geo = R.map((x, i) => { const k = Math.min(2, R.slice(0, i).filter(y => rHit(x, y)).length), ins = 4 + k * 5;
-      const [ax, ay] = pxOf(x.c1, x.r1), [bx, by] = pxOf(x.c2, x.r2); return { x, x1:ax - RG / 2 + ins, y1:ay - RGY / 2 + ins, x2:bx + RG / 2 - ins, y2:by + RGY / 2 - ins }; });
+    const geo = R.map((x, i) => { const k = Math.min(2, R.slice(0, i).filter(y => rHit(x, y)).length), ins = 4 + k * 5, o = relOutline(x.cells, ins);
+      return { x, ins, path:o.path, loops:o.loops }; });
     const nodesP = shown.map(c => [c.id, P[c.id]]);
-    /* 囲みの名前の札：上の左 → 上の右 → 下の左 → 下の右 の順に、ほかの囲みの名前とぶつからない所へ（先に決めて、線の名前がよける）（細い囲みでも「…」で切らない。図の右はしまで） */
+    /* 囲みの名前の札：上の左 → 上の右 → 下の左 → 下の右 の順に、ほかの囲みの名前とぶつからない所へ（先に決めて、線の名前がよける）。v48：いちばん上の行・下の行のはしのマス */
     const gLabs = [], ov = (L, o) => L[0] < o[2] && o[0] < L[2] && L[1] < o[3] && o[1] < L[3];
-    const boxes = geo.map(({ x, x1, y1, x2, y2 }) => { const nm = x.g.name || '（名前なし）', lw = Math.min(nm.length * 16 + 14, W - 12);
-      const cands = [[x1 + 12, y1], [x2 - 12 - lw, y1], [x1 + 12, y2], [x2 - 12 - lw, y2]].map(([lx, ly]) => { const l = Math.max(4, Math.min(lx, W - 6 - lw)); return [l, ly - 13, l + lw, ly + 13]; });
+    const shapeOn = make && relShapeG;
+    let gsvg = '', gnames = '';
+    geo.forEach(({ x, ins, path }) => { const nm = x.g.name || '（名前なし）', lw = Math.min(nm.length * 16 + 14, W - 12);
+      const cs = [...x.cells].map(cp), top = cs.filter(v => v[1] === x.r1).map(v => v[0]), bot = cs.filter(v => v[1] === x.r2).map(v => v[0]);
+      const yT = RM + x.r1 * RGY + ins, yB = RM + (x.r2 + 1) * RGY - ins, xl = c => RM + c * RG + ins + 12, xr = c => RM + (c + 1) * RG - ins - 12 - lw;
+      const cands = [[xl(Math.min(...top)), yT], [xr(Math.max(...top)), yT], [xl(Math.min(...bot)), yB], [xr(Math.max(...bot)), yB]].map(([lx, ly]) => { const l = Math.max(4, Math.min(lx, W - 6 - lw)); return [l, ly - 13, l + lw, ly + 13]; });
       const score = L => gLabs.filter(o => ov(L, o)).length * 3;   // 線の名前では動かさない（囲みの名前があちこちへ飛んだ、と使う人役2人）。線の名前のほうが左上をよける
       let L = cands[0]; for (const c of cands){ if (score(c) < score(L)) L = c; if (!score(c)){ L = c; break; } } gLabs.push(L);
-      const jn = dragId && join && join.has(x.g.id) && !x.g.members.includes(dragId);
-      return `<div class="rbox${jn ? ' join' : ''}" style="left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px;--c:${x.g.color || 'var(--sub)'}"><span style="left:${L[0] - x1}px;top:${L[1] - y1}px;max-width:${lw}px">${esc(nm)}</span></div>`; }).join('');
+      const jn = dragId && join && join.has(x.g.id) && !x.g.members.includes(dragId), col = x.g.color || 'var(--sub)', sh = shapeOn === x.g.id;
+      gsvg += `<path class="rgp${jn ? ' join' : ''}${sh ? ' on' : ''}${shapeOn && !sh ? ' off' : ''}" d="${path}" style="--c:${col}" fill-rule="evenodd"/>`;
+      if (sh){ [[x.c1, x.r1, 0, 0], [x.c2, x.r1, 1, 0], [x.c1, x.r2, 0, 1], [x.c2, x.r2, 1, 1]].forEach(([c, r, ex, ey]) => {
+        gnames += `<span class="rhd" data-k="${c},${r}" style="left:${RM + (c + ex) * RG + (ex ? -ins : ins)}px;top:${RM + (r + ey) * RGY + (ey ? -ins : ins)}px;--c:${col}"></span>`; }); }
+      gnames += `<button class="rgname" data-g="${x.g.id}" style="left:${L[0]}px;top:${L[1]}px;max-width:${lw}px;--c:${col}"${make ? '' : ' tabindex="-1"'}>${esc(nm)}</button>`; });
+    const boxes = (shapeOn ? relGridSvg(W, H) : '') + `<svg class="rsvg" width="${W}" height="${H}">${gsvg}</svg>` + gnames;
     const defLabs = gLabs.map(L => [L[0] - 4, L[1] - 4, L[2] + 4, L[3] + 4]);   // 囲みの名前は、線の名前でふさがない
     /* v47：部品「札の置き場所」（ジヘッドさん「使って思ったけど、かなり情報がごちゃつく」2026-12-03 19:29）
        ①線を先に全部決める：同じ2人の間に何本もあるときは並べてずらす。ほかの人の丸・囲みの名前の上を通るときは、曲げてよける
@@ -2869,7 +2927,8 @@ function relMap(w, pane){
     const qpt = (S, Q, E, t) => [(1 - t) * (1 - t) * S[0] + 2 * (1 - t) * t * Q[0] + t * t * E[0], (1 - t) * (1 - t) * S[1] + 2 * (1 - t) * t * Q[1] + t * t * E[1]];
     const qtan = (S, Q, E, t) => { const x = 2 * (1 - t) * (Q[0] - S[0]) + 2 * t * (E[0] - Q[0]), y = 2 * (1 - t) * (Q[1] - S[1]) + 2 * t * (E[1] - Q[1]), d = Math.hypot(x, y) || 1; return [x / d, y / d]; };
     const nameBoxes = gLabs.map(L => [L[0] - 3, L[1] - 1, L[2] + 3, L[3] + 1]);
-    const edges = geo.flatMap(({ x1, y1, x2, y2 }) => [[x1 + 12, y1 - 2, x2 - 12, y1 + 2], [x1 + 12, y2 - 2, x2 - 12, y2 + 2], [x1 - 2, y1 + 12, x1 + 2, y2 - 12], [x2 - 2, y1 + 12, x2 + 2, y2 - 12]]);
+    const edges = geo.flatMap(({ loops }) => loops.flatMap(Q => Q.map((p, i) => { const q = Q[(i + 1) % Q.length], s = 12;   // 囲みの線（角の丸い所は除く）
+      return p[1] === q[1] ? [Math.min(p[0], q[0]) + s, p[1] - 2, Math.max(p[0], q[0]) - s, p[1] + 2] : [p[0] - 2, Math.min(p[1], q[1]) + s, p[0] + 2, Math.max(p[1], q[1]) - s]; })));
     const lines = [];
     Object.values(pair).forEach(rs => rs.forEach((r, k) => {
       const A = P[r.a], B = P[r.b], d = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / d, uy = (B[1] - A[1]) / d;
@@ -2929,6 +2988,7 @@ function relMap(w, pane){
     if (!can.querySelector('.rnode')){ can.innerHTML = '<div id="rlinks"></div>' + shown.map(c => relNodeHtml(c, P[c.id])).join(''); can.querySelectorAll('.rnode').forEach(bindNode); }
     /* v43.2：線と札だけ描き直す（丸まで作り直すと、指でつかんでいる丸が入れ替わって動かなかった・押しても何も起きなかった） */
     can.querySelector('#rlinks').innerHTML = boxes + `<svg class="rsvg" width="${W}" height="${H}">${svg}</svg>` + labels;
+    can.querySelectorAll('.rgname').forEach(b => b.onclick = e => { e.stopPropagation(); if (!make || relShapeG) return; const g = groupsOf(w).find(x => x.id === b.dataset.g); if (g) relGroupEdit(w, g); });
     can.querySelectorAll('.rlab').forEach(b => b.onclick = e => { e.stopPropagation(); const r = relsOf(w).find(x => x.id === b.dataset.rel); if (r) relEdit(w, r); });
     /* 選んだ人・その人の関係の相手だけ濃く */
     const near = relFocus ? new Set([relFocus, ...relsOf(w).filter(r => r.a === relFocus || r.b === relFocus).flatMap(r => [r.a, r.b])]) : null;
@@ -2954,13 +3014,14 @@ function relMap(w, pane){
     if (relSel === id){ relSel = null; draw(); hint(); relNodeSheet(w, charOf(w, id)); return; }
     const A = charOf(w, relSel), B = charOf(w, id); relSel = null; draw(); hint(); if (A && B) relLabelSheet(w, A, B, null);
   };
-  map.addEventListener('click', e => { if (e.target.closest('.rnode,.rlab')) return; if (relFocus || relSel){ const f = relFocus; relFocus = null; relSel = null; if (f) route(true); else { draw(); hint(); } } });
+  map.addEventListener('click', e => { if (relShapeG) return; if (e.target.closest('.rnode,.rlab,.rgname')) return; if (relFocus || relSel){ const f = relFocus; relFocus = null; relSel = null; if (f) route(true); else { draw(); hint(); } } });
   /* 人の丸は指でつかんで動かす。指についてマスからマスへ動き、離すとそのマスに決まる（動かさずに離すと、人の窓）。
      ぶつかる所（決まり①②が守れない所）へは動かない。入っていない囲みの中へ入れると、その囲みが光り、離すと入る */
   const bindNode = el => {
     const id = el.dataset.id; let sx, sy, ox, oy, moved = false, down = false, join = new Set(), leave = new Set(), bumped = false, start = null;
     const setCell = v => { C[id] = v; P[id] = pxOf(...v); el.style.left = P[id][0] + 'px'; el.style.top = P[id][1] + 'px'; };
-    el.addEventListener('pointerdown', e => { if (!make) return;   // 見る：動かない（押し間違いなし）
+    el.addEventListener('pointerdown', e => { if (!make || relShapeG) return;   // v48：形を変えている間は丸を動かさない
+        // 見る：動かない（押し間違いなし）
       document.querySelectorAll('.toast').forEach(t => t.remove());   // 古いお知らせを残さない（Keep と同じ・使う人役2人）
       down = true; moved = false; bumped = false; join = new Set(); leave = new Set(); sx = e.clientX; sy = e.clientY; [ox, oy] = P[id]; start = C[id]; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => { if (!down) return; const dx = (e.clientX - sx) / z, dy = (e.clientY - sy) / z;
@@ -2983,16 +3044,63 @@ function relMap(w, pane){
       touch(w); save(); route(true);
       const msg = [gs.length ? `「${gs.map(g => g.name || '名前なし').join('」「')}」に入れました` : '', out.length ? `「${out.map(g => g.name || '名前なし').join('」「')}」から出しました` : ''].filter(Boolean).join('・');
       if (msg) toast(msg, true); };
-    el.addEventListener('click', e => { e.stopPropagation(); if (!moved) tapNode(id); });   // 押しただけなら人の窓（click で開く：pointerup で開くと、続く click で窓がすぐ閉じた）
+    el.addEventListener('click', e => { e.stopPropagation(); if (!moved && !relShapeG) tapNode(id); });   // 押しただけなら人の窓（click で開く：pointerup で開くと、続く click で窓がすぐ閉じた）
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   };
+  /* v48：部品「囲みの形」（ジヘッドさんの決定 2026-12-03 17:59：アイビスペイントの選択ペン・選択消しゴムと同じ感覚）
+     編集で囲みの名前を押す →「形を変える」→ マスを指でなぞって 足す（塗る）／消す（下の帯で切り替え・初めは足す）。角の丸を引くと、その角まで四角く足す。
+     2本指でスクロール。ほかの人の丸があるマス・関係ない囲みのマスには広げない。中に人がいるマスは消さない。囲みが2つに分かれる消し方はしない */
+  if (make && relShapeG){ const g = groupsOf(w).find(x => x.id === relShapeG);
+    if (!g || !g.members.some(m => C[m])) relShapeG = null;
+    else {
+      if (!Array.isArray(g.cells) || !g.cells.length){ const x = relRects(w, C).find(y => y.g === g); g.cells = x ? [...x.cells] : []; }
+      map.classList.add('shape');
+      const maxC = Math.max(cols - 1, RCOLS - 1), maxR = rows - 1, N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      const others = () => relRects(w, C).filter(y => y.g !== g && ![...y.ms].some(m => g.members.includes(m)));
+      const nodeAt = k => Object.entries(C).find(([, v]) => ck(...v) === k);
+      const conn = S => { const [k0] = S, seen = new Set([k0]), q = [k0]; while (q.length){ const [c, r] = cp(q.pop()); N4.forEach(([dc, dr]) => { const k = ck(c + dc, r + dr); if (S.has(k) && !seen.has(k)){ seen.add(k); q.push(k); } }); } return seen.size === S.size; };
+      let msg = '', changed = false;
+      const tryCell = (c, r, mode) => { if (c < 0 || r < 0 || c > maxC || r > maxR) return false; const k = ck(c, r), S = new Set(g.cells);
+        if (mode === 'add'){ if (S.has(k) || !N4.some(([dc, dr]) => S.has(ck(c + dc, r + dr)))) return false;
+          const n = nodeAt(k); if (n && !g.members.includes(n[0])){ msg = 'ほかの人の丸があるマスには広げられません'; return false; }
+          if (others().some(y => y.cells.has(k))){ msg = '関係ない囲みとは重ねられません（同じ人が入っている囲みとだけ重なります）'; return false; }
+          S.add(k); }
+        else { if (!S.has(k)) return false; const n = nodeAt(k); if (n && g.members.includes(n[0])){ msg = '中に人がいるマスは消せません（人は丸を外へ動かすと出ます）'; return false; }
+          S.delete(k); if (!S.size || !conn(S)){ msg = '囲みが2つに分かれるので、そこは消せません'; return false; } }
+        if (!changed){ rec(); changed = true; } g.cells = [...S]; return true; };
+      const cellAt = e => { const b = can.getBoundingClientRect(); return cellOf([(e.clientX - b.left) / z, (e.clientY - b.top) / z]); };
+      const pts = new Map(); let painting = false, two = null, handle = null, last = '';
+      can.addEventListener('pointerdown', e => { if (e.target.closest('.rgname')) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (pts.size >= 2){ painting = false; handle = null; two = null; return; }
+        try { can.setPointerCapture(e.pointerId); } catch {} msg = ''; changed = false;
+        const hd = e.target.closest('.rhd'); if (hd){ handle = cp(hd.dataset.k); return; }
+        painting = true; const [c, r] = cellAt(e); last = ck(c, r); if (tryCell(c, r, relShapeMode)) draw(); });
+      can.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return;
+        if (pts.size >= 2){ const a = [...pts.values()], m0 = [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+          const b = [...pts.values()], m1 = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2]; map.scrollLeft -= m1[0] - m0[0]; map.scrollTop -= m1[1] - m0[1]; return; }
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (!painting) return; const [c, r] = cellAt(e), k = ck(c, r); if (k === last) return; last = k; if (tryCell(c, r, relShapeMode)) draw(); });
+      const end = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+        if (handle && e.type === 'pointerup'){ const [tc, tr] = cellAt(e), [hc, hr] = handle;
+          for (let n = 0; n < 40; n++){ let any = false;   // その角まで四角く足す（届く所から順に）
+            for (let c = Math.min(hc, tc); c <= Math.max(hc, tc); c++) for (let r = Math.min(hr, tr); r <= Math.max(hr, tr); r++) if (tryCell(c, r, 'add')) any = true;
+            if (!any) break; }
+          draw(); }
+        handle = null; painting = false;
+        if (!pts.size){ if (changed){ touch(w); save(); } if (msg) toast(msg); msg = ''; } };
+      can.addEventListener('pointerup', end); can.addEventListener('pointercancel', end);
+      pane.querySelectorAll('.rseg2 [data-m]').forEach(b => b.onclick = () => { relShapeMode = b.dataset.m; pane.querySelectorAll('.rseg2 [data-m]').forEach(x => x.classList.toggle('on', x === b)); });
+    }
+  }
   draw();
   const key = w.id; if (relScroll[key]) { map.scrollLeft = relScroll[key][0]; map.scrollTop = relScroll[key][1]; }
   map.addEventListener('scroll', () => { relScroll[key] = [map.scrollLeft, map.scrollTop]; }, { passive:true });
   const zoom = f => { try { localStorage.setItem(RZ_KEY, String(Math.min(1.4, Math.max(0.5, Math.round(z * f * 10) / 10)))); } catch {} route(true); };
-  if (make){ pane.querySelector('#rzo').onclick = () => zoom(0.8); pane.querySelector('#rzi').onclick = () => zoom(1.25); hint(relSel ? `${cName(charOf(w, relSel))}：関係の相手の丸を押してください` : ''); }
+  if (make){ const zo = pane.querySelector('#rzo'), zi = pane.querySelector('#rzi'); if (zo) zo.onclick = () => zoom(0.8); if (zi) zi.onclick = () => zoom(1.25); hint(relSel ? `${cName(charOf(w, relSel))}：関係の相手の丸を押してください` : ''); }
   else panel();
 }
+/* v48：形を変えるときだけ、マスの線をうすく見せる */
+function relGridSvg(W, H){ let d = ''; for (let x = RM; x <= W; x += RG) d += `M${x},${RM}V${H}`; for (let y = RM; y <= H; y += RGY) d += `M${RM},${y}H${W}`; return `<svg class="rsvg rgrid" width="${W}" height="${H}"><path d="${d}"/></svg>`; }
 /* v47：札の字の幅を測る（キャンバスの字の幅。札の四角どうしを比べるため） */
 let relMC = null;
 function relMeasure(el){ if (!relMC) relMC = document.createElement('canvas').getContext('2d'); relMC.font = `700 16px ${getComputedStyle(el).fontFamily}`; return relMC; }
@@ -3112,6 +3220,8 @@ function relGroupMembers(w, g){
 }
 function relGroupEdit(w, g){
   sheet(`囲み：${g.name || '名前なし'}`, [
+    { label:'▱ 形を変える（マスをなぞって足す・消す）', fn:() => { relMode = 'make'; relShapeG = g.id; relShapeMode = 'add'; relSel = null; relFocus = null; if (location.hash !== `#/r/${w.id}`) go(`#/r/${w.id}`); else route(true); } },
+    Array.isArray(g.cells) && g.cells.length ? { label:'形を四角に戻す（中の人をぴったり包む）', fn:() => { rec(); delete g.cells; relRe(w); } } : null,
     { label:`入る人を選ぶ（${g.members.filter(m => charOf(w, m)).length}人）`, fn:() => relGroupMembers(w, g) },
     { label:'名前を変える', fn:() => { const n = (prompt('囲みの名前', g.name) || '').trim().slice(0, 16); if (n && n !== g.name){ rec(); g.name = n; relRe(w); } } },
     { label:'色を変える', fn:() => sheet(`囲みの色：${g.name}`, G_COLORS.map((c, i) => ({ radio:true, get:() => ({ html:`<span class="dot sq" style="background:${c}"></span><span>${G_COLOR_NAMES[i]}</span>`, on:g.color === c }),
