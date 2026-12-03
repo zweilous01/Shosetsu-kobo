@@ -294,6 +294,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .fields label.pf{display:flex;align-items:flex-start;gap:8px;font-size:13px}
 .pf .pk{flex:none;width:6.2em;color:var(--ink);font-size:13px;font-weight:600;padding-top:9px;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all}
 .pf textarea{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);outline:none;resize:none;font:inherit;font-size:15px;line-height:1.6;padding:6px 2px;overflow:hidden}
+.sheet.chipmode button:disabled{opacity:.45;filter:saturate(.3)}
 .pfn{font-size:12px;color:var(--sub);font-weight:600;margin-left:6px}
 .profnone{flex:1;min-width:0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .refbox .pfv{font-family:var(--sans);font-size:14px;margin:0 0 4px}.refbox .pfv b{display:inline-block;min-width:5.2em;color:var(--sub);font-weight:600;margin-right:6px}
@@ -302,12 +303,13 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .rsize{position:relative}.rcan{position:absolute;left:0;top:0;transform-origin:0 0}
 .rsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .rbox{position:absolute;border:2px solid var(--c,var(--sub));border-radius:16px;background:color-mix(in srgb,var(--c,var(--sub)) 9%,transparent)}
-.rbox>span{position:absolute;left:12px;top:-12px;background:var(--paper);color:var(--c,var(--sub));font-size:13px;font-weight:800;padding:0 6px;white-space:nowrap}
+.rbox>span{position:absolute;left:12px;top:-13px;background:var(--paper);color:var(--c,var(--sub));font-size:16px;font-weight:800;padding:0 6px;white-space:nowrap}
 .rnode{position:absolute;width:0;height:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .rnode .rc{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;border:3px solid var(--c);background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--c);font-family:var(--serif)}
-.rnode .rn{position:absolute;left:50%;top:32px;transform:translateX(-50%);background:var(--c);color:#fff;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.rnode .rc,.rnode .rn{touch-action:none}
+.rnode .rn{position:absolute;left:50%;top:32px;transform:translateX(-50%);background:var(--c);color:#fff;font-size:15px;font-weight:700;padding:2px 10px;border-radius:12px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .rnode.drag .rc{box-shadow:0 6px 16px rgba(0,0,0,.25)}
-.rlab{position:absolute;transform:translate(-50%,-50%);background:var(--paper);color:var(--c);border:1.5px solid var(--c);font-size:13px;font-weight:700;padding:2px 8px;border-radius:12px;white-space:nowrap;min-height:28px;z-index:2}
+.rlab{position:absolute;transform:translate(-50%,-50%);background:var(--c);color:var(--paper);border:2px solid var(--paper);font-size:15px;font-weight:700;padding:2px 10px;border-radius:14px;white-space:nowrap;min-height:30px;z-index:2}
 .rzoom{position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}.rzoom button{width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .rq{width:100%;height:40px;border:1px solid var(--line);border-radius:20px;padding:0 14px;background:var(--paper);color:var(--ink);font-size:15px;outline:none}
 .rrow{display:flex;align-items:center;gap:6px;width:100%;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
@@ -2647,7 +2649,7 @@ function profBlock(w, it, fk, wrap){
         const k = (prompt('新しい欄の名前（例：好きな食べ物・弱点）') || '').trim().slice(0, 20); if (!k){ draw(); pick(); return; }   // やめたときは窓に戻る
         rec(); if (!profKeys(w, fk).includes(k)) profKeys(w, fk).push(k); if (has(k) < 0) add(k); last = k; open = true; touch(w); save(); draw(k); } },
       fk === 'plan' ? null : { keep:true, label:`☆ どの${fk === 'world' ? '項目' : '人物'}にもいつも出す欄を選ぶ`, fn:() => alwaysPick() },
-    ], '押すとすぐ欄が出ます。もう一度押すとしまいます（字を書いた欄・いつも出す欄は薄く、しまえません）。', { q:'' }, null, () => draw(last));
+    ], '押すとすぐ欄が出ます。もう一度押すとしまいます。字を書いた欄・☆いつも出す欄は、押してもしまえません（色が薄い札）。', { q:'' }, null, () => draw(last));
   };
   draw();
 }
@@ -2721,9 +2723,10 @@ function relMap(w, pane){
   if (miss.length === shown.length && miss.length){ relLayout(w, shown.map(c => c.id)); changed = true; } else miss.forEach(c => { relPlace(w, c); changed = true; });
   if (changed) save();
   P = relPosOf(w);
-  let z; try { z = +(localStorage.getItem(RZ_KEY) || 0.8); } catch { z = 0.8; } z = Math.min(1.4, Math.max(0.5, z || 0.8));   // 初めは 0.8（360幅で囲みが2列見える）
   const pts = shown.map(c => P[c.id]);
   const W = Math.max(360, ...pts.map(p => p[0] + 110)), H = Math.max(500, ...pts.map(p => p[1] + 120));
+  /* v43.2：初めは画面の幅に合わせる（左上に小さく寄っていた、と使う人役）。－／＋で変えたらそれを覚える */
+  let z; try { z = +localStorage.getItem(RZ_KEY); } catch { z = 0; } if (!z) z = Math.max(0.85, Math.min(1, (innerWidth - 8) / W)); z = Math.min(1.4, Math.max(0.5, z));
   pane.innerHTML = shown.length ? `<div class="rmap" id="rmap"><div class="rsize" style="width:${W * z}px;height:${H * z}px"><div class="rcan" id="rcan" style="width:${W}px;height:${H}px;transform:scale(${z})"></div></div></div>
     <div class="rzoom"><button id="rzo" aria-label="小さく">－</button><button id="rzi" aria-label="大きく">＋</button></div>
     <button class="fab" id="rAdd" aria-label="関係を作る">＋</button>`
@@ -2753,14 +2756,17 @@ function relMap(w, pane){
       const head = (x, y, vx, vy) => `<path d="M${x},${y} L${x - vx * 11 - vy * 6},${y - vy * 11 + vx * 6} L${x - vx * 11 + vy * 6},${y - vy * 11 - vx * 6} Z" fill="${col}"/>`;
       svg += head(x2, y2, ux, uy); if (r.dir !== 'one') svg += head(x1, y1, -ux, -uy);
       const nodesP = shown.map(c => P[c.id]); let lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
-      for (const t of [0.5, 0.38, 0.62, 0.28, 0.72]){ const tx = x1 + (x2 - x1) * t, ty = y1 + (y2 - y1) * t; if (nodesP.every(q => Math.hypot(q[0] - tx, q[1] - ty) > 52)){ lx = tx; ly = ty; break; } }
+      const ts = rs.length > 1 ? [0.3 + 0.4 * k / (rs.length - 1), 0.5, 0.38, 0.62] : [0.5, 0.38, 0.62, 0.28, 0.72];   // 同じ2人に2本あるときは札をずらして重ねない
+      /* 2本並ぶときは、札を線の外側へ */
+      if (rs.length > 1){ const side = (k - (rs.length - 1) / 2) * 2 * 36 * sgn; lx = x1 + (x2 - x1) * ts[0] - uy * side; ly = y1 + (y2 - y1) * ts[0] + ux * side; } else for (const t of ts){ const tx = x1 + (x2 - x1) * t, ty = y1 + (y2 - y1) * t; if (nodesP.every(q => Math.hypot(q[0] - tx, q[1] - ty) > 52)){ lx = tx; ly = ty; break; } }
       labels += `<button class="rlab" data-rel="${r.id}" style="left:${lx}px;top:${ly}px;--c:${r.color || 'var(--ink)'}">${esc(r.label || '（名前なし）')}${r.dir === 'one' ? '' : ''}</button>`;
     }));
     const nodes = shown.map(c => { const [x, y] = P[c.id], col = c.color || fCol(w, c.folder) || 'var(--sub)', nm = cName(c);
       return `<div class="rnode" data-id="${c.id}" style="left:${x}px;top:${y}px;--c:${col}"><span class="rc">${esc(nm.replace(/[（(].*/, '').slice(0, 1) || '？')}</span><span class="rn">${esc(nm)}</span></div>`; }).join('');
-    can.innerHTML = boxes + `<svg class="rsvg" width="${W}" height="${H}">${svg}</svg>` + nodes + labels;
+    if (!can.querySelector('.rnode')){ can.innerHTML = '<div id="rlinks"></div>' + nodes; can.querySelectorAll('.rnode').forEach(bindNode); }
+    /* v43.2：線と札だけ描き直す（丸まで作り直すと、指でつかんでいる丸が入れ替わって動かなかった・押しても何も起きなかった） */
+    can.querySelector('#rlinks').innerHTML = boxes + `<svg class="rsvg" width="${W}" height="${H}">${svg}</svg>` + labels;
     can.querySelectorAll('.rlab').forEach(b => b.onclick = e => { e.stopPropagation(); const r = relsOf(w).find(x => x.id === b.dataset.rel); if (r) relEdit(w, r); });
-    can.querySelectorAll('.rnode').forEach(bindNode);
   };
   /* 人の丸は指でつかんでそのまま動かせる（動かさずに離すと、人の窓） */
   const bindNode = el => {
@@ -2768,8 +2774,9 @@ function relMap(w, pane){
     el.addEventListener('pointerdown', e => { down = true; moved = false; sx = e.clientX; sy = e.clientY; [ox, oy] = P[id]; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => { if (!down) return; const dx = (e.clientX - sx) / z, dy = (e.clientY - sy) / z;
       if (!moved && Math.hypot(dx, dy) < 6) return; if (!moved){ moved = true; rec(); el.classList.add('drag'); }
-      P[id] = [Math.max(50, Math.round(ox + dx)), Math.max(60, Math.round(oy + dy))]; draw(); });
-    const up = () => { if (!down) return; down = false; if (moved){ touch(w); save(); } else relNodeSheet(w, charOf(w, id)); };
+      P[id] = [Math.max(50, Math.round(ox + dx)), Math.max(70, Math.round(oy + dy))]; el.style.left = P[id][0] + 'px'; el.style.top = P[id][1] + 'px'; draw(); });
+    const up = () => { if (!down) return; down = false; el.classList.remove('drag'); if (moved){ touch(w); save(); } };
+    el.addEventListener('click', () => { if (!moved) relNodeSheet(w, charOf(w, id)); });   // 押しただけなら人の窓（click で開く：pointerup で開くと、続く click で窓がすぐ閉じた）
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { down = false; if (moved){ touch(w); save(); } });
   };
   draw();
@@ -2809,7 +2816,7 @@ function relNew(w, a){
 /* 関係の名前：よく使う名前の札から選ぶ（自分で書くも） */
 function relLabelSheet(w, A, B, r){
   const used = [...new Set(relsOf(w).map(x => x.label).filter(Boolean))];
-  const opts = [...used, ...REL_LABELS.filter(l => !used.includes(l))];
+  const opts = [...REL_LABELS, ...used.filter(l => !REL_LABELS.includes(l))];   // v43.2：並びはいつも同じ（使った物を前に出すと、毎回さがし直した）
   const pick = l => r ? (rec(), r.label = l, r.color = r.color || relAuto(l), relRe(w)) : relDirSheet(w, A, B, l);
   sheet(`${cName(A)} と ${cName(B)}：どんな関係？`, [
     ...opts.map(l => ({ html:`<span>${esc(l)}</span>`, fn:() => pick(l) })),
@@ -2821,13 +2828,12 @@ function relDirSheet(w, A, B, l){
   const make = (a, b, dir) => { rec(); const r = { id:uid(), a:a.id, b:b.id, label:l, dir, color:relAuto(l) }; relsOf(w).push(r);
     [a, b].forEach(c => { if (!relPosOf(w)[c.id]) relPlace(w, c); }); touch(w); save();
     if (location.hash.startsWith('#/r/')) route(true); toast(`関係「${l}」を作りました`, true); };
-  const one = /片思|好き|気にな|憧|恩/.test(l);
   const items = [
     { label:`⟷　おたがい（${cName(A)} と ${cName(B)}）`, fn:() => make(A, B, 'both') },
     { label:`→　${cName(A)} から ${cName(B)} へ`, fn:() => make(A, B, 'one') },
     { label:`←　${cName(B)} から ${cName(A)} へ`, fn:() => make(B, A, 'one') },
   ];
-  sheet(`「${l}」の向き`, one ? [items[1], items[2], items[0]] : items, '矢印の向きです。片思いなど、気持ちが一方だけのときは → か ←。', null, 'やめる');
+  sheet(`「${l}」の向き`, items, '矢印の向きです。片思いなど、気持ちが一方だけのときは → か ←。', null, 'やめる');
 }
 function relEdit(w, r){
   const A = charOf(w, r.a), B = charOf(w, r.b); if (!A || !B) return;
@@ -2839,7 +2845,7 @@ function relEdit(w, r){
       { radio:true, get:() => ({ label:`←　${cName(B)} から ${cName(A)} へ`, on:false }), fn:() => { rec(); r.dir = 'one'; [r.a, r.b] = [r.b, r.a]; relRe(w); } },
     ], null, null, '閉じる') },
     { label:'色を変える', fn:() => sheet(`線の色：${r.label}`, REL_COLORS.map((c, i) => ({ radio:true, get:() => ({ html:`<span class="dot" style="${c ? `background:${c}` : 'background:var(--ink)'}"></span><span>${REL_COLOR_NAMES[i]}</span>`, on:(r.color || '') === c }),
-      fn:() => { rec(); r.color = c; relRe(w); } })), null, null, '閉じる') },
+      fn:() => { rec(); r.color = c; relRe(w); toast(`線の色を「${REL_COLOR_NAMES[i]}」にしました`); } })), null, null, '閉じる') },
     { label:`${cName(A)} を開く`, fn:() => { editFrom = { id:A.id, back:`#/r/${w.id}` }; go(`#/c/${w.id}/${A.id}`); } },
     { label:`${cName(B)} を開く`, fn:() => { editFrom = { id:B.id, back:`#/r/${w.id}` }; go(`#/c/${w.id}/${B.id}`); } },
     { label:'🗑 この関係を消す', fn:() => { rec(); w.rels = relsOf(w).filter(x => x !== r); relRe(w); toast('関係を消しました', true); } },
@@ -3131,7 +3137,7 @@ async function addCheckRoom(){
 ここは確かめ用です。ジヘッドさんの作品で直接試してもかまいません（↶ で戻せます）。
 
 ① 相関図を開く
-　人物タブ → いちばん下の帯の「相関図」。アルス・ベルナ・カイルの関係が、もう3つ入れてあります。囲みは人物のフォルダ（主人公陣営など）、線の真ん中が関係の名前です。
+　人物タブ → いちばん下の帯の「相関図」。アルス・ベルナ・カイル・ディーナの関係が、もう3つ入れてあります。囲みは人物のフォルダ（主人公陣営など）、線の真ん中が関係の名前です。
 
 ② 関係を作る
 　右下の ＋ →「ディーナ」→「エルザ」→「いとこ」→「⟷ おたがい」。図に2人と線が出ます。
