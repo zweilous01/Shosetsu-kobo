@@ -1785,7 +1785,7 @@ function paneBody(w, pane){
           <button class="ctw" data-cfold="${c.id}" aria-label="${open ? 'この章をたたむ' : 'この章を開く'}">${open ? '▾' : '▸'}</button>
           <span class="grip" aria-label="章をつかんで移動">≡</span>
           <input data-ctitle="${c.id}" value="${esc(c.title)}" aria-label="章の名前">
-          <span class="n">${c.episodes.length} 話</span>
+          <span class="n" data-all="${c.episodes.length}話">${c.episodes.length}話</span>
           <button class="fadd" data-addep="${c.id}" aria-label="この章に話を足す">${I.plus}</button>
           <button class="fadd cmenu" data-cmenu="${c.id}" aria-label="章のメニュー">${I.menu}</button>
         </div>
@@ -1801,6 +1801,7 @@ function paneBody(w, pane){
   const bfilt = () => { const k = kanaN((bodyQ[w.id] || '').trim()); let m = 0;
     pane.querySelectorAll('.row[data-q]').forEach(r => { const ok = !k || r.dataset.q.includes(k); r.style.display = ok ? '' : 'none'; if (ok) m++; });
     pane.querySelectorAll('.chap.cl .eps').forEach(b => { b.hidden = !k; });   // v38：たたんだ章も、さがすときは中を見る
+    pane.querySelectorAll('.chap').forEach(c => { const nEl = c.querySelector('.chap-head .n'); if (nEl) nEl.textContent = k ? `${[...c.querySelectorAll('.row[data-q]')].filter(r => r.style.display !== 'none').length}話` : nEl.dataset.all; });   // v38.2：さがす間は章の数も当たった数（フォルダの見出しとそろえる）
     pane.querySelectorAll('.chap').forEach(c => { c.style.display = !k || c.querySelector('.row:not([style*="none"])') ? '' : 'none'; c.querySelectorAll('.add').forEach(a => a.style.display = k ? 'none' : ''); });
     const bc = pane.querySelector('#bcnt'); if (bc) bc.textContent = m; const no = pane.querySelector('#bnone'); if (no) no.style.display = m || !k ? 'none' : ''; };
   if (bq){ bq.oninput = () => { bodyQ[w.id] = bq.value; bfilt(); }; bfilt(); }
