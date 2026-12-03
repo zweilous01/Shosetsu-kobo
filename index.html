@@ -294,6 +294,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .fields label.pf{display:flex;align-items:flex-start;gap:8px;font-size:13px}
 .pf .pk{flex:none;width:6.2em;color:var(--ink);font-size:13px;font-weight:600;padding-top:9px;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all}
 .pf textarea{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);outline:none;resize:none;font:inherit;font-size:15px;line-height:1.6;padding:6px 2px;overflow:hidden}
+.pfn{font-size:12px;color:var(--sub);font-weight:600;margin-left:6px}
 .profnone{flex:1;min-width:0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .refbox .pfv{font-family:var(--sans);font-size:14px;margin:0 0 4px}.refbox .pfv b{display:inline-block;min-width:5.2em;color:var(--sub);font-weight:600;margin-right:6px}
 .rseg{display:flex;gap:0;margin:0 16px 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.rseg button{flex:1;height:38px;font-size:14px;color:var(--sub)}.rseg button.on{background:var(--ink);color:var(--paper);font-weight:700}
@@ -324,13 +325,19 @@ textarea.pedit{min-height:64px;overflow:hidden}
 table.tl{border-collapse:separate;border-spacing:0;font-size:14px;margin:0 0 0 0}
 .tl th,.tl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;padding:0;background:var(--paper)}
 .tl thead th{position:sticky;top:0;font-size:13px;color:var(--ink);font-weight:700;padding:10px 8px;white-space:nowrap;text-align:left;min-width:150px;background:var(--paper);z-index:1}
-.tl .tlw{position:sticky;left:0;z-index:2;min-width:104px;max-width:104px;background:var(--paper)}.tl thead .tlw{z-index:3;min-width:104px}
+.tl .tlw{position:sticky;left:0;z-index:2;min-width:118px;max-width:118px;background:var(--paper);box-shadow:2px 0 0 var(--line)}.tl thead .tlw{z-index:3;min-width:118px}
 .tl .tlwi{display:flex;align-items:flex-start}.tl tbody .tlw textarea{font-weight:700}
 .tl textarea{display:block;width:100%;min-width:150px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;line-height:1.55;padding:9px 8px;resize:none;outline:none;overflow:hidden;box-sizing:border-box}
 .tl .tlw textarea{min-width:0;flex:1}.tlrm{width:28px;min-height:40px;color:var(--sub);flex:none}
 .tl th.tladdc{min-width:0;border-right:0}.tladdc button{color:var(--accent);font-weight:700;white-space:nowrap;padding:0 4px}
 .tlfoot{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 120px}.tlfoot .hint{flex-basis:100%}
 .synseg{margin-top:10px}
+.hdiff{background:color-mix(in srgb,#e3a21a 35%,transparent);color:inherit;border-radius:3px}.hgone{font-family:var(--sans);font-size:13px}
+.phint{font-size:13px;color:var(--sub);padding:0 16px 8px}
+.pempty{width:100%;min-height:44px;border:1.5px dashed var(--line);border-radius:10px;color:var(--sub);font-size:14px}
+.pmove{align-self:flex-start;font-size:13px;color:var(--accent);font-weight:700;padding:6px 4px;min-height:36px}
+.pf textarea:focus,.tl textarea:focus{border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.pf textarea::placeholder{color:var(--sub);opacity:.7}
 .wstate{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:0 6px;margin-right:6px;line-height:1.5}
 .refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
 textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
@@ -1952,7 +1959,7 @@ function bindEpRows(w, pane, rerender){
    プロット：起承転結（序破急・三幕・自由も）の段に、場面のカードを並べる。カードは押すと書ける・長押しでつかんで動かす（別の段へも）。プロットはいくつでも（全体・1章など）
    年表：行＝いつ、列＝ストーリー・イベント・伏線…（Nola の時系列と同じ列の名前）。列は足す・名前を変える・動かす・消す
    保存：w.plots = [{ id, title, type, secs:[{ id, name, cards:[{ id, text }] }] }]・w.tline = { cols:[{ id, name }], rows:[{ id, when, cells:{ 列id:字 } }] }（古いデータは無し） */
-const PLOT_TYPES = { kishou:['起承転結', ['起', '承', '転', '結']], johakyu:['序破急', ['序', '破', '急']], sanmaku:['三幕構成', ['第一幕（発端）', '第二幕（対立）', '第三幕（解決）']], free:['自由', ['1']] };
+const PLOT_TYPES = { kishou:['起承転結', ['起', '承', '転', '結']], johakyu:['序破急', ['序', '破', '急']], sanmaku:['三幕構成', ['第一幕（発端）', '第二幕（対立）', '第三幕（解決）']], free:['自由（段を自分で足す）', ['1']] };
 const TL_COLS = ['ストーリー', 'イベント', '伏線', '伏線回収', '登場人物', '場所', '感情', '巻数', '話数', 'タイトル', '備考'];
 const SYN_KEY = 'kobo-synview';
 const plotsOf = w => Array.isArray(w.plots) && w.plots.length ? w.plots : (w.plots = [newPlot('全体プロット', 'kishou')]);
@@ -1964,7 +1971,7 @@ function paneSynopsis(w, pane){
   let v; try { v = JSON.parse(localStorage.getItem(SYN_KEY) || '{}')[w.id] || 'syn'; } catch { v = 'syn'; }
   pane.style.padding = '0'; pane.style.display = 'flex'; pane.style.flexDirection = 'column';
   pane.innerHTML = `<nav class="rseg seg synseg"><button data-v="syn" class="${v === 'syn' ? 'on' : ''}">あらすじ</button><button data-v="plot" class="${v === 'plot' ? 'on' : ''}">プロット</button><button data-v="tl" class="${v === 'tl' ? 'on' : ''}">年表</button></nav><div id="synbox" style="flex:1;display:flex;flex-direction:column"></div>`;
-  pane.querySelectorAll('.synseg [data-v]').forEach(b => b.onclick = () => { try { const m = JSON.parse(localStorage.getItem(SYN_KEY) || '{}'); m[w.id] = b.dataset.v; localStorage.setItem(SYN_KEY, JSON.stringify(m)); } catch {} paneSynopsis(w, pane); });
+  pane.querySelectorAll('.synseg [data-v]').forEach(b => b.onclick = () => { document.querySelectorAll('.toast').forEach(x => x.remove()); try { const m = JSON.parse(localStorage.getItem(SYN_KEY) || '{}'); m[w.id] = b.dataset.v; localStorage.setItem(SYN_KEY, JSON.stringify(m)); } catch {} paneSynopsis(w, pane); });
   const box = pane.querySelector('#synbox');
   if (v === 'plot') plotView(w, box); else if (v === 'tl') tlView(w, box);
   else {
@@ -1981,19 +1988,29 @@ function plotView(w, box){
   const P = plotsOf(w); let p = P.find(x => x.id === curPlot[w.id]) || P[0]; curPlot[w.id] = p.id;
   const re = () => plotView(w, box);
   const nCards = p.secs.reduce((n, s) => n + s.cards.length, 0);
-  box.innerHTML = `<div class="phead"><button class="pill" id="pSel">${esc(p.title)} ▾</button><span class="grow"></span><button class="pill" id="pType">${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0] : '自由'} ▾</button></div>
-    ${nCards ? '' : '<div class="hint" style="margin:0 16px 8px">段の右の ＋ で場面のカードを足します。カードは長押しでつかんで、ほかの段へも動かせます。</div>'}
+  box.innerHTML = `<div class="phead"><button class="pill" id="pSel" style="max-width:60%"><small style="color:var(--sub)">プロット：</small><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}</span> ▾</button><span class="grow"></span><button class="pill" id="pType">${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0] : '自由'} ▾</button></div>
+    <div class="phint">＋で足す・押して書く・長押しで動かす</div>
     <div id="psecs">${p.secs.map(s => { const fold = !foldOpen(w, 'plot', s.id);
-      return `<section class="psec" data-sid="${s.id}"><div class="psh"><button class="pfold" data-fold="${s.id}">${fold ? '▸' : '▾'}</button><b class="psn" data-ren="${s.id}">${esc(s.name)}</b><span class="pcn">${s.cards.length || ''}</span><span class="grow"></span><button class="padd" data-add="${s.id}" aria-label="${esc(s.name)}にカードを足す">＋</button></div>
-        <div class="pcards" data-sid="${s.id}" ${fold ? 'hidden' : ''}>${s.cards.map(c => `<div class="pcard" data-id="${c.id}">${esc(c.text) || '<span style="color:var(--sub)">（空）</span>'}</div>`).join('')}</div></section>`; }).join('')}</div>
+      return `<section class="psec" data-sid="${s.id}"><div class="psh"><button class="pfold" data-fold="${s.id}">${fold ? '▸' : '▾'}</button><b class="psn" data-ren="${s.id}">${esc(s.name)}</b><span class="pcn">${s.cards.length || ''}</span><span class="grow"></span>${s.cards.length ? `<button class="padd" data-add="${s.id}" aria-label="${esc(s.name)}にカードを足す">＋</button>` : ''}</div>
+        <div class="pcards" data-sid="${s.id}" ${fold ? 'hidden' : ''}>${s.cards.map(c => `<div class="pcard" data-id="${c.id}">${esc(c.text) || '<span style="color:var(--sub)">（空）</span>'}</div>`).join('')}${s.cards.length ? '' : `<button class="pempty" data-add="${s.id}">＋ カードを足す</button>`}</div></section>`; }).join('')}</div>
     ${p.type === 'free' ? '<button class="pill" id="pAddSec" style="margin:8px 16px 120px">＋ 段を足す</button>' : '<div style="height:120px"></div>'}`;
   const card = id => { for (const s of p.secs){ const c = s.cards.find(x => x.id === id); if (c) return [s, c]; } return []; };
   const edit = (el, focusEnd) => {
     const [s, c] = card(el.dataset.id); if (!c) return;
-    const t = document.createElement('textarea'); t.className = 'pcard pedit'; t.value = c.text; t.dataset.id = c.id; el.replaceWith(t);
+    const t = document.createElement('textarea'); t.className = 'pcard pedit'; t.value = c.text; t.dataset.id = c.id; t.placeholder = '場面・できごと（何も書かずに外を押すと消えます）'; el.replaceWith(t);
+    /* v43.1：書いているあいだだけ、下に「段を移す」（長押しでつかめなかった、と使う人役。行にボタンは並べない） */
+    const mv = document.createElement('button'); mv.className = 'pmove'; mv.textContent = '⇅ ほかの段へ移す・並びを変える';
+    t.after(mv);
+    mv.addEventListener('click', () => { const i = s.cards.indexOf(c);
+      sheet('カードを移す', [
+        ...p.secs.map(x => ({ radio:true, get:() => ({ label:`「${x.name}」へ`, on:x === s }), fn:() => { if (x === s) return; rec(); s.cards = s.cards.filter(y => y !== c); x.cards.push(c); touch(w); save(); re(); toast(`「${x.name}」へ移しました`, true); } })),
+        i > 0 ? { label:'↑ 1つ上へ', fn:() => { rec(); s.cards.splice(i, 1); s.cards.splice(i - 1, 0, c); touch(w); save(); re(); } } : null,
+        i < s.cards.length - 1 ? { label:'↓ 1つ下へ', fn:() => { rec(); s.cards.splice(i, 1); s.cards.splice(i + 1, 0, c); touch(w); save(); re(); } } : null,
+      ], null, null, '閉じる'); });
     const grow = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; grow(); t.focus(); if (focusEnd) t.setSelectionRange(t.value.length, t.value.length);
     t.addEventListener('input', () => { rec('pc:' + c.id); c.text = t.value; touch(w); saveSoon(); grow(); });
-    t.addEventListener('blur', () => { if (blank(c.text)){ s.cards = s.cards.filter(x => x !== c); touch(w); save(); } setTimeout(re, 0); });
+    t.addEventListener('blur', () => { if (!t.isConnected || document.querySelector('.sheet-bg')) return; if (blank(c.text)){ s.cards = s.cards.filter(x => x !== c); touch(w); save(); }
+      setTimeout(() => { if (!document.querySelector('textarea.pedit:focus') && !document.querySelector('.sheet-bg')) re(); }, 250); });   // v43.1：すぐ描き直すと、続けて押した ＋ の位置がずれた（使う人役）
   };
   box.querySelectorAll('.pcard').forEach(el => el.onclick = () => edit(el, true));
   box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const s = p.secs.find(x => x.id === b.dataset.add); rec(); const c = { id:uid(), text:'' }; s.cards.push(c); foldSet(w, 'plot', s.id, false); touch(w); re();
@@ -2019,25 +2036,26 @@ function plotView(w, box){
   box.querySelector('#pType').onclick = () => sheet('段の型', Object.entries(PLOT_TYPES).map(([k, [nm, secs]]) => ({ radio:true, get:() => ({ label:`${nm}（${secs.join('・')}）`, on:p.type === k }), fn:() => {
     if (p.type === k) return; rec(); const cards = p.secs.map(s => s.cards), names = secs;
     p.secs = names.map((n, i) => ({ id:(p.secs[i] && p.secs[i].id) || uid(), name:n, cards:cards[i] || [] }));
-    cards.slice(names.length).forEach(cs => p.secs[p.secs.length - 1].cards.push(...cs)); p.type = k; touch(w); save(); re(); toast(`${nm}にしました（カードはそのまま）`, true); } })),
+    cards.slice(names.length).forEach(cs => p.secs[p.secs.length - 1].cards.push(...cs)); p.type = k; touch(w); save(); re(); toast('型を変えました', true); } })),
     '型を変えても、カードは消えません（段が減るときは、最後の段へ入ります）。', null, '閉じる');
 }
 
 /* --- 年表 --- */
 function tlView(w, box){
   const T = tlOf(w), re = () => { const sl = box.querySelector('.tlwrap')?.scrollLeft || 0; tlView(w, box); const nw = box.querySelector('.tlwrap'); if (nw) nw.scrollLeft = sl; };
-  box.innerHTML = `<div class="tlwrap"><table class="tl"><thead><tr><th class="tlw">いつ</th>${T.cols.map(c => `<th data-col="${c.id}">${esc(c.name)} ▾</th>`).join('')}<th class="tladdc"><button id="tlAddC">＋ 列</button></th></tr></thead>
-    <tbody>${T.rows.map(r => `<tr data-id="${r.id}"><th class="tlw"><div class="tlwi"><textarea rows="1" data-when="${r.id}" placeholder="例：1年目 春">${esc(r.when)}</textarea><button class="tlrm" data-row="${r.id}" aria-label="この行の操作">⋮</button></div></th>${T.cols.map(c => `<td><textarea rows="1" data-r="${r.id}" data-c="${c.id}">${esc((r.cells || {})[c.id] || '')}</textarea></td>`).join('')}<td></td></tr>`).join('')}</tbody></table></div>
-    <div class="tlfoot">${T.rows.length ? '' : '<div class="hint" style="margin-bottom:8px">「＋ 行を足す」で、いつ・何が起きたかを書いていきます。列（ストーリー・伏線など）は右上の「＋ 列」で足せます。</div>'}<button class="pill" id="tlAddR">＋ 行を足す</button><button class="pill" id="tlSort">いつの順に並べる</button></div>`;
+  box.innerHTML = `<div class="tlwrap"><table class="tl"><thead><tr><th class="tlw">いつ</th>${T.cols.map(c => `<th data-col="${c.id}">${esc(c.name)} ▾</th>`).join('')}</tr></thead>
+    <tbody>${T.rows.map(r => `<tr data-id="${r.id}"><th class="tlw"><div class="tlwi"><textarea rows="1" data-when="${r.id}" placeholder="例：1年 春">${esc(r.when)}</textarea><button class="tlrm" data-row="${r.id}" aria-label="この行の操作">⋮</button></div></th>${T.cols.map(c => `<td><textarea rows="1" data-r="${r.id}" data-c="${c.id}">${esc((r.cells || {})[c.id] || '')}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="tlfoot">${T.rows.length ? '' : '<div class="hint" style="margin-bottom:8px">「＋ 行を足す」で、いつ・何が起きたかを書いていきます。列（伏線・登場人物など）は「＋ 列を足す」で。</div>'}<button class="pill" id="tlAddR">＋ 行を足す</button><button class="pill" id="tlAddC">＋ 列を足す</button><button class="pill" id="tlSort">いつの順に並べる</button></div>`;
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
   box.querySelectorAll('.tl textarea').forEach(t => { grow(t);
     t.addEventListener('input', () => { const r = T.rows.find(x => x.id === (t.dataset.when || t.dataset.r)); if (!r) return; rec('tl:' + r.id + (t.dataset.c || '')); if (t.dataset.when) r.when = t.value; else (r.cells || (r.cells = {}))[t.dataset.c] = t.value; touch(w); saveSoon(); grow(t); }); });
   box.querySelector('#tlAddR').onclick = () => { rec(); const r = { id:uid(), when:'', cells:{} }; T.rows.push(r); touch(w); save(); re(); const t = box.querySelector(`[data-when="${r.id}"]`); if (t){ t.scrollIntoView({ block:'center' }); t.focus(); } };
   box.querySelector('#tlSort').onclick = () => { rec(); const key = s => String(s || '').replace(/\d+/g, d => d.padStart(8, '0')); T.rows.sort((a, b) => key(a.when) < key(b.when) ? -1 : key(a.when) > key(b.when) ? 1 : 0); touch(w); save(); re(); toast('「いつ」の順に並べました', true); };
   const used = () => T.cols.map(c => c.name);
+  const toRight = () => { const wr = box.querySelector('.tlwrap'); if (wr) wr.scrollTo({ left:wr.scrollWidth, behavior:'smooth' }); toast('右の端に列を足しました'); };
   box.querySelector('#tlAddC').onclick = () => sheet('列を足す', [
-    ...TL_COLS.filter(n => !used().includes(n)).map(n => ({ html:`<span>${esc(n)}</span>`, fn:() => { rec(); T.cols.push({ id:uid(), name:n }); touch(w); save(); re(); } })),
-    { keep:true, label:'＋ 自分で名前を書く', fn:() => { const n = (prompt('列の名前（例：天気・主人公の気持ち）') || '').trim(); if (n){ rec(); T.cols.push({ id:uid(), name:n.slice(0, 16) }); touch(w); save(); re(); } } },
+    ...TL_COLS.filter(n => !used().includes(n)).map(n => ({ html:`<span>${esc(n)}</span>`, fn:() => { rec(); T.cols.push({ id:uid(), name:n }); touch(w); save(); re(); toRight(); } })),
+    { keep:true, label:'＋ 自分で名前を書く', fn:() => { const n = (prompt('列の名前（例：天気・主人公の気持ち）') || '').trim(); if (n){ rec(); T.cols.push({ id:uid(), name:n.slice(0, 16) }); touch(w); save(); re(); toRight(); } } },
   ], null, null, '閉じる');
   box.querySelectorAll('th[data-col]').forEach(th => th.onclick = () => { const c = T.cols.find(x => x.id === th.dataset.col), i = T.cols.indexOf(c), filled = T.rows.filter(r => !blank((r.cells || {})[c.id])).length;
     sheet(`列「${c.name}」`, [
@@ -2431,20 +2449,27 @@ async function histSnap(ep, force){
   clearTimeout(histT); histT = setTimeout(() => { dbSet('hist', histCache).catch(() => {}); }, 300);
 }
 function histTick(ep){ histLoad().then(H => { const L = H[ep.id] || []; const last = L[L.length - 1]; if (!last || now() - last[0] > HIST_GAP) histSnap(ep); }); }
-const fmtT = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const fmtT = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 async function histSheet(w, ep){
   await histSnap(ep);
   const L = ((await histLoad())[ep.id] || []).slice().reverse();
-  const cur = ep.body.length;
-  sheet(`前の版：${ep.title}`, L.length ? L.map(([t, b], i) => ({ html:`<span style="flex:1">${fmtT(t)}${i === 0 && b === ep.body ? '（いま）' : ''}</span><small style="color:var(--sub)">${b.length.toLocaleString()}字${b.length !== cur ? `（${b.length > cur ? '+' : ''}${(b.length - cur).toLocaleString()}）` : ''}</small>`,
+  const cur = count(ep.body);
+  sheet(`前の版：${ep.title}`, L.length ? L.map(([t, b], i) => ({ html:`<span style="flex:1">${fmtT(t)}${b === ep.body ? '（いまと同じ）' : ''}</span><small style="color:var(--sub)">${count(b).toLocaleString()}字${count(b) !== cur ? `（いまより ${count(b) > cur ? '+' : ''}${(count(b) - cur).toLocaleString()}）` : ''}</small>`,
     fn:() => histView(w, ep, t, b) })) : [], L.length ? '押すと中身を見られます。「この版に戻す」で本文を戻せます（↶ でまた元に戻せます）。' : 'まだ前の版がありません。話を開いたとき・ほかの画面へ移ったとき・書いている途中10分ごとに控えます。', null, '閉じる');
 }
 function histView(w, ep, t, b){
   const v = document.createElement('div'); v.className = 'vview';
-  v.innerHTML = `<div class="vhead"><b style="flex:1;padding-left:8px">${fmtT(t)} の版（${b.length.toLocaleString()}字）</b><button class="ibtn" id="hclose" aria-label="閉じる">${I.x}</button></div>
-    <div style="flex:1;overflow:auto;padding:16px 20px;white-space:pre-wrap;font-family:var(--serif);font-size:16px;line-height:1.9;color:var(--ink)">${esc(b) || '（空）'}</div>
+  /* v43.1：いまの本文とちがう所に色（使う人役「どこが違うか分からない」）。前と後ろの同じ所を除いた真ん中 */
+  const c0 = ep.body; let a = 0; while (a < b.length && a < c0.length && b[a] === c0[a]) a++;
+  let z = 0; while (z < b.length - a && z < c0.length - a && b[b.length - 1 - z] === c0[c0.length - 1 - z]) z++;
+  const mid = b.slice(a, b.length - z), gone = c0.slice(a, c0.length - z);
+  const shown = esc(b.slice(0, a)) + (mid ? `<mark class="hdiff">${esc(mid)}</mark>` : '') + (gone && !mid ? '<mark class="hdiff hgone">◀ ここに、いまの本文では「' + esc(gone.slice(0, 40)) + (gone.length > 40 ? '…' : '') + '」がある</mark>' : '') + esc(b.slice(b.length - z));
+  v.innerHTML = `<div class="vhead"><b style="flex:1;padding-left:8px">${fmtT(t)} の版（${count(b).toLocaleString()}字）</b><button class="ibtn" id="hclose" aria-label="閉じる">${I.x}</button></div>
+    <div style="padding:8px 20px;font-size:13px;color:var(--sub);border-bottom:1px solid var(--line)">${b === c0 ? 'いまの本文と同じです' : '色の所が、いまの本文とちがう所です'}</div>
+    <div class="hbody" style="flex:1;overflow:auto;padding:16px 20px;white-space:pre-wrap;font-family:var(--serif);font-size:16px;line-height:1.9;color:var(--ink)">${shown || '（空）'}</div>
     <div style="display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)"><button class="pill" id="hback" style="flex:1;justify-content:center">閉じる</button><button class="pill" id="hput" style="flex:1;justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)">この版に戻す</button></div>`;
   document.body.appendChild(v);
+  const mk = v.querySelector('.hdiff'); if (mk) setTimeout(() => mk.scrollIntoView({ block:'center' }), 30);
   v.querySelector('#hclose').onclick = v.querySelector('#hback').onclick = () => v.remove();
   v.querySelector('#hput').onclick = () => { if (b === ep.body){ v.remove(); toast('いまの本文と同じです'); return; } histSnap(ep); rec(); ep.body = b; ep.updatedAt = now(); touch(w); save(); v.remove(); route(true); toast(`${fmtT(t)} の版に戻しました`, true); };
 }
@@ -2588,12 +2613,14 @@ function profBlock(w, it, fk, wrap){
   let open; try { open = localStorage.getItem(PF_OPEN) !== '0'; } catch { open = true; }
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
   const LB = fk === 'world' ? 'くわしい設定' : fk === 'plan' ? '企画' : 'プロフィール';   // v39.1：「設定欄」はアプリの設定に読める（使う人役）。人物は Nola と同じ言葉（仮）
+  const PH = { テーマ:'この物語で問いたいこと', 結末:'最後にどうなるか', ログライン:'1行で：誰が・何をして・どうなる', ジャンル:'例：異世界ファンタジー', 読者:'例：10代〜20代', 予定の字数:'例：10万字',
+    年齢:'例：17', 性別:'例：男', 誕生日:'例：3月3日', 身長:'例：168cm', 性格:'例：まっすぐで頑固', 見た目:'例：黒髪・目つきが鋭い', 時代:'例：中世風' };
   const draw = focusK => {
-    const n = P.length;
-    wrap.innerHTML = `<div class="profhd"><button class="profbtn" id="pfTog" aria-expanded="${open}">${n ? `<span class="tri">${open ? '▾' : '▸'}</span>` : ''}${LB}${n ? ` ${n}` : ''}</button>
+    const n = P.length, nf = P.filter(p => !blank(p[1])).length;
+    wrap.innerHTML = `<div class="profhd"><button class="profbtn" id="pfTog" aria-expanded="${open}">${n ? `<span class="tri">${open ? '▾' : '▸'}</span>` : ''}${LB}${nf ? `<small class="pfn">${nf}つ書いた</small>` : ''}</button>
         ${!open && n ? `<button class="profsum" id="pfSum">${esc(profSum(it)) || '（空）'}</button>` : n ? '<span class="grow"></span>' : `<span class="profnone">${fk === 'world' ? '時代・宗教・言語' : fk === 'plan' ? 'テーマ・結末・ログライン' : '年齢・性格・見た目'} など</span>`}
         <button class="pill profadd" id="pfAdd">＋ 欄を足す</button></div>
-      ${open && n ? `<div class="proflist">${P.map(([k, v], i) => `<label class="pf"><span class="pk">${esc(k)}</span><textarea rows="1" data-i="${i}" spellcheck="false" enterkeyhint="enter">${esc(v)}</textarea></label>`).join('')}</div>` : ''}
+      ${open && n ? `<div class="proflist">${P.map(([k, v], i) => `<label class="pf"><span class="pk">${esc(k)}</span><textarea rows="1" data-i="${i}" spellcheck="false" enterkeyhint="enter" placeholder="${esc(PH[k] || '')}">${esc(v)}</textarea></label>`).join('')}</div>` : ''}
 `;
     wrap.querySelector('#pfTog').onclick = () => { open = !open; try { localStorage.setItem(PF_OPEN, open ? '1' : '0'); } catch {} draw(); };
     const sm = wrap.querySelector('#pfSum'); if (sm) sm.onclick = () => { open = true; try { localStorage.setItem(PF_OPEN, '1'); } catch {} draw(); };
