@@ -95,7 +95,7 @@ header .del.armed{background:var(--danger)}
 .grip{width:36px;height:40px;flex:none;display:grid;place-items:center;color:var(--accent);opacity:.6;font-size:18px;touch-action:none;cursor:grab}
 .chap-head input{flex:1;min-width:0;background:transparent;border:0;outline:none;font-family:var(--serif);font-weight:600;font-size:15px;color:var(--accent);padding:8px 0}
 .chap-head .n{font-size:12px;color:var(--sub);white-space:nowrap}
-.chap-head .ctw{width:28px;height:40px;flex:none;font-size:13px;color:var(--accent);margin-right:-6px}.chap.cl .chap-head{background:var(--bg)}.chap.cl .chap-head input{color:var(--sub)}   /* v38：章をたたむ（フォルダの見出しと同じ ▾▸） */
+.chap-head .ctw{width:40px;height:44px;flex:none;font-size:15px;color:var(--accent);margin:0 -4px 0 -4px}.selecting [data-cfold],.selecting [data-fold]{pointer-events:none;opacity:.45}   /* v38：選んでいる間は たたむ・開く を押せない（見直し役：作り直されて、見えない物を消せてしまった） */.chap.cl .chap-head{background:var(--bg)}.chap.cl .chap-head input{color:var(--sub)}   /* v38：章をたたむ（フォルダの見出しと同じ ▾▸） */
 .add{display:block;width:100%;text-align:left;padding:12px 14px;color:var(--accent);font-size:14px;border-top:1px dashed var(--line)}
 .empty{text-align:center;color:var(--sub);padding:40px 16px;font-size:14px;line-height:1.8}
 .fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
@@ -919,7 +919,7 @@ function sortable(root, { item, box, handle, onEnd }){
   };
   const place = y => {
     drag.ghost.style.top = (y - drag.off) + 'px';
-    const boxes = root.matches(box) ? [root] : [...root.querySelectorAll(box)];
+    const boxes = root.matches(box) ? [root] : [...root.querySelectorAll(box)].filter(b => b.offsetParent !== null);   // v38：たたんで見えない箱（章・フォルダ）へは置かない（見直し役：画面の上のはしにある扱いで、吸い込まれていた）
     let target = boxes.find(b => { const r = b.getBoundingClientRect(); return y >= r.top && y <= r.bottom; });
     if (!target) target = boxes.reduce((best, b) => {
       const r = b.getBoundingClientRect(), d = Math.min(Math.abs(y - r.top), Math.abs(y - r.bottom));
@@ -1227,7 +1227,7 @@ function bulkSelect(root){
     const wid = location.hash.replace(/\?.*$/, '').split('/')[2], w = findWork(wid); if (!w || !picked.size) return;
     const ids = [...picked.values()].map(v => v[1]);
     if (fk === 'body'){   // v36：選んだ話を別の章へ（並びはそのまま、章の最後へ）
-      const putC = c => { rec(); const es = allEpisodes(w).filter(x => ids.includes(x.e.id)); es.forEach(x => { x.c.episodes = x.c.episodes.filter(e => e !== x.e); }); c.episodes.push(...es.map(x => x.e)); touch(w); save(); endBulk(); route(true); toast(`${es.length}話を「${c.title}」へ移しました`, true); };
+      const putC = c => { foldSet(w, 'body', c.id, false); rec(); const es = allEpisodes(w).filter(x => ids.includes(x.e.id)); es.forEach(x => { x.c.episodes = x.c.episodes.filter(e => e !== x.e); }); c.episodes.push(...es.map(x => x.e)); touch(w); save(); endBulk(); route(true); toast(`${es.length}話を「${c.title}」へ移しました`, true); };
       sheet(`${ids.length}話をどの章へ？（章の最後に入ります）`, [...w.chapters.map(c => ({ label:c.title, fn:() => putC(c) })),
         { keep:true, label:'＋ 新しい章を作って入れる', fn:() => { const c = newChapter(autoTitle(w.chapters, '章')); w.chapters.push(c); putC(c); } }]);
       return;
@@ -1809,7 +1809,7 @@ function paneBody(w, pane){
   /* v36：右下の ＋ は、いちばん最後の章に話を足して開く（Nola・Googleドキュメントの「新規」と同じ場所） */
   pane.querySelector('#addEpFab').onclick = () => {
     rec(); if (!w.chapters.length) w.chapters.push(newChapter('第1章'));
-    const c = w.chapters[w.chapters.length - 1], e = newEpisode(autoEpTitle(w, c)); c.episodes.push(e); touch(w); save(); go(`#/e/${w.id}/${e.id}`);
+    const c = w.chapters[w.chapters.length - 1], e = newEpisode(autoEpTitle(w, c)); c.episodes.push(e); foldSet(w, 'body', c.id, false); touch(w); save(); go(`#/e/${w.id}/${e.id}`);
   };
   const chaps = document.getElementById('chaps');
   if (!chaps) return;
@@ -1822,7 +1822,7 @@ function paneBody(w, pane){
   pane.querySelectorAll('[data-addep]').forEach(b => b.onclick = () => {
     rec();
     const c = w.chapters.find(x => x.id === b.dataset.addep);
-    const e = newEpisode(autoEpTitle(w, c)); c.episodes.push(e); touch(w); save();
+    const e = newEpisode(autoEpTitle(w, c)); c.episodes.push(e); foldSet(w, 'body', c.id, false); touch(w); save();
     go(`#/e/${w.id}/${e.id}`);
   });
   /* v36：章の見出しの ✕ をやめ、＋（この章に話を足す）と ⋮（章のメニュー）に。消すのは ⋮ の中から2回（見直し役：✕ が押し間違いで怖い） */
@@ -2596,6 +2596,8 @@ async function addCheckRoom(){
 
 ⑦ 書く画面の下の帯
 　この話の下の字数（1話の目標を 3,000字 にしてあります）が、画面の右にはみ出していたのを直しました。下の帯が画面の中に収まっているか見てください。
+
+この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 
 `;
   w.chapters[0].episodes.push(ep, ep2);
