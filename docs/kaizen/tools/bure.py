@@ -8,7 +8,7 @@
  E. （2026-12-02）画面をまたいだ不ぞろい：同じ人物・世界観の項目・分類の印が、どの画面でも同じ形・同じ色か（AIの目が苦手な所なので機械で測る）
  F. （2026-12-02）付いていないチェック欄に ✓ が見えていないか（暗い画面で見えていた）
  G. （2026-12-02）選ぶ窓（押してもその場で切り替わる窓）の「完了」が、なぞらなくても見えているか
- H. （2026-12-02 v36）画面が横にはみ出していないか（はみ出すとスマホが縮めて表示し、窓の位置がずれる。長い件数の行で起きた）
+ H. （2026-12-02 v36・2026-12-03 書く画面も）画面が横にはみ出していないか（はみ出すとスマホが縮めて表示し、窓の位置がずれる。長い件数の行で起きた）
 結果：NG が1つでもあれば終わりで「NG」と出る。スクショは /tmp/bure_*.png
 """
 import asyncio, sys, json
@@ -23,7 +23,7 @@ worlds = [{'id':f'x{i}','title':t,'body':'中身'*30,'cat':c,'color':'','tags':t
 eps = [{'id':f'e{i}','title':f'第{i+1}話','body':'本文'*100,'tags':(['p0','p1','p2','x0','x1','x3'] if i == 0 else ['p0']),'updatedAt':1} for i in range(8)]
 ideas = [{'id':f'i{i}','text':'ネタ'+str(i),'tags':['p0','p1','p2','p3'] if i == 0 else [],'used':False,'epIds':[],'createdAt':1} for i in range(5)]
 DATA = {'app':'shosetsu-kobo','version':4,'whiteWorld':1,'works':[{'id':'w1','title':'ブレ点検','createdAt':1,'updatedAt':1,
-  'chapters':[{'id':'c1','title':'第1章','episodes':eps}],'synopsis':'','worldItems':worlds,'ideas':ideas,'characters':chars,'epGoal':0,'catColors':{'宗教':'#3a5f9a','地名':'#4f7d3a'}}]}
+  'chapters':[{'id':'c1','title':'第1章','episodes':eps}],'synopsis':'','worldItems':worlds,'ideas':ideas,'characters':chars,'epGoal':5000,'catColors':{'宗教':'#3a5f9a','地名':'#4f7d3a'}}]}
 ng = []
 async def pos(pg):
   return await pg.evaluate("[...document.querySelectorAll('.sheet button')].filter(b=>!b.hidden).map(b=>{const r=b.getBoundingClientRect();return [b.textContent.trim().slice(-6),Math.round(r.top)]})")
@@ -154,6 +154,9 @@ async def main():
       await go('#/w/w1/chars'); await pg.wait_for_timeout(400)
       await wide_test(pg, '人物_'+theme); await rows_test(pg, f'人物の行({theme})', '#clist .row'); await collect(pg, '人物の一覧', theme)
       await go('#/e/w1/e1'); await pg.wait_for_timeout(400); await collect(pg, '書く画面', theme)
+      # v38：書く画面の下の帯（目標字数つき）で画面ごと横にはみ出していた（.foot は wide_test の外なので、ページ全体の幅で見る）
+      sw = await pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+      if sw[0] > sw[1]: ng.append(f'H 書く画面_{theme}: 下の帯で画面が横にはみ出している {sw}')
       if errs: ng.append(f'エラー({theme}): {errs[:2]}')
     await b.close()
   marks_test()

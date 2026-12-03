@@ -95,6 +95,7 @@ header .del.armed{background:var(--danger)}
 .grip{width:36px;height:40px;flex:none;display:grid;place-items:center;color:var(--accent);opacity:.6;font-size:18px;touch-action:none;cursor:grab}
 .chap-head input{flex:1;min-width:0;background:transparent;border:0;outline:none;font-family:var(--serif);font-weight:600;font-size:15px;color:var(--accent);padding:8px 0}
 .chap-head .n{font-size:12px;color:var(--sub);white-space:nowrap}
+.chap-head .ctw{width:28px;height:40px;flex:none;font-size:13px;color:var(--accent);margin-right:-6px}.chap.cl .chap-head{background:var(--bg)}.chap.cl .chap-head input{color:var(--sub)}   /* v38：章をたたむ（フォルダの見出しと同じ ▾▸） */
 .add{display:block;width:100%;text-align:left;padding:12px 14px;color:var(--accent);font-size:14px;border-top:1px dashed var(--line)}
 .empty{text-align:center;color:var(--sub);padding:40px 16px;font-size:14px;line-height:1.8}
 .fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
@@ -110,7 +111,7 @@ header .del.armed{background:var(--danger)}
 /* タグ（人物は丸、世界観は四角） */
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .dot.sq{border-radius:1.5px;transform:rotate(45deg) scale(.82)}   /* v28：世界観の印は ◆（白い四角がチェック欄に見える、と使う人役3人・仮） */
-.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px 2px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px 2px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;border:1px solid var(--line);background:var(--paper);font-size:13px}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -126,7 +127,7 @@ header .del.armed{background:var(--danger)}
 .quick{display:flex;gap:8px;align-items:flex-end;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:12px}
 .quick textarea{flex:1;border:0;outline:none;resize:none;background:transparent;font-size:15px;line-height:1.6;min-height:48px;padding:4px 6px}
 .quick button{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;white-space:nowrap}
-.used .pv,.used .t{text-decoration:line-through;opacity:.55}
+.used .pv,.used .t{opacity:.72}   /* v38：「使った」ネタの取り消し線をやめた（使う人役2人とも「消した物に見える・読めない」）。薄くして、下に「✓ 使った」 */
 
 /* 書く画面 */
 .editor{height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
@@ -139,11 +140,11 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent}
 .tagbar{display:flex;align-items:center;gap:10px;margin:12px 0 2px}.tagbar .pill{max-width:80%;overflow:hidden}.tagbar .link{color:var(--accent);font-size:13px}.tagbar .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.on{color:var(--accent);border-color:var(--accent)}
 .frow{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.frow::-webkit-scrollbar{display:none}.frow .pill{flex:none;max-width:62%}.frow .pill>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;color:var(--ink);background:var(--paper)}.pill .i{width:16px;height:16px}.pill .dot{width:14px;height:14px}
-.cdot{width:40px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:-8px}.cdot small{font-size:10px;line-height:1;color:var(--sub)}.cdot .dot{width:16px;height:16px}
+.cdot{width:40px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:-8px}.cdot small{font-size:12px;line-height:1;color:var(--sub)}.cdot .dot{width:16px;height:16px}
 .sw.on{border-color:var(--ink)}
 .foot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);min-height:48px}
 .foot .grow{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.fbtn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap;flex:none}
+.fbtn{display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap;flex:none}
 .fbtn svg.i{width:15px;height:15px}
 .fbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 
@@ -157,7 +158,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .csheet{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.csheet h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:20px}
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 12px 0}
 .sheet .cgrid button{flex-direction:column;justify-content:center;gap:4px;padding:8px 0;border-radius:12px;width:auto;min-height:56px}
-.sheet .cgrid .dot{width:28px;height:28px}.sheet .cgrid small{font-size:11px;color:var(--sub)}
+.sheet .cgrid .dot{width:28px;height:28px}.sheet .cgrid small{font-size:12px;color:var(--sub)}
 .cfree{display:flex;align-items:center;gap:10px;margin:6px 16px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:14px;color:var(--accent);position:relative}
 .cfree.on{border:2px solid var(--accent)}.cfree .dot{width:22px;height:22px}.cfree .cmark{width:22px;height:22px}
 .cfree input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
@@ -181,8 +182,10 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .fhd.cl{background:var(--bg);color:var(--sub)}
 .cdot.mv{color:var(--sub)}.hint>span{white-space:nowrap}.emptyhint{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:6px 12px;margin:6px 0}.row .t .pdot{width:12px;height:12px;margin-right:8px;vertical-align:1px}.cdot.mv .i{width:19px;height:19px}
 .fbox:empty::before{content:'（空）長押しした行をここへ動かすと入ります';display:block;padding:10px 14px;font-size:12px;color:var(--sub)}.fbox{min-height:8px}.fbox>.row:first-child{border-top:0}
-.ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:11px;margin-left:2px}.ichips .chip.on small{color:#fff}.ichips .chip .i{display:inline}
+.ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:12px;margin-left:2px}.ichips .chip.on small{color:#fff}.ichips .chip .i{display:inline}
 .icard .t{font-weight:600}.icard .pv{-webkit-line-clamp:2;margin-top:3px;font-family:var(--serif);color:var(--ink);opacity:.8;min-height:3.1em;line-height:1.55}   /* カードの高さはそろえる（題1行＋書き出し2行） */
+/* v38：1行だけのネタ（2行目が無い）は、題を3行まで折り返して下の空きに入れる（高さは同じ。前は題が … で切れて下が空いていた） */
+.icard.solo .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.36;min-height:4.08em}
 /* v34：部品「札で選ぶ」 */
 .sheet.chipmode{padding-left:10px;padding-right:10px}.sheet.chipmode h3,.sheet.chipmode h4,.sheet.chipmode .note{margin-left:10px;margin-right:10px}.sheet.chipmode .sfind{margin:0 -10px}
 .sheet.chipmode h4{display:block}
@@ -196,16 +199,16 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet.chipmode .chk + .dot,.sheet.chipmode .dot{width:12px;height:12px}
 /* v35：部品「下の帯」 */
 .lbar,.bulkbar.ibar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:space-around;align-items:stretch;background:var(--paper);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -3px 10px rgba(0,0,0,.08)}
-.lbar button,.bulkbar.ibar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;border:0;border-radius:10px;padding:0;font-size:11px;color:var(--ink);min-width:0;background:none}
+.lbar button,.bulkbar.ibar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;border:0;border-radius:10px;padding:0;font-size:12px;color:var(--ink);min-width:0;background:none}
 .lbar button .i,.bulkbar.ibar button .i{width:21px;height:21px}.lbar button:active,.bulkbar.ibar button:active{background:var(--line)}
-.bulkbar.ibar button b{font-size:16px;color:var(--accent)}.bulkbar.ibar button small{font-size:11px}
+.bulkbar.ibar button b{font-size:16px;color:var(--accent)}.bulkbar.ibar button small{font-size:12px}
 .bulkbar.ibar #bdel{min-width:0;background:none;color:var(--danger);border:0}.bulkbar.ibar #bdel.armed{background:var(--danger);color:#fff;box-shadow:none}
 .bulkbar.ibar button:disabled{opacity:.35}
 main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
 .selecting .lbar{display:none}
 .xchips{margin:0 0 4px}.xchips .chip{gap:4px}
-.subh{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px 12px 8px 24px;border-top:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--sub);min-height:40px}.subh small{margin-left:auto}.subh .tw{width:12px;font-size:11px}
-.sheet button small.part{margin-left:2px;font-size:10px;color:var(--accent)}
+.subh{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px 12px 8px 24px;border-top:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--sub);min-height:40px}.subh small{margin-left:auto}.subh .tw{width:12px;font-size:12px}
+.sheet button small.part{margin-left:2px;font-size:12px;color:var(--accent)}
 .sheet button.mk{color:var(--accent);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .sheet button.flash{background:var(--accent-soft)}
 .sheet button.done{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));justify-content:center;color:var(--accent);font-weight:600;background:var(--paper);border-top:1px solid var(--line);margin-top:4px}
@@ -221,11 +224,11 @@ main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env
 /* v28：行の札は枠なし・すき間小さく（たくさん見える）。はみ出たら右はしに「＋N」 */
 .row .m .tag{border:0;background:none;padding:0;gap:3px;font-size:12px}
 .row .m{gap:4px 10px;position:relative}
-.row .m .more{color:var(--accent);font-size:11px;font-weight:700}.row .m .cut{display:none!important}
+.row .m .more{color:var(--accent);font-size:12px;font-weight:700}.row .m .cut{display:none!important}
 .foot .grow{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
 .hint button.link{color:var(--accent)}
 /* v28：行のアイコンの下に小さく名前（👤と🏷の違いが分からない、と使う人役3人） */
-.act.lb{display:flex;flex-direction:column;gap:1px;height:48px;border-radius:12px}.act.lb .i{width:18px;height:18px}.act.lb small{font-size:10px;line-height:1;color:var(--sub);letter-spacing:0}
+.act.lb{display:flex;flex-direction:column;gap:1px;height:48px;border-radius:12px}.act.lb .i{width:18px;height:18px}.act.lb small{font-size:12px;line-height:1;color:var(--sub);letter-spacing:0}
 /* v28：行の印の名前は短く（長い名前がほかの印を押し出さない） */
 .row .m .tag,.row .m .ctag{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 .row .m .tag .dot,.row .m .ctag .cmark{vertical-align:-1px;margin-right:3px}
@@ -258,7 +261,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
 .symbar.min{height:0;padding:0;border:0;overflow:visible;position:relative;background:none}
 .symbar.min button{position:absolute;right:10px;bottom:8px;height:40px;min-width:56px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:15px;display:flex;align-items:center;gap:2px;justify-content:center}
-.symbar.min button span{font-family:var(--sans);font-size:11px;color:var(--sub)}
+.symbar.min button span{font-family:var(--sans);font-size:12px;color:var(--sub)}
 .tag .i{width:12px;height:12px}
 .foot .grow .tag{flex:none;white-space:nowrap}
 /* v6：部品「本文内検索」 */
@@ -310,7 +313,7 @@ textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .bugin textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 10px;font-size:16px;line-height:1.5;resize:none;outline:none}
 .sheet .bugin button.pri{width:auto;align-self:flex-end;justify-content:center;background:var(--accent);color:#fff;border-radius:10px;padding:10px 20px;font-size:15px}
 .bugrow{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 20px;border-top:1px solid var(--line)}
-.bugtx{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-all}.bugtx small{display:block;font-size:11px;color:var(--sub)}
+.bugtx{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-all}.bugtx small{display:block;font-size:12px;color:var(--sub)}
 .sheet .bugrow .act{width:40px;padding:0;justify-content:center}.sheet .bugrow .del.armed{width:auto;padding:0 12px}
 .help b{color:var(--accent)}
 /* v36：部品「さがす帯」（どの一覧も同じ形：さがす欄＋絞り込みボタン1つ。絞り込み中だけ下に1行） */
@@ -348,7 +351,7 @@ body.selecting .fab{display:none!important}
 .lbar{justify-content:flex-start}.lbar button{flex:0 0 25%}
 .qmode{flex:none;font-size:12px;color:var(--accent);font-weight:600;border:1px dashed var(--accent);border-radius:14px;height:30px;padding:0 10px;margin-right:2px;white-space:nowrap}
 .chap-head .fadd{width:42px;height:40px;color:var(--accent)}.chap-head .cmenu{color:var(--sub);margin-right:-2px}
-.act.lb small{font-size:11px!important;white-space:nowrap}.act.lb{width:auto;min-width:44px;padding:0 6px}
+.act.lb small{font-size:12px!important;white-space:nowrap}.act.lb{width:auto;min-width:44px;padding:0 6px}
 .sheet.chipmode .note{padding-left:10px;padding-right:10px}
 body.selecting .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}   /* 選ぶ間のお知らせは上に（行を隠していた・使う人役2人） */
 .qin input::-webkit-search-cancel-button{display:none}
@@ -1089,7 +1092,7 @@ function helpSheet(){
     <br><b>⋮→🐞 気になる</b>：今の画面について一言メモをこの端末にためます。「気になる一覧をコピー」でまとめてClaudeに貼れます（原稿とは別。バックアップには入りません）<br>
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
     <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
-    <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行の左の「移動」、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の下の「フォルダ編集」<br>
+    <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行の左の「移動」、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の下の「フォルダ編集」。「フォルダなし」はいちばん上（仮・フォルダ編集の窓で下にもできます）。本文の章も ▾ でたためます（v38）<br>
     <br><b>さがす帯（v36）</b>：どの一覧も、上は「さがす欄」と「絞り込み」ボタン。絞り込みの窓で 分類・人物・世界観の項目（ネタ帳は「使ったのは隠す」も）を選びます。2つ以上選んだときは「どれか1つでも／すべて当てはまる」を選べます。絞り込み中は下に札が並び、× で1つずつ外せます。「解除」で全部戻ります<br>
     <br><b>下の帯</b>：本文・人物・世界観・ネタ帳の一覧の下。「選ぶ」→ 押してチェック → 移動（本文は章へ移動）・人物・分類・タグ・削除を、1つでもまとめてでも。「フォルダ編集」で名前・順番・消す。世界観は「分類の編集」で色・名前・消す、「並び」で「フォルダの中を分類で小分け」。本文は「章を足す」「1話の目標」<br>
     <br><b>フォルダの見出しの ＋</b>：そのフォルダに入った新しい人物・項目・ネタを作ります<br>
@@ -1776,18 +1779,19 @@ function paneBody(w, pane){
   } else {
     pane.innerHTML = `${top}
     <div class="hint"><span>合計 ${fmtN(workChars(w))} 字・<span id="bcnt">${n}</span> 話</span>${fon('goal') ? `<button class="link" id="goalBtn">${w.epGoal ? `1話の目標 ${fmtN(w.epGoal)}字 ✎` : '1話の目標を決める'}</button>` : n > 1 ? '<span>長押しで並べ替え</span>' : ''}</div>
-    <div id="chaps" class="sortbox">${w.chapters.map(c => `
-      <div class="card chap" data-id="${c.id}">
+    <div id="chaps" class="sortbox">${w.chapters.map(c => { const open = foldOpen(w, 'body', c.id); return `
+      <div class="card chap ${open ? '' : 'cl'}" data-id="${c.id}">
         <div class="chap-head">
+          <button class="ctw" data-cfold="${c.id}" aria-label="${open ? 'この章をたたむ' : 'この章を開く'}">${open ? '▾' : '▸'}</button>
           <span class="grip" aria-label="章をつかんで移動">≡</span>
           <input data-ctitle="${c.id}" value="${esc(c.title)}" aria-label="章の名前">
           <span class="n">${c.episodes.length} 話</span>
           <button class="fadd" data-addep="${c.id}" aria-label="この章に話を足す">${I.plus}</button>
           <button class="fadd cmenu" data-cmenu="${c.id}" aria-label="章のメニュー">${I.menu}</button>
         </div>
-        <div class="sortbox eps" data-cid="${c.id}">${c.episodes.map(e => epRow(w, e)).join('')}</div>
-        ${c.episodes.length ? '' : `<button class="add" data-addep="${c.id}">＋ この章に話を足す</button>`}
-      </div>`).join('')}</div><div class="note" id="bnone" style="display:none">当てはまる話はありません</div>${bar}`;
+        <div class="sortbox eps" data-cid="${c.id}" ${open ? '' : 'hidden'}>${c.episodes.map(e => epRow(w, e)).join('')}</div>
+        ${c.episodes.length || !open ? '' : `<button class="add" data-addep="${c.id}">＋ この章に話を足す</button>`}
+      </div>`; }).join('')}</div><div class="note" id="bnone" style="display:none">当てはまる話はありません</div>${bar}`;
   }
   bindEpRows(w, pane, rerender);
   bindLbar(w, 'body', pane, rerender);
@@ -1796,6 +1800,7 @@ function paneBody(w, pane){
   /* さがす：行を隠すだけ（打っている途中で作り直さない＝日本語の変換が切れない） */
   const bfilt = () => { const k = kanaN((bodyQ[w.id] || '').trim()); let m = 0;
     pane.querySelectorAll('.row[data-q]').forEach(r => { const ok = !k || r.dataset.q.includes(k); r.style.display = ok ? '' : 'none'; if (ok) m++; });
+    pane.querySelectorAll('.chap.cl .eps').forEach(b => { b.hidden = !k; });   // v38：たたんだ章も、さがすときは中を見る
     pane.querySelectorAll('.chap').forEach(c => { c.style.display = !k || c.querySelector('.row:not([style*="none"])') ? '' : 'none'; c.querySelectorAll('.add').forEach(a => a.style.display = k ? 'none' : ''); });
     const bc = pane.querySelector('#bcnt'); if (bc) bc.textContent = m; const no = pane.querySelector('#bnone'); if (no) no.style.display = m || !k ? 'none' : ''; };
   if (bq){ bq.oninput = () => { bodyQ[w.id] = bq.value; bfilt(); }; bfilt(); }
@@ -1808,6 +1813,8 @@ function paneBody(w, pane){
   };
   const chaps = document.getElementById('chaps');
   if (!chaps) return;
+  /* v38：部品「章をたたむ」：人物・世界観・ネタ帳のフォルダの見出しと同じ ▾ で、章ごとにたたむ（端末に覚える kobo-fold の body:章id） */
+  pane.querySelectorAll('[data-cfold]').forEach(b => b.onclick = () => { const id = b.dataset.cfold; foldSet(w, 'body', id, foldOpen(w, 'body', id)); rerender(); });
   pane.querySelectorAll('[data-ctitle]').forEach(inp => inp.addEventListener('input', () => {
     rec('ct:' + inp.dataset.ctitle);
     const c = w.chapters.find(x => x.id === inp.dataset.ctitle); c.title = inp.value || '無題の章'; touch(w); saveSoon();
@@ -1865,7 +1872,7 @@ function epRow(w, e, chapName){
   return `<div class="row" data-id="${e.id}" data-q="${esc(kanaN(e.title))}">
     <button class="main" data-ep="${e.id}">
       <div class="t">${chapName ? `<span class="chn">${esc(chapName)}</span>` : ''}${esc(e.title)}</div>
-      <div class="m">${tagsHtml(w, e.tags)}${n && fon('neta') ? `<span>💡${n}</span>` : ''}<span>${fmtN(count(e.body))} 字${goalMark(w, e.body)} ・ ${fmtDate(e.updatedAt)}</span></div>
+      <div class="m">${tagsHtml(w, e.tags)}${n && fon('neta') ? `<span>💡ネタ${n}</span>` : ''}<span>${fmtN(count(e.body))} 字${goalMark(w, e.body)} ・ ${fmtDate(e.updatedAt)}</span></div>
     </button>
     <span hidden data-dele="${e.id}"></span>
   </div>`;
@@ -1907,8 +1914,11 @@ function subGroups(w, f, xs, rowFn){
     const open = foldOpen(w, 'world', f + '／' + c);
     return `<button class="subh ${open ? '' : 'cl'}" data-fold="${esc(f + '／' + c)}"><span class="tw">${open ? '▾' : '▸'}</span>${c ? catMark(w, c) : ''}<span>${esc(c || '分類なし')}</span><small>${ys.length}</small></button>${open ? ys.map(rowFn).join('') : ''}`; }).join('');
 }
+/* v38（仮）：「フォルダなし」をいちばん上に（まだ分けていない物＝これから整理する物。使う人役2人とも「フォルダなしが一番下で、上のフォルダを全部たたまないと見つからない」）。
+   フォルダ編集の窓で 上／下 を切り替え（端末に覚える prefs.noneTop） */
+const noneTop = () => prefs.noneTop !== false;
 function folderGroups(w, k, list, rowFn, inner){
-  const names = [...w.folders[k], ''];
+  const names = noneTop() ? ['', ...w.folders[k]] : [...w.folders[k], ''];
   return names.map(f => {
     const xs = list.filter(x => fOf(w, k, x) === f);
     if (f === '' && !xs.length) return '';
@@ -1929,7 +1939,9 @@ function sortFolders(w, k, root, rerender){
   } });
 }
 /* 検索で当たらない行を隠したとき、空になったフォルダも隠す */
-function hideEmptyFolders(root, q){ root.querySelectorAll('.fsec').forEach(sec => { const any = [...sec.querySelectorAll('.row')].some(r => r.style.display !== 'none'); sec.style.display = !q || any ? '' : 'none'; }); }
+function hideEmptyFolders(root, q){ root.querySelectorAll('.fsec').forEach(sec => { const n = [...sec.querySelectorAll('.row')].filter(r => r.style.display !== 'none').length; sec.style.display = !q || n ? '' : 'none';
+  /* v38：さがしているあいだは、フォルダの見出しの数も「当たった数」に（使う人役：2件しか出ないのに「20件」のままで戸惑った） */
+  const sm = sec.querySelector('.fhd small'); if (sm){ if (sm.dataset.all == null) sm.dataset.all = sm.textContent; sm.textContent = q ? sm.dataset.all.replace(/^\d+/, n) : sm.dataset.all; } }); }
 /* 項目のフォルダを選ぶ窓 */
 function folderSheet(w, k, it, after, row){
   if (row){ row.classList.add('editing'); requestAnimationFrame(() => {   // 何を動かすか見えるように、行を光らせて窓の上に見せる（下の方の行は、すき間を足して送る）
@@ -1954,6 +1966,7 @@ function folderEdit(w, k, after){
       { label:'🗑 このフォルダを消す（中の項目は消えず「フォルダなし」へ）', fn:() => { rec(); L.splice(i, 1); w[FK[k]].forEach(x => { if (x.folder === f) x.folder = ''; }); touch(w); save(); after(); toast(`フォルダ「${f}」を消しました`, true); } },
     ]) })),
     { keep:true, label:'＋ 新しいフォルダ', fn:() => { const t = (prompt('新しいフォルダの名前') || '').trim(); if (!t || L.includes(t)) return; rec(); L.push(t); touch(w); save(); after(); folderEdit(w, k, after); } },
+    { keep:true, label:`「フォルダなし」の場所：いま${noneTop() ? 'いちばん上' : 'いちばん下'}（押すと${noneTop() ? '下' : '上'}へ）`, fn:() => { prefs.noneTop = !noneTop(); savePrefs(); after(); folderEdit(w, k, after); } },
   ], 'フォルダは、項目を入れておく場所です（1つの項目は1つのフォルダ）。分類やタグとは別です。', null, '閉じる');
 }
 /* v35：部品「下の帯」：一覧の操作は画面の下にまとめる（行の ✕・人物・分類のボタンをやめた・ジヘッドさん） */
@@ -2174,10 +2187,10 @@ function paneIdeas(w, pane){
   const nUsed = w.ideas.filter(i => i.used).length;
   /* v36：ネタ帳も人物・世界観と同じ形（上＝さがす帯、一覧＝フォルダの見出し、下＝下の帯）。前の「フォルダの札の帯」はやめた（仮） */
   const row = i => { const { h, rest } = ideaHead(i.text); return `
-      <div class="row icard ${i.used ? 'used' : ''}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
+      <div class="row icard ${i.used ? 'used' : ''} ${rest ? '' : 'solo'}" data-id="${i.id}" data-q="${esc(kanaN(i.text))}">
         <button class="main" data-i="${i.id}">
           <div class="t">${esc(h) || '（空のメモ）'}</div>
-          <div class="pv">${esc(rest)}</div>
+          ${rest ? `<div class="pv">${esc(rest)}</div>` : ''}
           <div class="m">${i.used ? '<span class="usedmk">✓ 使った</span>' : ''}${tagsHtml(w, i.tags)}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span></div>
         </button>
         <span hidden data-deli="${i.id}"></span>
@@ -2257,7 +2270,7 @@ function renderEpisode(wid, eid, caret){
   const foot = document.querySelector('.foot');
   const upd = () => { const c = document.getElementById('cnt'); if (!c) return; const n = count(body.value);
     const g = fon('goal') ? w.epGoal : 0;
-    c.textContent = g ? `${fmtN(n)} / ${fmtN(g)} 字` : `${fmtN(n)} 字`; c.style.color = g && n >= g ? 'var(--accent)' : ''; };
+    c.textContent = g ? `${fmtN(n)}/${fmtN(g)}字` : `${fmtN(n)} 字`;   /* v38：目標つきの字数で、360幅の画面が横にはみ出していた → 空白を詰めた */ c.style.color = g && n >= g ? 'var(--accent)' : ''; };
   const bindFoot = () => {
     document.getElementById('cntBtn').onclick = () => { // v12：前の話・次の話・目標（字数を押すと出る）
       const all = allEpisodes(w), k = all.findIndex(x => x.e.id === ep.id), pv = all[k - 1], nx = all[k + 1];
@@ -2448,7 +2461,12 @@ function dropIfEmpty(hash){
 /* すでにある空の物をまとめて片付ける（一覧の上に出る） */
 function emptyLink(w, k){ const n = w[FK[k]].filter(x => isEmpty(w, k, x)).length; return n ? `<div class="hint emptyhint"><span>中身が空の${EK[{ ideas:'i', world:'x', chars:'c' }[k]][1]}が ${n} つあります</span><button class="link" data-cleanup="${k}">片付ける</button></div>` : ''; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-cleanup]'); if (!b) return; const k = b.dataset.cleanup, wid = location.hash.split('/')[2], w = findWork(wid); if (!w) return;
-  const n = w[FK[k]].filter(x => isEmpty(w, k, x)).length; rec(); w[FK[k]] = w[FK[k]].filter(x => !isEmpty(w, k, x)); touch(w); save(); route(true); toast(`空の物を${n}件片付けました`, true); });
+  /* v38：押してすぐ消さず、どこの何を片付けるかを窓で見せてから（使う人役2人とも「何が消えたか分からず、さっき動かした物まで消えたかとドキッとした」） */
+  const xs = w[FK[k]].filter(x => isEmpty(w, k, x)), n = xs.length, nm = EK[{ ideas:'i', world:'x', chars:'c' }[k]][1];
+  const by = {}; xs.forEach(x => { const f = fOf(w, k, x) || 'フォルダなし'; by[f] = (by[f] || 0) + 1; });
+  sheet(`空の${nm}を片付ける`, [
+    { label:`🗑 ${n} つ片付ける`, fn:() => { rec(); w[FK[k]] = w[FK[k]].filter(x => !isEmpty(w, k, x)); touch(w); save(); route(true); toast(`空の${nm}を${n}つ片付けました`, true); } },
+  ], `何も書いていない${nm}です（${Object.entries(by).map(([f, c]) => `「${f}」に${c}つ`).join('・')}）。${k === 'ideas' ? '話につながっている物は残します。' : 'ほかとつながっている物は残します。'}片付けたあとも「元に戻す」と ↶ で戻せます。`, null, 'やめる'); });
 
 /* ===== 画面の切り替え（スマホの「戻る」でも戻れる） ===== */
 function route(keep){
@@ -2535,7 +2553,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v37';
+const ROOM_VER = 'v38';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -2544,47 +2562,44 @@ async function addCheckRoom(){
   ['アルス','ベルナ','カイル','ディーナ','エルザ','ファルコ','ハルト','イリス','ジーク','ミナ'].forEach(n =>
     w.characters.push({ id:uid(), name:n, role:'確かめ用の人物', color:'', body:'確かめ用の人物です。' }));
   ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名、組織','組織'][k], color:'', body:'確かめ用の世界観の項目です。', tags:k === 0 ? w.characters.slice(0, 5).map(c => c.id) : [] }));
-  ['港町で休む話', '第1話の冒頭を雨にする', '魔女の名前を決める'].forEach(t => w.ideas.push({ id:uid(), text:t, tags:[w.characters[0].id], used:false, epIds:[], createdAt:now() }));
+  ['港町で休む話', '第1話の冒頭を雨にする', '魔女の名前を決める'].forEach(t => w.ideas.push({ id:uid(), text:t, tags:[w.characters[0].id], used:false, epIds:[], createdAt:now(), folder:'' }));
+  /* v38 の確かめ用：1行だけの長いネタ・使ったネタ・空のネタ・フォルダに入ったネタ */
+  w.ideas.push({ id:uid(), text:'1行だけの長いネタ：魔女は昔、勇者の仲間だった。だから悠真を見て、昔の勇者を思い出して少しだけ優しくする', tags:[], used:false, epIds:[], createdAt:now(), folder:'場面のかけら' });
+  w.ideas.push({ id:uid(), text:'使ったネタ：王都の門で雨宿り\n第2話で使った', tags:[], used:true, epIds:[], createdAt:now(), folder:'場面のかけら' });
+  w.ideas.push({ id:uid(), text:'', tags:[], used:false, epIds:[], createdAt:now(), folder:'テーマ' });
+  w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（5分）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
 ここは確かめ用です。ジヘッドさんの作品「勇者になんてなりたくなかった」で直接試してもかまいません（↶ で戻せます）。
 
-① 一覧の上の形（どのタブも同じ）
-　本文・人物・世界観・ネタ帳のタブを順に見てください。上は「🔍 ◯◯をさがす」と「絞り込み」の2つだけになりました。
+① 章をたたむ（本文タブ）
+　章の見出しの左に ▾ が付きました。押すとその章がたたまれ、▸ でまた開きます。人物・世界観・ネタ帳のフォルダの見出しと同じ形です。たたんだまま「話をさがす」に打つと、たたんだ章の中の話も出ます。
 
-② 世界観を人物で絞り込む（ご要望）
-　「世界観」タブ →「絞り込み」→ 人物の「アルス」を押す → 下の「◯ 件を表示」。
-　上に「絞り込み中 ◆アルス ×」が出ます。× で外す、「解除」で全部戻ります。
+② 「フォルダなし」がいちばん上（仮）
+　人物・世界観・ネタ帳のタブで、「フォルダなし」の見出しがいちばん上になりました（まだ分けていない物＝これから整理する物）。
+　下の方がよければ、下の「フォルダ編集」→ いちばん下の「『フォルダなし』の場所：いまいちばん上（押すと下へ）」。
 
-③ 2つ以上で絞り込む
-　「絞り込み」で 分類「地名」と人物「ベルナ」を選んで閉じる。上の「どれか1つ ▾」を押すと「全部に当てはまる」に切り替わります（もう一度押すと戻ります）。
+③ 片付ける前に、何を片付けるか出る
+　ネタ帳の上のオレンジの帯「中身が空のネタが 1 つあります」の「片付ける」を押す → 窓に「何も書いていないネタです（『テーマ』に1つ）」と出て、「🗑 1 つ片付ける」で片付きます（「やめる」で何もしません）。
 
-④ 本文タブの下の帯
-　話の行の 🏷・✕ が無くなり、下に「選ぶ・章を足す」。「選ぶ」→ 第2話を押す → 下の「章へ移動」「タグ」「削除」。
-　右下の ＋ は、いちばん最後の章に話を足して開きます。章の見出しの ＋ はその章に足す、⋮ は 名前・上へ・削除。
+④ ネタのカード
+　ネタ帳の「場面のかけら」：「1行だけの長いネタ…」は、題が … で切れずに3行まで見えます（下の空きに入れました）。「使ったネタ」は取り消し線をやめ、薄い字と下の「✓ 使った」だけにしました。
 
-⑤ ネタ帳
-　フォルダは人物・世界観と同じ見出しの形に（前は上の札）。「使ったネタを隠す」は「絞り込み」の窓のいちばん上。
+⑤ さがすと、フォルダの数も当たった数に
+　ネタ帳の「ネタをさがす」に「ネタ」と打つ → フォルダの見出しの数が、当たった数になります。
 
-⑥ フォルダの見出しの ＋
-　人物・世界観・ネタ帳のフォルダの見出しの右の ＋ で、そのフォルダに入った新しい物を作ります。
+⑥ 小さい字
+　人物タブの行の左の「移動」、作品一覧の「書き出す」、行の下の「他2」など、いちばん小さかった字（10〜11px）を 12px にしました。
 
-⑦ 人物の絞り込み
-　「人物」タブ →「絞り込み」→「王都」を押すと、王都の項目に人物タグで付いている人だけ出ます。
+⑦ 書く画面の下の帯
+　この話の下の字数（1話の目標を 3,000字 にしてあります）が、画面の右にはみ出していたのを直しました。下の帯が画面の中に収まっているか見てください。
 
-⑧ 作品一覧
-　作品の行の ✕ をやめました（消すのは右上の ⋮ →「作品を選んで削除」）。↓ は「書き出す」。
-
-⑨ 朝のリセット（v37・ご要望）
-　明日の朝5時半を過ぎてから開くと、続きからではなく作品一覧から始まり、今日の読みものが上に見えます（下にお知らせが一瞬出ます）。後ろに残したままでも同じです。
-　書きかけの話は、開けばいつもどおり続きの位置から。書いている最中に5時半をまたいでも画面は飛びません。
-
-この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 `;
   w.chapters[0].episodes.push(ep, ep2);
+  const c2 = newChapter('第2章　たたんでみる章'); ['第3話', '第4話', '第5話'].forEach(t => { const e = newEpisode(t); e.body = 'たたむ確かめ用の話です。'; c2.episodes.push(e); }); w.chapters.push(c2);
   data.works.push(w); await save();
   try { localStorage.setItem('kobo-room', ROOM_VER); } catch {}
 }

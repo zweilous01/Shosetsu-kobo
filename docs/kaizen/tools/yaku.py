@@ -3,7 +3,9 @@
 1回呼ぶごとに、それまでの操作を最初からやり直してから新しい操作を1つ足し、スクショを1枚撮る。
 
 使い方：
-  python3 yaku.py <へや> start [アプリのhtml]   … 最初から（作品一覧の画面）。html を省くと今の index.html
+  python3 yaku.py <へや> start [アプリのhtml] [light|dark] [3m]  … 最初から（作品一覧の画面）。html を省くと今の index.html
+                                                  room を付けると確認部屋も作る（手順どおりに試すとき）
+                                                  3m を付けると「3か月後データ」（mitsuki.py。人物40・世界観60・話80・ネタ120）で始める（2026-12-03）
   python3 yaku.py <へや> tap X Y               … (X,Y) を押す（スクショの左上が 0,0。幅360×高さ740）
   python3 yaku.py <へや> long X Y              … (X,Y) を長押し（約0.7秒）
   python3 yaku.py <へや> type 文字             … いま入力中の欄に文字を打つ
@@ -18,6 +20,8 @@ import asyncio, sys, json, os, re
 from playwright.async_api import async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from mitsuki import data as mitsuki_data
 W, H = 360, 740
 
 def seed():
@@ -69,10 +73,12 @@ async def run(room, acts, html_path):
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
     theme = acts[0].get('theme', 'light') if acts else 'light'
+    big = bool(acts and acts[0].get('big'))
     c = await b.new_context(viewport={'width': W, 'height': H}, has_touch=True, is_mobile=True, color_scheme=theme, device_scale_factor=1, locale='ja-JP')
     pg = await c.new_page()
     await pg.route('http://app.test/**', lambda r: r.fulfill(body=html, content_type='text/html') if r.request.url.split('#')[0].endswith('/') else (r.fulfill(path=os.path.join(HERE, '..', '..', '..', 'yomimono.json'), content_type='application/json') if 'yomimono.json' in r.request.url else r.fulfill(status=404, body='')))
-    await pg.add_init_script(f"try{{localStorage.setItem('kobo-room','{room_ver}');localStorage.setItem('kobo-room-v','{room_ver}')}}catch(e){{}}")
+    if not (acts and acts[0].get('room')):   # room を付けると確認部屋を作らせる（確認部屋の手順どおりに試すとき・2026-12-03）
+      await pg.add_init_script(f"try{{localStorage.setItem('kobo-room','{room_ver}');localStorage.setItem('kobo-room-v','{room_ver}')}}catch(e){{}}")
     answers = []
     cur = {'dlg': None, 'changed': False}
     async def on_dialog(d):
@@ -87,8 +93,9 @@ async def run(room, acts, html_path):
     pg.on('dialog', lambda d: asyncio.ensure_future(on_dialog(d)))
     await pg.goto('http://app.test/')
     await pg.wait_for_timeout(300)
-    await pg.evaluate("""d=>new Promise(res=>{const r=indexedDB.open('shosetsu-kobo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const t=r.result.transaction('kv','readwrite');t.objectStore('kv').put(d,'data');t.oncomplete=()=>res()}})""", seed())
+    await pg.evaluate("""d=>new Promise(res=>{const r=indexedDB.open('shosetsu-kobo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const t=r.result.transaction('kv','readwrite');t.objectStore('kv').put(d,'data');t.oncomplete=()=>res()}})""", mitsuki_data() if big else seed())
     await pg.evaluate("localStorage.removeItem('kobo-last-spot')")
+    if acts and acts[0].get('room'): await pg.evaluate("localStorage.removeItem('kobo-room')")   # データを入れ直したので、確認部屋を作り直させる
     await pg.goto('http://app.test/#/'); await pg.reload(); await pg.wait_for_timeout(700)
     cdp = await c.new_cdp_session(pg)
     async def touch(x, y, hold):
@@ -140,10 +147,10 @@ def main():
   acts = json.load(open(af)) if os.path.exists(af) and cmd != 'start' else []
   if cmd == 'start':
     html = os.path.abspath(rest[0]) if rest else os.path.abspath(os.path.join(HERE, '..', '..', '..', 'index.html'))
-    theme = rest[1] if len(rest) > 1 else 'light'
+    theme = 'dark' if 'dark' in rest else 'light'
     for f in os.listdir(room):
       if f.startswith('shot-'): os.remove(os.path.join(room, f))
-    acts = [{'k': 'start', 'html': html, 'theme': theme}]
+    acts = [{'k': 'start', 'html': html, 'theme': theme, 'big': '3m' in rest, 'room': 'room' in rest}]
   elif not acts:
     print('先に start してください'); return
   elif cmd in ('tap', 'long'):
