@@ -286,6 +286,16 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .vview .vbody h2{font-size:1.2em;margin:0 0 0 1.5em}
 /* v6：部品「資料を見る」 */
 .refbox{padding:4px 20px 16px;font-size:15px;line-height:1.8;white-space:pre-wrap;font-family:var(--serif)}
+.prof{margin:0 -4px}.profhd{display:flex;align-items:center;gap:6px;min-height:40px}
+.profbtn{font-size:13px;color:var(--sub);font-weight:600;padding:8px 6px;white-space:nowrap;min-height:40px}
+.profsum{flex:1;min-width:0;text-align:left;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 2px;min-height:40px}
+.profhd .grow{flex:1}.profadd{flex:none;height:34px;font-size:13px}
+.proflist{max-height:42vh;overflow-y:auto;padding:0 4px 6px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.fields label.pf{display:flex;align-items:flex-start;gap:8px;font-size:13px}
+.pf .pk{flex:none;width:5.6em;color:var(--sub);padding-top:9px;line-height:1.4;word-break:break-all}
+.pf textarea{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);outline:none;resize:none;font:inherit;font-size:15px;line-height:1.6;padding:6px 2px;overflow:hidden}
+.profnone{flex:1;min-width:0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.refbox .pfv{font-family:var(--sans);font-size:14px;margin:0 0 4px}.refbox .pfv b{display:inline-block;min-width:5.2em;color:var(--sub);font-weight:600;margin-right:6px}
 .refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
 textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .printview .pbody{flex:1;overflow:auto;padding:20px 22px;font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;background:var(--paper);color:var(--ink)}
@@ -461,7 +471,10 @@ function migrate(d){
     if (!w.catColors || typeof w.catColors !== 'object') w.catColors = {};
     if (!w.folders || typeof w.folders !== 'object') w.folders = defFolders();
     Object.keys(FOLDER_DEF).forEach(k => { if (!Array.isArray(w.folders[k])) w.folders[k] = [...FOLDER_DEF[k]]; });
-    [...w.characters, ...w.worldItems, ...w.ideas].forEach(x => { if (typeof x.folder !== 'string') x.folder = ''; });   // v28：分類ごとの色（古いデータは無し＝全部白）
+    [...w.characters, ...w.worldItems, ...w.ideas].forEach(x => { if (typeof x.folder !== 'string') x.folder = ''; });
+    [...w.characters, ...w.worldItems].forEach(x => { if (!Array.isArray(x.prof)) x.prof = []; });   // v39：部品「項目」（古いデータは項目なし）
+    if (!w.profKeys || typeof w.profKeys !== 'object') w.profKeys = {};
+    Object.keys(PROF_DEF).forEach(k => { if (!Array.isArray(w.profKeys[k])) w.profKeys[k] = [...PROF_DEF[k]]; });   // v28：分類ごとの色（古いデータは無し＝全部白）
   });
   /* v25：決定（2026-12-01）：世界観の色は今あるものも全部白に。1回だけ（d.whiteWorld の印）。文章には触れない */
   if (!d.whiteWorld){ d.works.forEach(w => w.worldItems.forEach(x => { x.color = ''; })); d.whiteWorld = 1; }
@@ -561,7 +574,7 @@ function charOf(w, id){ return w.characters.find(c => c.id === id); }
 const X_DEFAULT = ['新しい項目', '無題の項目'];
 function xName(x){
   const t = (x.title || '').trim(); if (t && !X_DEFAULT.includes(t)) return t;
-  const b = (x.body || '').replace(/\s+/g, ' ').trim();
+  const b = ((x.body || '').trim() ? x.body : (Array.isArray(x.prof) ? x.prof.map(p => p[1]).join(' ') : '')).replace(/\s+/g, ' ').trim();   // v39：中身が空なら設定欄の中身
   return b ? b.slice(0, 16) + (b.length > 16 ? '…' : '') : '（空の項目）';
 }
 /* v22：分類は複数OK（「、」でつないで cat に入れる。古いデータ・古い版のバックアップもそのまま読める） */
@@ -586,7 +599,7 @@ function catColorSheet(w, after, back){
 const C_DEFAULT = ['新しい人物', '名前なし'];
 function cName(c){
   const t = (c.name || '').trim(); if (t && !C_DEFAULT.includes(t)) return t;
-  const b = (c.body || '').replace(/\s+/g, ' ').trim();
+  const b = ((c.body || '').trim() ? c.body : (Array.isArray(c.prof) ? c.prof.map(p => p[1]).join(' ') : '')).replace(/\s+/g, ' ').trim();   // v39：設定が空なら設定欄の中身
   return b ? b.slice(0, 12) + (b.length > 12 ? '…' : '') : '（名前なし）';
 }
 function tagOf(w, id){
@@ -1423,7 +1436,7 @@ function refSheet(w, firstTags, ep){
 function refOne(w, it, isChar){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   const sub = isChar ? it.role : it.cat;
-  bg.innerHTML = `<div class="sheet"><h3>${esc(isChar ? cName(it) : xName(it))}</h3><div class="refbox">${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${esc(it.body || '（まだ何も書いていません）')}</div></div>`;
+  bg.innerHTML = `<div class="sheet"><h3>${esc(isChar ? cName(it) : xName(it))}</h3><div class="refbox">${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${profOf(it).filter(p => !blank(p[1])).map(([k, v]) => `<div class="pfv"><b>${esc(k)}</b>${esc(v)}</div>`).join('')}${esc(it.body || (profOf(it).length ? '' : '（まだ何も書いていません）'))}</div></div>`;
   const back = document.createElement('button'); back.textContent = '← 資料の一覧へ'; back.style.color = 'var(--accent)';
   back.onclick = () => { bg.remove(); refSheet(w, curRefTags, curRefEp); };
   const c = document.createElement('button'); c.textContent = '閉じる'; c.style.color = 'var(--sub)'; c.onclick = () => bg.remove();
@@ -1470,8 +1483,8 @@ function workFind(w){
     const out = [];
     allEpisodes(w).forEach(({ c, e }) => { const t = e.body; let i = t.indexOf(k), n = 0, first = i; while (i >= 0){ n++; i = t.indexOf(k, i + k.length); }
       if (n || e.title.includes(k)) out.push({ g:'本文', l:`${c.title}　${e.title}${n ? `（${n}か所）` : ''}`, s:n ? snip(t, first, k.length) : '', go:`#/e/${w.id}/${e.id}`, find:n ? k : null }); });
-    w.characters.forEach(x => { if (((x.name || '') + (x.role || '') + (x.body || '')).includes(k)) out.push({ g:'人物', l:cName(x), s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/c/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
-    w.worldItems.forEach(x => { if (((x.title || '') + (x.cat || '') + (x.body || '')).includes(k)) out.push({ g:'世界観', l:xName(x), s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
+    w.characters.forEach(x => { const pt = profText(x); if (((x.name || '') + (x.role || '') + (x.body || '') + pt).includes(k)) out.push({ g:'人物', l:cName(x), s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : pt.includes(k) ? snip(pt, pt.indexOf(k), k.length) : '', go:`#/c/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
+    w.worldItems.forEach(x => { const pt = profText(x); if (((x.title || '') + (x.cat || '') + (x.body || '') + pt).includes(k)) out.push({ g:'世界観', l:xName(x), s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : pt.includes(k) ? snip(pt, pt.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
     w.ideas.forEach(x => { if (x.text.includes(k)) out.push({ g:'ネタ帳', l:x.text.trim().slice(0, 30), s:'', go:`#/i/${w.id}/${x.id}`, find:k }); });
     if (w.synopsis.includes(k)) out.push({ g:'あらすじ', l:'あらすじ', s:snip(w.synopsis, w.synopsis.indexOf(k), k.length), go:`#/w/${w.id}/synopsis` });
     if (!out.length){ res.innerHTML = '<div class="note">見つかりません</div>'; return; }
@@ -2027,7 +2040,7 @@ function paneChars(w, pane){
     ${qonHtml(sel.map(id => ({ key:id, html:tagChipHtml(tagOf(w, id)) })), sel.length > 1 ? (fm(w, 'chars') === 'all' ? '全部に当てはまる' : 'どれか1つ') : '絞り込み中')}
     ${emptyLink(w, 'chars')}<div class="hint"><span><span id="ccnt">${list.length}</span> 人${sel.length ? '' : '・長押しで並べ替え'}</span></div>
     <div id="clist">${folderGroups(w, 'chars', list, c => `
-      <div class="row" data-id="${c.id}" data-q="${esc(kanaN(`${cName(c)} ${c.name || ''} ${c.role || ''} ${c.body || ''}`))}">
+      <div class="row" data-id="${c.id}" data-q="${esc(kanaN(`${cName(c)} ${c.name || ''} ${c.role || ''} ${c.body || ''} ${profText(c)}`))}">
         <button class="cdot mv" data-mv="${c.id}" aria-label="別のフォルダへ移動">${I.folder}<small>移動</small></button>
         <button class="main" data-c="${c.id}" style="padding-left:10px">
           <div class="t"><span class="dot pdot" style="${dotStyle(c.color)}"></span>${esc(cName(c))}</div>
@@ -2101,7 +2114,7 @@ function paneWorld(w, pane){
   if (v.sort === 'name') list = [...list].sort((a, b) => xName(a).localeCompare(xName(b), 'ja'));
   if (v.sort === 'name' || v.sort === 'cat') list = [...list].sort((a, b) => xName(a).localeCompare(xName(b), 'ja'));
   const canSort = v.sort === 'manual' && !v.sel.length && !v.sub;
-  const hay = x => kanaN(`${xName(x)} ${x.title} ${x.cat} ${x.body} ${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(cName).join(' ')}`);
+  const hay = x => kanaN(`${xName(x)} ${x.title} ${x.cat} ${x.body} ${profText(x)} ${pplOf(x).map(id => charOf(w, id)).filter(Boolean).map(cName).join(' ')}`);
   const row = x => `<div class="row" data-id="${x.id}" data-q="${esc(hay(x))}">
       <button class="cdot mv" data-mv="${x.id}" aria-label="別のフォルダへ移動">${I.folder}<small>移動</small></button>
       <button class="main" data-x="${x.id}" style="padding-left:10px">
@@ -2336,6 +2349,52 @@ function renderEpisode(wid, eid, caret){
     const q = document.getElementById('fq'); q.value = k; q.dispatchEvent(new Event('input')); document.getElementById('fnext').click(); }
 }
 
+/* v39：部品「項目」（Nola の登場人物18項目・世界観13項目をまねた・2026-12-03 ジヘッドさん「Nolaにある物を」）
+   人物・世界観の項目に「年齢」「性格」「時代」などの欄を足す。要る欄だけ出す（Nola の不満「要らない項目がたくさん並ぶ」）。
+   項目名は自分で足せる（Nola は有料・レビューに「項目を足したい・隠したい」）。中身が空の欄は、次に開いたとき消える。
+   保存：x.prof = [[項目名, 中身], ...]（古いデータは []）・作品ごとの項目の候補 w.profKeys = { chars:[...], world:[...] } */
+const PROF_DEF = { chars:['別名', '年齢', '性別', '誕生日', '血液型', '身長', '体重', '性格', '個性', '口調', '特技', '能力・スキル', '見た目', '生い立ち', '背景', 'その他'],
+  world:['時代', '法律', '政治', '経済', '軍事', '宗教', '歴史', '言語', '自然環境', '生活環境', 'その他'] };
+const profOf = x => Array.isArray(x.prof) ? x.prof : (x.prof = []);
+const profKeys = (w, fk) => { const k = w.profKeys || (w.profKeys = {}); return Array.isArray(k[fk]) ? k[fk] : (k[fk] = [...PROF_DEF[fk]]); };
+const profText = x => profOf(x).map(([k, v]) => `${k} ${v}`).join(' ');
+const profSum = x => profOf(x).filter(p => !blank(p[1])).map(([k, v]) => `${k} ${v.replace(/\s+/g, ' ').trim()}`).join('　');
+const PF_OPEN = 'kobo-profopen';
+function profBlock(w, it, fk, wrap){
+  const P = profOf(it), rk = () => `pf:${it.id}`;
+  let open; try { open = localStorage.getItem(PF_OPEN) !== '0'; } catch { open = true; }
+  const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+  const draw = focusK => {
+    const n = P.length;
+    wrap.innerHTML = `<div class="profhd"><button class="profbtn" id="pfTog" aria-expanded="${open}">${n ? (open ? '▾ ' : '▸ ') : ''}設定欄${n ? ` ${n}` : ''}</button>
+        ${!open && n ? `<button class="profsum" id="pfSum">${esc(profSum(it)) || '（空）'}</button>` : n ? '<span class="grow"></span>' : `<span class="profnone">${fk === 'world' ? '時代・宗教・言語' : '年齢・性格・見た目'} など</span>`}
+        <button class="pill profadd" id="pfAdd">＋ 欄</button></div>
+      ${open && n ? `<div class="proflist">${P.map(([k, v], i) => `<label class="pf"><span class="pk">${esc(k)}</span><textarea rows="1" data-i="${i}" spellcheck="false" enterkeyhint="enter">${esc(v)}</textarea></label>`).join('')}</div>` : ''}
+`;
+    wrap.querySelector('#pfTog').onclick = () => { open = !open; try { localStorage.setItem(PF_OPEN, open ? '1' : '0'); } catch {} draw(); };
+    const sm = wrap.querySelector('#pfSum'); if (sm) sm.onclick = () => { open = true; try { localStorage.setItem(PF_OPEN, '1'); } catch {} draw(); };
+    wrap.querySelector('#pfAdd').onclick = pick;
+    wrap.querySelectorAll('textarea[data-i]').forEach(t => { grow(t);
+      t.addEventListener('input', () => { rec(rk()); P[+t.dataset.i][1] = t.value; touch(w); saveSoon(); grow(t); }); });
+    if (focusK != null){ const t = [...wrap.querySelectorAll('textarea[data-i]')].find(x => P[+x.dataset.i][0] === focusK); if (t){ t.focus(); t.scrollIntoView({ block:'nearest' }); } }
+  };
+  const has = k => P.findIndex(p => p[0] === k);
+  const add = k => { const order = profKeys(w, fk); let i = P.findIndex(p => { const a = order.indexOf(p[0]); return a > order.indexOf(k) || a < 0; }); if (i < 0) i = P.length; P.splice(i, 0, [k, '']); };
+  let last = null;
+  const pick = () => {
+    sheet(`設定欄：${fk === 'chars' ? cName(it) : xName(it)}`, [
+      ...profKeys(w, fk).map(k => ({ stay:true, get:() => ({ html:chkHtml(has(k) >= 0, '', k) }), fn:() => {
+        const i = has(k);
+        if (i >= 0){ if (!blank(P[i][1])){ rec(); P.splice(i, 1); touch(w); save(); toast(`「${k}」の欄を外しました`, true); } else P.splice(i, 1); if (last === k) last = null; }
+        else { add(k); last = k; open = true; try { localStorage.setItem(PF_OPEN, '1'); } catch {} }
+      } })),
+      { keep:true, label:'＋ 新しい欄の名前を作る', fn:() => {
+        const k = (prompt('新しい欄の名前（例：好きな食べ物・弱点）') || '').trim().slice(0, 20); if (!k){ draw(); return; }
+        rec(); if (!profKeys(w, fk).includes(k)) profKeys(w, fk).push(k); if (has(k) < 0) add(k); last = k; open = true; touch(w); save(); draw(k); } },
+    ], '押すたびに欄を出す・しまうが切り替わります。書いてある欄をしまうと、中身も消えます（元に戻せます）。', { q:'' }, null, () => draw(last));
+  };
+  draw();
+}
 /* 画面「人物」と「世界観の項目」（ほぼ同じ形） */
 function renderTagItem(wid, id, kind){
   const w = findWork(wid); if (!w){ go('#/'); return; }
@@ -2344,6 +2403,7 @@ function renderTagItem(wid, id, kind){
   const backTab = isChar ? 'chars' : 'world';
   const fromBack = editFrom && editFrom.id === id ? editFrom.back : null;
   if (!it){ go(`#/w/${wid}/${backTab}`); return; }
+  it.prof = profOf(it).filter(p => !blank(p[1]));   // v39：前に足して書かなかった欄は消す（中身は変わらない）
   const eps = allEpisodes(w).filter(x => x.e.tags.includes(id));
   const nIdeas = ideaCount(w, id);
   const nameKey = isChar ? 'name' : 'title';
@@ -2353,11 +2413,13 @@ function renderTagItem(wid, id, kind){
                : ''}
       <div class="frow"><button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${esc(fOf(w, isChar ? 'chars' : 'world', it) || 'フォルダなし')}</span> ▾</button>${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
 </div>
+      <div class="prof" id="prof"></div>
     </div>`,
-    bodyText:it.body, bodyPh:isChar ? '見た目、性格、口調、過去、ほかの人物との関係など、細かい設定を自由に' : '設定の中身を自由に',
+    bodyText:it.body, bodyPh:isChar ? 'メモ（自由に）：ほかの人物との関係、場面での動き、決めかねていることなど' : 'メモ（自由に）：設定の中身',
     menuExtra:isChar ? [] : [{ label:'💡 ネタ帳へ移す（場面のかけら・テーマなど）', fn:() => moveToIdeas(w, it) }],
     foot:`<button class="fbtn" id="seeEps">${I.page}登場する話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
   bindSymbar(body);
+  profBlock(w, it, isChar ? 'chars' : 'world', document.getElementById('prof'));
   selectAllIfNew(isChar ? ttl : body);
   setTimeout(() => openPendingFind(body, () => { it.body = body.value; touch(w); saveSoon(); }));
   body.addEventListener('input', () => { rec('tb:' + id); it.body = body.value; touch(w); saveSoon(); });
@@ -2456,8 +2518,9 @@ const blank = t => !String(t || '').replace(/[\s　]/g, '');
 function linkedTo(w, id){ return allEpisodes(w).some(x => x.e.tags.includes(id)) || w.ideas.some(i => i.tags.includes(id)) || w.worldItems.some(x => (x.tags || []).includes(id)); }
 function isEmpty(w, k, it){
   if (k === 'ideas') return blank(it.text) && !it.epIds.length;
-  if (k === 'world') return (blank(it.title) || X_DEFAULT.includes(it.title.trim())) && blank(it.body) && !linkedTo(w, it.id);
-  return (blank(it.name) || C_DEFAULT.includes(it.name.trim())) && blank(it.role) && blank(it.body) && !linkedTo(w, it.id);
+  const noProf = !profOf(it).some(p => !blank(p[1]));
+  if (k === 'world') return (blank(it.title) || X_DEFAULT.includes(it.title.trim())) && blank(it.body) && noProf && !linkedTo(w, it.id);
+  return (blank(it.name) || C_DEFAULT.includes(it.name.trim())) && blank(it.role) && blank(it.body) && noProf && !linkedTo(w, it.id);
 }
 const EK = { i:['ideas', 'ネタ'], x:['world', '世界観の項目'], c:['chars', '人物'] };
 function dropIfEmpty(hash){
@@ -2560,15 +2623,16 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v38';
+const ROOM_VER = 'v39';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
   const w = newWork(); w.title = `確認部屋 ${ROOM_VER}（消してOK）`;
   /* 決定（2026-12-01）：確認部屋には「成功」「失敗」の判定を書かない。試す手順だけ */
   ['アルス','ベルナ','カイル','ディーナ','エルザ','ファルコ','ハルト','イリス','ジーク','ミナ'].forEach(n =>
-    w.characters.push({ id:uid(), name:n, role:'確かめ用の人物', color:'', body:'確かめ用の人物です。' }));
-  ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名、組織','組織'][k], color:'', body:'確かめ用の世界観の項目です。', tags:k === 0 ? w.characters.slice(0, 5).map(c => c.id) : [] }));
+    w.characters.push({ id:uid(), name:n, role:'確かめ用の人物', color:'', body:'確かめ用の人物です。', prof:[] }));
+  w.characters[0].prof = [['年齢', '17'], ['性別', '男'], ['身長', '168'], ['性格', 'まっすぐで、困っている人を放っておけない。']];
+  ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名、組織','組織'][k], color:'', body:'確かめ用の世界観の項目です。', prof:[], tags:k === 0 ? w.characters.slice(0, 5).map(c => c.id) : [] }));
   ['港町で休む話', '第1話の冒頭を雨にする', '魔女の名前を決める'].forEach(t => w.ideas.push({ id:uid(), text:t, tags:[w.characters[0].id], used:false, epIds:[], createdAt:now(), folder:'' }));
   /* v38 の確かめ用：1行だけの長いネタ・使ったネタ・空のネタ・フォルダに入ったネタ */
   w.ideas.push({ id:uid(), text:'1行だけの長いネタ：魔女は昔、勇者の仲間だった。だから悠真を見て、昔の勇者を思い出して少しだけ優しくする', tags:[], used:false, epIds:[], createdAt:now(), folder:'場面のかけら' });
@@ -2577,38 +2641,27 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑨・5分）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑤・5分）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
-ここは確かめ用です。ジヘッドさんの作品「勇者になんてなりたくなかった」で直接試してもかまいません（↶ で戻せます）。
+ここは確かめ用です。ジヘッドさんの作品で直接試してもかまいません（↶ で戻せます）。
 
-① 章をたたむ（本文タブ）
-　章の見出しの左に ▾ が付きました。押すとその章がたたまれ、▸ でまた開きます。人物・世界観・ネタ帳のフォルダの見出しと同じ形です。たたんだまま「話をさがす」に打つと、たたんだ章の中の話も出ます。
+① 人物に「設定欄」（Nola の登場人物の項目と同じ）
+　人物タブ →「アルス」を開く。色・フォルダのボタンの下に「▾ 設定欄 4」があり、年齢・性別・身長・性格の欄が並んでいます。
+　右の「＋ 欄」→ 札を押すたびに欄が出る・しまう（別名・誕生日・血液型・体重・個性・口調・特技・能力・スキル・見た目・生い立ち・背景・その他）。「完了」で閉じると、足した欄に字が打てます。
 
-② 「フォルダなし」がいちばん上（仮）
-　人物・世界観・ネタ帳のタブで、「フォルダなし」の見出しがいちばん上になりました（まだ分けていない物＝これから整理する物）。
-　下の方がよければ、下の「フォルダ編集」→ いちばん下の「『フォルダなし』の場所：いまいちばん上（押すと下へ）」。
+② 欄はたためる
+　「▾ 設定欄 4」を押す → 1行に「年齢 17　性別 男 …」とまとまり、下のメモが広くなります。もう一度押すと開きます（この端末に覚えます）。
 
-③ 片付ける前に、何を片付けるか出る
-　ネタ帳の上のオレンジの帯「中身が空のネタが 1 つあります」の「片付ける」を押す → 窓に「何も書いていないネタです（『テーマ』に1つ）」と出て、「🗑 1 つ片付ける」で片付きます（「やめる」で何もしません）。
+③ 自分の欄の名前を作る
+　「＋ 欄」→ いちばん下の「＋ 新しい欄の名前を作る」→ 例「好きな食べ物」。この作品のほかの人物でも、札に出るようになります。
 
-④ ネタのカード
-　ネタ帳の「場面のかけら」：「1行だけの長いネタ…」は、題が … で切れずに3行まで見えます（下の空きに入れました）。「使ったネタ」は取り消し線をやめ、薄い字と下の「✓ 使った」だけにしました。
+④ 空の欄は残らない
+　欄を足して何も書かずに ← で戻り、もう一度開くと、その欄は消えています。書いてある欄を「＋ 欄」の札でしまうと、お知らせの「元に戻す」・↶ で戻せます。
 
-⑤ さがすと、フォルダの数も当たった数に
-　ネタ帳の「ネタをさがす」に「ネタ」と打つ → フォルダの見出しの数が、当たった数になります。
-
-⑥ 小さい字
-　人物タブの行の左の「移動」、作品一覧の「書き出す」、行の下の「他2」など、いちばん小さかった字（10〜11px）を 12px にしました。
-
-⑦ 書く画面の下の帯
-　この話の下の字数（1話の目標を 3,000字 にしてあります）が、画面の右にはみ出していたのを直しました。下の帯が画面の中に収まっているか見てください。
-
-⑧ タグの窓で、まだいない人を作る
-　この話の左下の 🏷 → 上の「名前でさがす」に「ミア」と打つ → 札が隠れて、すぐ下に「＋ 新しい人物『ミア』を作って付ける」が出ます。
-
-⑨ 選んでいる間はたためない
-　本文タブで下の「選ぶ」→ 話を1つ押す。この間、章の ▾ は薄くなって押せません（たたむと、見えない物まで消せてしまう穴がありました）。「やめる」で戻ります。
+⑤ 世界観にも同じ「設定欄」
+　世界観タブ →「王都」を開く → 「＋ 欄」に 時代・法律・政治・経済・軍事・宗教・歴史・言語・自然環境・生活環境・その他。
+　書いた中身は、上の 🔍（作品の中をさがす）・一覧の「さがす」・書く画面の「資料」でも出ます。
 
 この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 
