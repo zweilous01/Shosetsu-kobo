@@ -312,6 +312,25 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .rrow{display:flex;align-items:center;gap:6px;width:100%;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
 .rrow .rp{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rrow .rp:last-child{justify-content:flex-end}.rrow .rp>span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rrow .rm{flex:none;display:flex;flex-direction:column;align-items:center;color:var(--c);min-width:84px}.rrow .rm b{font-size:13px}.rrow .rm i{font-style:normal;font-size:12px;letter-spacing:-1px}
+.phead{display:flex;align-items:center;gap:8px;padding:4px 16px 8px}.phead .grow{flex:1}
+.psec{margin:0 12px 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
+.psh{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;min-height:48px;border-bottom:1px solid var(--line)}.psh .grow{flex:1}
+.pfold{width:36px;height:40px;font-size:14px;color:var(--sub)}.psn{font-size:18px;font-family:var(--serif);padding:6px 4px}.pcn{font-size:13px;color:var(--sub)}
+.padd{width:44px;height:40px;font-size:22px;color:var(--accent)}
+.pcards{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:20px}
+.pcard{display:block;width:100%;background:var(--bg,var(--paper));border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.7;white-space:pre-wrap;color:var(--ink);text-align:left;font-family:inherit;outline:none;resize:none;box-sizing:border-box}
+textarea.pedit{min-height:64px;overflow:hidden}
+.tlwrap{overflow-x:auto;padding:0 0 8px;overscroll-behavior-x:contain}
+table.tl{border-collapse:separate;border-spacing:0;font-size:14px;margin:0 0 0 0}
+.tl th,.tl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;padding:0;background:var(--paper)}
+.tl thead th{position:sticky;top:0;font-size:13px;color:var(--ink);font-weight:700;padding:10px 8px;white-space:nowrap;text-align:left;min-width:150px;background:var(--paper);z-index:1}
+.tl .tlw{position:sticky;left:0;z-index:2;min-width:104px;max-width:104px;background:var(--paper)}.tl thead .tlw{z-index:3;min-width:104px}
+.tl .tlwi{display:flex;align-items:flex-start}.tl tbody .tlw textarea{font-weight:700}
+.tl textarea{display:block;width:100%;min-width:150px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;line-height:1.55;padding:9px 8px;resize:none;outline:none;overflow:hidden;box-sizing:border-box}
+.tl .tlw textarea{min-width:0;flex:1}.tlrm{width:28px;min-height:40px;color:var(--sub);flex:none}
+.tl th.tladdc{min-width:0;border-right:0}.tladdc button{color:var(--accent);font-weight:700;white-space:nowrap;padding:0 4px}
+.tlfoot{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 120px}.tlfoot .hint{flex-basis:100%}
+.synseg{margin-top:10px}
 .refbox .sub{font-family:var(--sans);font-size:12px;color:var(--sub);margin-bottom:6px}
 textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .printview .pbody{flex:1;overflow:auto;padding:20px 22px;font-family:var(--serif);font-size:var(--fs,17px);line-height:1.9;background:var(--paper);color:var(--ink)}
@@ -1506,13 +1525,15 @@ function workFind(w){
     w.worldItems.forEach(x => { const pt = profText(x); if (((x.title || '') + (x.cat || '') + (x.body || '') + pt).includes(k)) out.push({ g:'世界観', l:xName(x), s:x.body.includes(k) ? snip(x.body, x.body.indexOf(k), k.length) : pt.includes(k) ? snip(pt, pt.indexOf(k), k.length) : '', go:`#/x/${w.id}/${x.id}`, find:x.body.includes(k) ? k : null }); });
     w.ideas.forEach(x => { if (x.text.includes(k)) out.push({ g:'ネタ帳', l:x.text.trim().slice(0, 30), s:'', go:`#/i/${w.id}/${x.id}`, find:k }); });
     if (w.synopsis.includes(k)) out.push({ g:'あらすじ', l:'あらすじ', s:snip(w.synopsis, w.synopsis.indexOf(k), k.length), go:`#/w/${w.id}/synopsis` });
+    (w.plots || []).forEach(p => p.secs.forEach(sc => sc.cards.forEach(c => { if (c.text.includes(k)) out.push({ g:'プロット', l:`${p.title}・${sc.name}`, s:snip(c.text, c.text.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'plot' }); })));   // v41
+    if (w.tline) w.tline.rows.forEach(r => { const t = [r.when, ...Object.values(r.cells || {})].join(' '); if (t.includes(k)) out.push({ g:'年表', l:r.when || '（いつ未定）', s:snip(t, t.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'tl' }); });
     if (!out.length){ res.innerHTML = '<div class="note">見つかりません</div>'; return; }
     let g0 = '';
     out.forEach(o => {
       if (o.g !== g0){ g0 = o.g; const h = document.createElement('h4'); h.textContent = o.g; res.appendChild(h); }
       const b = document.createElement('button'); b.style.cssText = 'flex-direction:column;align-items:flex-start;gap:2px';
       b.innerHTML = `<span>${esc(o.l)}</span>${o.s ? `<span style="font-size:12px;color:var(--sub)">${esc(o.s)}</span>` : ''}`;
-      b.onclick = () => { bg.remove(); pendingFind = o.find; go(o.go); };
+      b.onclick = () => { bg.remove(); pendingFind = o.find; if (o.syn){ try { const m = JSON.parse(localStorage.getItem(SYN_KEY) || '{}'); m[w.id] = o.syn; localStorage.setItem(SYN_KEY, JSON.stringify(m)); } catch {} if (location.hash === o.go) route(); } go(o.go); };
       res.appendChild(b);
     });
   };
@@ -1761,7 +1782,7 @@ function swipeTabs(el, w, tab){
   const i = tabIndex(tab);
   el.addEventListener('touchstart', e => {
     const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0;
-    mode = (e.touches.length === 1 && !e.target.closest('.chips,.seg') && !document.body.classList.contains('selecting')) ? 'wait' : null;
+    mode = (e.touches.length === 1 && !e.target.closest('.chips,.seg,.tlwrap') && !document.body.classList.contains('selecting')) ? 'wait' : null;
   }, { passive:true });
   el.addEventListener('touchmove', e => {
     if (!mode || dragging) { mode = null; return; }
@@ -1922,11 +1943,109 @@ function bindEpRows(w, pane, rerender){
 }
 
 /* タブ「あらすじ」 */
+/* ===== v41：「あらすじ」タブを あらすじ／プロット／年表 の3つに（Nola の「構成」＝プロット・時系列をまねた） =====
+   プロット：起承転結（序破急・三幕・自由も）の段に、場面のカードを並べる。カードは押すと書ける・長押しでつかんで動かす（別の段へも）。プロットはいくつでも（全体・1章など）
+   年表：行＝いつ、列＝ストーリー・イベント・伏線…（Nola の時系列と同じ列の名前）。列は足す・名前を変える・動かす・消す
+   保存：w.plots = [{ id, title, type, secs:[{ id, name, cards:[{ id, text }] }] }]・w.tline = { cols:[{ id, name }], rows:[{ id, when, cells:{ 列id:字 } }] }（古いデータは無し） */
+const PLOT_TYPES = { kishou:['起承転結', ['起', '承', '転', '結']], johakyu:['序破急', ['序', '破', '急']], sanmaku:['三幕構成', ['第一幕（発端）', '第二幕（対立）', '第三幕（解決）']], free:['自由', ['1']] };
+const TL_COLS = ['ストーリー', 'イベント', '伏線', '伏線回収', '登場人物', '場所', '感情', '巻数', '話数', 'タイトル', '備考'];
+const SYN_KEY = 'kobo-synview';
+const plotsOf = w => Array.isArray(w.plots) && w.plots.length ? w.plots : (w.plots = [newPlot('全体プロット', 'kishou')]);
+function newPlot(title, type){ return { id:uid(), title, type, secs:PLOT_TYPES[type][1].map(n => ({ id:uid(), name:n, cards:[] })) }; }
+const tlOf = w => (w.tline && Array.isArray(w.tline.rows)) ? w.tline : (w.tline = { cols:[{ id:uid(), name:'ストーリー' }, { id:uid(), name:'イベント' }], rows:[] });
+let curPlot = {};
+
 function paneSynopsis(w, pane){
-  pane.style.padding = '0'; pane.style.display = 'flex';
-  pane.innerHTML = `<textarea class="body" id="syn" placeholder="物語全体のあらすじ、テーマ、結末の予定などを自由に書けます" style="min-height:calc(100dvh - 120px)">${esc(w.synopsis)}</textarea>`;
-  const t = document.getElementById('syn');
-  t.addEventListener('input', () => { rec('syn:' + w.id); w.synopsis = t.value; touch(w); saveSoon(); });
+  let v; try { v = JSON.parse(localStorage.getItem(SYN_KEY) || '{}')[w.id] || 'syn'; } catch { v = 'syn'; }
+  pane.style.padding = '0'; pane.style.display = 'flex'; pane.style.flexDirection = 'column';
+  pane.innerHTML = `<nav class="rseg seg synseg"><button data-v="syn" class="${v === 'syn' ? 'on' : ''}">あらすじ</button><button data-v="plot" class="${v === 'plot' ? 'on' : ''}">プロット</button><button data-v="tl" class="${v === 'tl' ? 'on' : ''}">年表</button></nav><div id="synbox" style="flex:1;display:flex;flex-direction:column"></div>`;
+  pane.querySelectorAll('.synseg [data-v]').forEach(b => b.onclick = () => { try { const m = JSON.parse(localStorage.getItem(SYN_KEY) || '{}'); m[w.id] = b.dataset.v; localStorage.setItem(SYN_KEY, JSON.stringify(m)); } catch {} paneSynopsis(w, pane); });
+  const box = pane.querySelector('#synbox');
+  if (v === 'plot') plotView(w, box); else if (v === 'tl') tlView(w, box);
+  else {
+    box.innerHTML = `<textarea class="body" id="syn" placeholder="物語全体のあらすじ、テーマ、結末の予定などを自由に書けます" style="min-height:calc(100dvh - 170px)">${esc(w.synopsis)}</textarea>`;
+    const t = box.querySelector('#syn');
+    t.addEventListener('input', () => { rec('syn:' + w.id); w.synopsis = t.value; touch(w); saveSoon(); });
+  }
+}
+
+/* --- プロット --- */
+function plotView(w, box){
+  const P = plotsOf(w); let p = P.find(x => x.id === curPlot[w.id]) || P[0]; curPlot[w.id] = p.id;
+  const re = () => plotView(w, box);
+  const nCards = p.secs.reduce((n, s) => n + s.cards.length, 0);
+  box.innerHTML = `<div class="phead"><button class="pill" id="pSel">${esc(p.title)} ▾</button><span class="grow"></span><button class="pill" id="pType">${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0] : '自由'} ▾</button></div>
+    ${nCards ? '' : '<div class="hint" style="margin:0 16px 8px">段の右の ＋ で場面のカードを足します。カードは長押しでつかんで、ほかの段へも動かせます。</div>'}
+    <div id="psecs">${p.secs.map(s => { const fold = !foldOpen(w, 'plot', s.id);
+      return `<section class="psec" data-sid="${s.id}"><div class="psh"><button class="pfold" data-fold="${s.id}">${fold ? '▸' : '▾'}</button><b class="psn" data-ren="${s.id}">${esc(s.name)}</b><span class="pcn">${s.cards.length || ''}</span><span class="grow"></span><button class="padd" data-add="${s.id}" aria-label="${esc(s.name)}にカードを足す">＋</button></div>
+        <div class="pcards" data-sid="${s.id}" ${fold ? 'hidden' : ''}>${s.cards.map(c => `<div class="pcard" data-id="${c.id}">${esc(c.text) || '<span style="color:var(--sub)">（空）</span>'}</div>`).join('')}</div></section>`; }).join('')}</div>
+    ${p.type === 'free' ? '<button class="pill" id="pAddSec" style="margin:8px 16px 120px">＋ 段を足す</button>' : '<div style="height:120px"></div>'}`;
+  const card = id => { for (const s of p.secs){ const c = s.cards.find(x => x.id === id); if (c) return [s, c]; } return []; };
+  const edit = (el, focusEnd) => {
+    const [s, c] = card(el.dataset.id); if (!c) return;
+    const t = document.createElement('textarea'); t.className = 'pcard pedit'; t.value = c.text; t.dataset.id = c.id; el.replaceWith(t);
+    const grow = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; grow(); t.focus(); if (focusEnd) t.setSelectionRange(t.value.length, t.value.length);
+    t.addEventListener('input', () => { rec('pc:' + c.id); c.text = t.value; touch(w); saveSoon(); grow(); });
+    t.addEventListener('blur', () => { if (blank(c.text)){ s.cards = s.cards.filter(x => x !== c); touch(w); save(); } setTimeout(re, 0); });
+  };
+  box.querySelectorAll('.pcard').forEach(el => el.onclick = () => edit(el, true));
+  box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const s = p.secs.find(x => x.id === b.dataset.add); rec(); const c = { id:uid(), text:'' }; s.cards.push(c); foldSet(w, 'plot', s.id, false); touch(w); re();
+    const el = box.querySelector(`.pcard[data-id="${c.id}"]`); if (el){ el.scrollIntoView({ block:'center' }); edit(el); } });
+  box.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { const id = b.dataset.fold; foldSet(w, 'plot', id, foldOpen(w, 'plot', id)); re(); });
+  box.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => { const s = p.secs.find(x => x.id === b.dataset.ren);
+    sheet(`段「${s.name}」`, [
+      { label:'名前を変える', fn:() => { const n = (prompt('段の名前', s.name) || '').trim(); if (n){ rec(); s.name = n.slice(0, 20); touch(w); save(); re(); } } },
+      { label:'上へ', fn:() => { const i = p.secs.indexOf(s); if (i > 0){ rec(); p.secs.splice(i, 1); p.secs.splice(i - 1, 0, s); touch(w); save(); re(); } } },
+      { label:'🗑 この段を消す（カードは1つ上の段へ）', fn:() => { if (p.secs.length < 2){ toast('段は1つ残します'); return; } rec(); const i = p.secs.indexOf(s), to = p.secs[i ? i - 1 : 1]; to.cards.push(...s.cards); p.secs.splice(i, 1); touch(w); save(); re(); toast('段を消しました', true); } },
+    ], null, null, '閉じる'); });
+  const as = box.querySelector('#pAddSec'); if (as) as.onclick = () => { rec(); p.secs.push({ id:uid(), name:String(p.secs.length + 1), cards:[] }); touch(w); save(); re(); };
+  sortable(box.querySelector('#psecs'), { item:'.pcard', box:'.pcards', onEnd:() => {
+    const all = new Map(p.secs.flatMap(s => s.cards).map(c => [c.id, c]));
+    box.querySelectorAll('.pcards').forEach(el => { const s = p.secs.find(x => x.id === el.dataset.sid); s.cards = idsIn(el, '.pcard').map(id => all.get(id)).filter(Boolean); });
+    touch(w); save(); re(); } });
+  box.querySelector('#pSel').onclick = () => sheet('プロット', [
+    ...P.map(x => ({ radio:true, get:() => ({ label:`${x.title}（${x.secs.reduce((n, s) => n + s.cards.length, 0)}）`, on:x === p }), fn:() => { curPlot[w.id] = x.id; re(); } })),
+    { keep:true, label:'＋ 新しいプロット（例：第1章・裏の流れ）', fn:() => { const t = (prompt('プロットの名前', `プロット${P.length + 1}`) || '').trim(); if (!t) return; rec(); const n = newPlot(t.slice(0, 30), 'kishou'); P.push(n); curPlot[w.id] = n.id; touch(w); save(); re(); } },
+    { keep:true, label:'このプロットの名前を変える', fn:() => { const t = (prompt('プロットの名前', p.title) || '').trim(); if (t){ rec(); p.title = t.slice(0, 30); touch(w); save(); re(); } } },
+    P.length > 1 ? { keep:true, label:'🗑 このプロットを消す', fn:() => { rec(); w.plots = P.filter(x => x !== p); curPlot[w.id] = w.plots[0].id; touch(w); save(); re(); toast('プロットを消しました', true); } } : null,
+  ], null, null, '閉じる');
+  box.querySelector('#pType').onclick = () => sheet('段の型', Object.entries(PLOT_TYPES).map(([k, [nm, secs]]) => ({ radio:true, get:() => ({ label:`${nm}（${secs.join('・')}）`, on:p.type === k }), fn:() => {
+    if (p.type === k) return; rec(); const cards = p.secs.map(s => s.cards), names = secs;
+    p.secs = names.map((n, i) => ({ id:(p.secs[i] && p.secs[i].id) || uid(), name:n, cards:cards[i] || [] }));
+    cards.slice(names.length).forEach(cs => p.secs[p.secs.length - 1].cards.push(...cs)); p.type = k; touch(w); save(); re(); toast(`${nm}にしました（カードはそのまま）`, true); } })),
+    '型を変えても、カードは消えません（段が減るときは、最後の段へ入ります）。', null, '閉じる');
+}
+
+/* --- 年表 --- */
+function tlView(w, box){
+  const T = tlOf(w), re = () => { const sl = box.querySelector('.tlwrap')?.scrollLeft || 0; tlView(w, box); const nw = box.querySelector('.tlwrap'); if (nw) nw.scrollLeft = sl; };
+  box.innerHTML = `<div class="tlwrap"><table class="tl"><thead><tr><th class="tlw">いつ</th>${T.cols.map(c => `<th data-col="${c.id}">${esc(c.name)} ▾</th>`).join('')}<th class="tladdc"><button id="tlAddC">＋ 列</button></th></tr></thead>
+    <tbody>${T.rows.map(r => `<tr data-id="${r.id}"><th class="tlw"><div class="tlwi"><textarea rows="1" data-when="${r.id}" placeholder="例：1年目 春">${esc(r.when)}</textarea><button class="tlrm" data-row="${r.id}" aria-label="この行の操作">⋮</button></div></th>${T.cols.map(c => `<td><textarea rows="1" data-r="${r.id}" data-c="${c.id}">${esc((r.cells || {})[c.id] || '')}</textarea></td>`).join('')}<td></td></tr>`).join('')}</tbody></table></div>
+    <div class="tlfoot">${T.rows.length ? '' : '<div class="hint" style="margin-bottom:8px">「＋ 行を足す」で、いつ・何が起きたかを書いていきます。列（ストーリー・伏線など）は右上の「＋ 列」で足せます。</div>'}<button class="pill" id="tlAddR">＋ 行を足す</button><button class="pill" id="tlSort">いつの順に並べる</button></div>`;
+  const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+  box.querySelectorAll('.tl textarea').forEach(t => { grow(t);
+    t.addEventListener('input', () => { const r = T.rows.find(x => x.id === (t.dataset.when || t.dataset.r)); if (!r) return; rec('tl:' + r.id + (t.dataset.c || '')); if (t.dataset.when) r.when = t.value; else (r.cells || (r.cells = {}))[t.dataset.c] = t.value; touch(w); saveSoon(); grow(t); }); });
+  box.querySelector('#tlAddR').onclick = () => { rec(); const r = { id:uid(), when:'', cells:{} }; T.rows.push(r); touch(w); save(); re(); const t = box.querySelector(`[data-when="${r.id}"]`); if (t){ t.scrollIntoView({ block:'center' }); t.focus(); } };
+  box.querySelector('#tlSort').onclick = () => { rec(); const key = s => String(s || '').replace(/\d+/g, d => d.padStart(8, '0')); T.rows.sort((a, b) => key(a.when) < key(b.when) ? -1 : key(a.when) > key(b.when) ? 1 : 0); touch(w); save(); re(); toast('「いつ」の順に並べました', true); };
+  const used = () => T.cols.map(c => c.name);
+  box.querySelector('#tlAddC').onclick = () => sheet('列を足す', [
+    ...TL_COLS.filter(n => !used().includes(n)).map(n => ({ html:`<span>${esc(n)}</span>`, fn:() => { rec(); T.cols.push({ id:uid(), name:n }); touch(w); save(); re(); } })),
+    { keep:true, label:'＋ 自分で名前を書く', fn:() => { const n = (prompt('列の名前（例：天気・主人公の気持ち）') || '').trim(); if (n){ rec(); T.cols.push({ id:uid(), name:n.slice(0, 16) }); touch(w); save(); re(); } } },
+  ], null, null, '閉じる');
+  box.querySelectorAll('th[data-col]').forEach(th => th.onclick = () => { const c = T.cols.find(x => x.id === th.dataset.col), i = T.cols.indexOf(c), filled = T.rows.filter(r => !blank((r.cells || {})[c.id])).length;
+    sheet(`列「${c.name}」`, [
+      { label:'名前を変える', fn:() => { const n = (prompt('列の名前', c.name) || '').trim(); if (n){ rec(); c.name = n.slice(0, 16); touch(w); save(); re(); } } },
+      i > 0 ? { label:'← 左へ', fn:() => { rec(); T.cols.splice(i, 1); T.cols.splice(i - 1, 0, c); touch(w); save(); re(); } } : null,
+      i < T.cols.length - 1 ? { label:'右へ →', fn:() => { rec(); T.cols.splice(i, 1); T.cols.splice(i + 1, 0, c); touch(w); save(); re(); } } : null,
+      { label:`🗑 この列を消す${filled ? `（書いてあるマス ${filled}つも消えます）` : ''}`, fn:() => { rec(); T.cols.splice(i, 1); T.rows.forEach(r => { if (r.cells) delete r.cells[c.id]; }); touch(w); save(); re(); toast('列を消しました', true); } },
+    ], null, null, '閉じる'); });
+  box.querySelectorAll('[data-row]').forEach(b => b.onclick = () => { const r = T.rows.find(x => x.id === b.dataset.row), i = T.rows.indexOf(r);
+    sheet(`行「${r.when || '（いつ未定）'}」`, [
+      i > 0 ? { label:'↑ 上へ', fn:() => { rec(); T.rows.splice(i, 1); T.rows.splice(i - 1, 0, r); touch(w); save(); re(); } } : null,
+      i < T.rows.length - 1 ? { label:'↓ 下へ', fn:() => { rec(); T.rows.splice(i, 1); T.rows.splice(i + 1, 0, r); touch(w); save(); re(); } } : null,
+      { label:'この下に行を足す', fn:() => { rec(); T.rows.splice(i + 1, 0, { id:uid(), when:'', cells:{} }); touch(w); save(); re(); } },
+      { label:'🗑 この行を消す', fn:() => { rec(); T.rows.splice(i, 1); touch(w); save(); re(); toast('行を消しました', true); } },
+    ], null, null, '閉じる'); });
 }
 
 /* 登場数を数える小道具 */
@@ -2883,7 +3002,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v40';
+const ROOM_VER = 'v41';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -2904,7 +3023,7 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑥・5分）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑧・7分）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
 ここは確かめ用です。ジヘッドさんの作品で直接試してもかまいません（↶ で戻せます）。
@@ -2929,6 +3048,14 @@ async function addCheckRoom(){
 
 ⑥ 図に置く人
 　相関図の右上の ⋮ →「人物を図に置く・外す」。関係が無い人も図に置けます（猫などの見本のように）。「並べ直す」で、フォルダごとに並べ直します（↶ で戻せます）。
+
+⑦ プロット（あらすじタブ）
+　あらすじタブの上に「あらすじ｜プロット｜年表」。プロットは 起・承・転・結 の段に分かれ、段の右の ＋ で場面のカードを足します。カードを押すと書けます（何も書かずに外を押すと消えます）。
+　カードを長押しでつかむと、ほかの段へ動かせます。上の「起承転結 ▾」で 序破急・三幕構成・自由 に変えられます（カードはそのまま）。「全体プロット ▾」で、プロットをいくつも作れます（第1章だけ、など）。
+
+⑧ 年表
+　「年表」→「＋ 行を足す」→ いつ（例：1年目 春）と、ストーリー・イベントのマスに書く。右上の「＋ 列」で 伏線・伏線回収・登場人物・感情 などの列を足せます。列の名前を押すと、名前・左右・消す。行の ⋮ で上下・消す。
+　表は横になぞって動かせます（いつ の列は動きません）。
 
 この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません。
 
