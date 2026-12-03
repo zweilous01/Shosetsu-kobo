@@ -95,7 +95,7 @@ header .del.armed{background:var(--danger)}
 .grip{width:36px;height:40px;flex:none;display:grid;place-items:center;color:var(--accent);opacity:.6;font-size:18px;touch-action:none;cursor:grab}
 .chap-head input{flex:1;min-width:0;background:transparent;border:0;outline:none;font-family:var(--serif);font-weight:600;font-size:15px;color:var(--accent);padding:8px 0}
 .chap-head .n{font-size:12px;color:var(--sub);white-space:nowrap}
-.chap-head .ctw{width:40px;height:44px;flex:none;font-size:15px;color:var(--accent);margin:0 -4px 0 -4px}.selecting [data-cfold],.selecting [data-fold]{pointer-events:none;opacity:.45}   /* v38：選んでいる間は たたむ・開く を押せない（見直し役：作り直されて、見えない物を消せてしまった） */.chap.cl .chap-head{background:var(--bg)}.chap.cl .chap-head input{color:var(--sub)}   /* v38：章をたたむ（フォルダの見出しと同じ ▾▸） */
+.chap-head input{text-overflow:ellipsis;margin-right:6px}.chap-head .ctw{width:36px;height:44px;flex:none;font-size:15px;color:var(--accent);margin:0 -4px 0 -4px}.selecting [data-cfold],.selecting [data-fold]{pointer-events:none;opacity:.45}   /* v38：選んでいる間は たたむ・開く を押せない（見直し役：作り直されて、見えない物を消せてしまった） */.chap.cl .chap-head{background:var(--bg)}.chap.cl .chap-head input{color:var(--sub)}   /* v38：章をたたむ（フォルダの見出しと同じ ▾▸） */
 .add{display:block;width:100%;text-align:left;padding:12px 14px;color:var(--accent);font-size:14px;border-top:1px dashed var(--line)}
 .empty{text-align:center;color:var(--sub);padding:40px 16px;font-size:14px;line-height:1.8}
 .fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
@@ -2268,7 +2268,10 @@ function renderEpisode(wid, eid, caret){
     bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除' });
   bindSymbar(body);
   const foot = document.querySelector('.foot');
-  const upd = () => { const c = document.getElementById('cnt'); if (!c) return; const n = count(body.value);
+  /* v38.2：下の帯の札の欄が狭いとき（360幅）、半分切れた札が「C」の形に見えていた（使う人役）→ 札1つが入らない幅なら隠す */
+  const fitGrow = () => { const g = foot && foot.querySelector('.grow'); if (g){ g.style.visibility = ''; g.style.visibility = g.clientWidth < 56 ? 'hidden' : ''; } };
+  requestAnimationFrame(fitGrow);
+  const upd = () => { fitGrow(); const c = document.getElementById('cnt'); if (!c) return; const n = count(body.value);
     const g = fon('goal') ? w.epGoal : 0;
     c.textContent = g ? `${fmtN(n)}/${fmtN(g)}字` : `${fmtN(n)} 字`;   /* v38：目標つきの字数で、360幅の画面が横にはみ出していた → 空白を詰めた */ c.style.color = g && n >= g ? 'var(--accent)' : ''; };
   const bindFoot = () => {
