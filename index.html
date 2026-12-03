@@ -311,16 +311,15 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .rbox>span{position:absolute;left:12px;top:-13px;background:var(--paper);color:var(--c,var(--sub));font-size:16px;font-weight:800;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:24px}
 .rbox.join{border-width:4px;border-style:dashed;background:color-mix(in srgb,var(--c,var(--sub)) 20%,transparent)}
 .rnode{position:absolute;width:0;height:0;touch-action:none;user-select:none;-webkit-user-select:none}
-.rnode .rc{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--paper));display:flex;align-items:center;justify-content:center;color:var(--ink);touch-action:none;text-align:center}
-.rnode .rc b{font-size:16px;font-weight:700;line-height:1.1;white-space:nowrap}.rnode .rc b.s1{font-size:14px}.rnode .rc b.s2{font-size:13px;line-height:1.15}
+.rnode .rc{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--paper));display:flex;align-items:center;justify-content:center;color:var(--ink);touch-action:none;text-align:center}
+.rnode .rc b{font-size:17px;font-weight:700;line-height:1.1;white-space:nowrap}.rnode .rc b.s1{font-size:16px;line-height:1.15}.rnode .rc b.s2{font-size:15px;line-height:1.15}.rnode .rc b.s3{font-size:13px;line-height:1.15}
 .rnode.drag .rc{box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .rnode.dim{opacity:.25}.rlab.dim{opacity:.18}.rnode.sel .rc{box-shadow:0 0 0 5px var(--ink);border-width:4px}
 .rmap.view .rnode,.rmap.view .rnode .rc{touch-action:auto}
 .rmodeb{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}.rmodeb.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.rzoom.up{bottom:calc(96px + env(safe-area-inset-bottom))}
-.rhint{position:fixed;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:5;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;box-shadow:0 2px 6px rgba(0,0,0,.12)}.rhint.on{border-color:var(--ink);font-weight:700}
+.rbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(0,0,0,.08)}.rbar .rhint{flex:1;min-width:0;font-size:14px;line-height:1.4;color:var(--ink)}.rbar .rhint.on{font-weight:700}.rbar>button{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);font-size:20px;background:var(--paper)}
 .rpanel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(0,0,0,.12);max-height:42vh;overflow:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}.rpanel .rph{display:flex;align-items:center;gap:8px;padding:4px 16px 6px}.rpanel .rph b{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpanel .rprow{display:flex;gap:6px;align-items:center;width:100%;text-align:left;padding:10px 16px;font-size:15px;min-height:44px;border-top:1px solid var(--line)}
-.rlab{position:absolute;transform:translate(-50%,-50%);background:var(--c);color:var(--paper);border:2px solid var(--paper);font-size:15px;font-weight:700;padding:2px 10px;border-radius:14px;white-space:nowrap;min-height:30px;z-index:2}
+.rlab{position:absolute;transform:translate(-50%,-50%);background:var(--c);color:var(--paper);border:2px solid var(--paper);font-size:16px;font-weight:700;padding:0 10px;line-height:24px;height:28px;border-radius:14px;white-space:nowrap;z-index:2}
 .rzoom{position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}.rzoom button{width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .rq{width:100%;height:40px;border:1px solid var(--line);border-radius:20px;padding:0 14px;background:var(--paper);color:var(--ink);font-size:15px;outline:none}
 .rrow{display:flex;align-items:center;gap:6px;width:100%;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
@@ -501,7 +500,7 @@ const COLORS = ['#8a3b2e','#c0763a','#b59a2a','#4f7d3a','#2f7a78','#3a5f9a','#6b
 function emptyData(){ return { app:'shosetsu-kobo', version:4, works:[], lastBackupAt:null }; }
 function newWork(){
   return { id:uid(), title:'無題の作品', createdAt:now(), updatedAt:now(),
-    chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[], epGoal:0, catColors:{}, folders:defFolders() };
+    chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[], epGoal:0, catColors:{}, folders:defFolders(), relG2:1 };
 }
 /* v30：部品「フォルダ」：人物・世界観・ネタ帳を、フォルダ（1つの項目は1つのフォルダ）に分ける。分類・タグはそのまま（いくつでも）。
    w.folders = { chars:[名前…], world:[…], ideas:[…] }、項目の .folder に名前（空＝フォルダなし）。古いデータは用意したフォルダを足すだけ */
@@ -532,6 +531,10 @@ function migrate(d){
     [...w.characters, ...w.worldItems].forEach(x => { if (!Array.isArray(x.prof)) x.prof = []; });   // v39：部品「項目」（古いデータは項目なし）
     if (!Array.isArray(w.rels)) w.rels = [];   // v40：相関図（古いデータは関係なし）
     if (!w.relPos || typeof w.relPos !== 'object') w.relPos = {};
+    /* v47：相関図のマスを広げた（104×116 → 128×164。丸の間に関係の札が入るように）。前の版のマスの置き場所を、同じマスの新しい位置へ写す（1回だけ・古いバックアップも） */
+    if (!w.relG2){ if (w.relGrid) Object.keys(w.relPos).forEach(id => { const v = w.relPos[id]; if (!Array.isArray(v)) return;
+      w.relPos[id] = [14 + Math.max(0, Math.round((v[0] - 70) / 104)) * 128 + 64, 14 + Math.max(0, Math.round((v[1] - 76) / 116)) * 164 + 82]; });
+      w.relG2 = 1; }
     /* v45：相関図の囲み（フォルダと別）。古いデータは、今のフォルダを最初の囲みとして写す（そのあとフォルダを変えても囲みは変わらない・決定 2026-12-03） */
     if (!Array.isArray(w.relGroups)){ const FC = ['#3a6fd0', '#e2572b', '#e3a21a', '#4f9a3a', '#8a5ad0', '#3fa7b0', '#e6789f', '#8a8f96'];
       w.relGroups = (w.folders.chars || []).map((f, i) => ({ id:uid(), name:f, color:FC[i % FC.length], members:w.characters.filter(c => c.folder === f).map(c => c.id) })).filter(g => g.members.length); }
@@ -2681,7 +2684,7 @@ const REL_COLOR_NAMES = ['墨', '桃', '赤', '山吹', '緑', '浅葱', '青', 
 const relAuto = l => /恋|好き|片思|気にな|憧|婚|夫|妻/.test(l) ? '#e6789f' : /敵|対立|憎|殺|仇/.test(l) ? '#e2572b' : /元|破局|別れ/.test(l) ? '#3fa7b0'
   : /家族|兄|弟|姉|妹|親|子|いとこ|祖|叔|伯/.test(l) ? '#e3a21a' : /友|幼なじみ/.test(l) ? '#4f9a3a' : /仲間|同僚|師|主従|部下|上司/.test(l) ? '#3a6fd0' : '';
 const relsOf = w => Array.isArray(w.rels) ? w.rels : (w.rels = []);
-const relPosOf = w => (w.relPos && typeof w.relPos === 'object') ? w.relPos : (w.relPos = {});
+const relPosOf = w => (w.relPos && typeof w.relPos === 'object') ? w.relPos : (w.relG2 = 1, w.relPos = {});
 const relArrow = r => r.dir === 'one' ? '→' : '⟷';
 const RZ_KEY = 'kobo-relzoom', RV_KEY = 'kobo-relview';
 let relScroll = {}, relBack = null;
@@ -2696,7 +2699,8 @@ function relShown(w){
    囲み＝w.relGroups [{ id, name, color, members:[人物id] }]（フォルダと別・1人がいくつでも・重なってよい）。囲みは手で動かさず、中の人のマスをぴったり包む。
    決まり：①入っていない人の丸は、その囲みの中に無い ②同じ人が入っていない囲みどうしは重ならない ③入っていない囲みの中へ動かすと、その囲みに入る
    ④決まりが守れない所へは動かない（ぶつかったら止まる・押される側は動かない、と決定 2026-12-03）。保存は今までどおり w.relPos（マスの真ん中の位置） */
-const RG = 104, RGY = 116, RM = 18;   // マスの横・縦の大きさ・まわりの余白（3列で 360 幅に入る。縦は囲みの名前と丸がぶつからないよう少し広く）
+const RG = 128, RGY = 164, RM = 14;   // v47：104×116 → 128×164（丸の間に関係の札が入らず、札が重なった・ジヘッドさん「情報がごちゃつく」）。前の置き場所は migrate で写す
+//   // マスの横・縦の大きさ・まわりの余白（3列で 360 幅に入る。縦は囲みの名前と丸がぶつからないよう少し広く）
 const RCOLS = 3;   // 並べるのは3列まで（4列目は画面の右で切れた）
 const cellOf = p => [Math.max(0, Math.round((p[0] - RM - RG / 2) / RG)), Math.max(0, Math.round((p[1] - RM - RGY / 2) / RGY))];
 const pxOf = (c, r) => [RM + c * RG + RG / 2, RM + r * RGY + RGY / 2];
@@ -2813,7 +2817,7 @@ function relMap(w, pane){
   /* v45：前の版の置き場所（格子でない）は、1回だけ格子にそろえる。そろえて決まりが守れなければ並べ直す */
   if (!w.relGrid && shown.length){ const C = cellsOf(w, ids);
     if (relOk(w, C)) ids.forEach(id => { P[id] = pxOf(...C[id]); }); else relLayout(w, ids);
-    w.relGrid = 1; changed = true; }
+    w.relGrid = 1; w.relG2 = 1; changed = true; }
   /* v46：前の版の置き場所が、すき間だらけ・4列目が画面の外なら、1回だけ詰めて並べ直す（↶ で戻せます） */
   if (!w.relPack && shown.length){ const vs = Object.values(cellsOf(w, ids)); const mc = Math.max(...vs.map(v => v[0])), mr = Math.max(...vs.map(v => v[1]));
     if (mc >= RCOLS || (mr + 1) * RCOLS > vs.length * 2 + RCOLS * 2){ rec(); relLayout(w, ids); setTimeout(() => toast('図を詰めて並べました（↶ で戻せます）'), 50); }   // 使う人役：長いお知らせが丸と一覧を隠した・「前の版」が分からない
@@ -2827,9 +2831,9 @@ function relMap(w, pane){
   const make = relMode === 'make';
   let z; try { z = +localStorage.getItem(RZ_KEY); } catch { z = 0; } if (!z) z = Math.max(0.85, Math.min(1, (innerWidth - 8) / W)); z = Math.min(1.4, Math.max(0.5, z));
   if (!make) z = Math.max(0.45, Math.min(1, (innerWidth - 8) / W));   // 見る：いつも全員が画面の幅に入る
-  const HINT = '丸を2つ押すと、2人の関係を作れます。丸は指でつかんで動かせます';
+  const HINT = '丸を2つ押す → 関係を作る。丸は指でつかんで動かす';   // v47：説明の窓と －／＋ が図の下の丸を隠していた → 下の帯1本に
   pane.innerHTML = shown.length ? `<div class="rmap${make ? '' : ' view'}" id="rmap"><div class="rsize" style="width:${W * z}px;height:${H * z}px"><div class="rcan" id="rcan" style="width:${W}px;height:${H}px;transform:scale(${z})"></div></div></div>
-    ${make ? `<div class="rzoom up"><button id="rzo" aria-label="小さく">－</button><button id="rzi" aria-label="大きく">＋</button></div><div class="rhint" id="rhint">${HINT}</div>` : '<div class="rpanel" id="rpanel" hidden></div>'}`
+    ${make ? `<div class="rbar"><div class="rhint" id="rhint">${HINT}</div><button id="rzo" aria-label="小さく">－</button><button id="rzi" aria-label="大きく">＋</button></div>` : '<div class="rpanel" id="rpanel" hidden></div>'}`
     : `<div class="empty" style="padding:40px 24px;text-align:center;line-height:1.9">まだ関係がありません。<br>右下の ＋ で「誰と誰が、どんな関係か」を作ると、ここに図ができます。</div>
        <div style="text-align:center"><button class="pill" id="rAll" style="margin:auto">人物を全部 図に置く（${w.characters.length}人）</button></div>
        <button class="fab" id="rAdd" aria-label="関係を作る">＋</button>`;
@@ -2854,37 +2858,74 @@ function relMap(w, pane){
       const jn = dragId && join && join.has(x.g.id) && !x.g.members.includes(dragId);
       return `<div class="rbox${jn ? ' join' : ''}" style="left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px;--c:${x.g.color || 'var(--sub)'}"><span style="left:${L[0] - x1}px;top:${L[1] - y1}px;max-width:${lw}px">${esc(nm)}</span></div>`; }).join('');
     const defLabs = gLabs.map(L => [L[0] - 4, L[1] - 4, L[2] + 4, L[3] + 4]);   // 囲みの名前は、線の名前でふさがない
-    /* 線：同じ2人の間に何本もあるときは並べてずらす（好き／気になる）。v45：ほかの人の丸の上を通るときは、丸をよけて曲げる */
+    /* v47：部品「札の置き場所」（ジヘッドさん「使って思ったけど、かなり情報がごちゃつく」2026-12-03 19:29）
+       ①線を先に全部決める：同じ2人の間に何本もあるときは並べてずらす。ほかの人の丸・囲みの名前の上を通るときは、曲げてよける
+       ②札は字の幅を測った四角で比べる（前は真ん中どうしの距離だけで、四角が重なっていた）。ほかの札・丸・囲みの名前・囲みの線・ほかの線に重ならない所を、
+         線の上 → 線のすぐわき の順にさがす。線が短い（せまい所の）関係から先に置く
+       ③どうしても空きが無いときだけ、少し離して置き、線と細い点線でつなぐ（どの線の札か分かるように） */
     const pair = {}; relsOf(w).forEach(r => { if (!idset.has(r.a) || !idset.has(r.b)) return; const k = [r.a, r.b].sort().join('|'); (pair[k] = pair[k] || []).push(r); });
-    let svg = '', labels = ''; const placed = [], relLabs = [];
+    let svg = '', labels = '';
+    const NR = 30, LH = 28;   // 丸の半径・札の高さ
     const qpt = (S, Q, E, t) => [(1 - t) * (1 - t) * S[0] + 2 * (1 - t) * t * Q[0] + t * t * E[0], (1 - t) * (1 - t) * S[1] + 2 * (1 - t) * t * Q[1] + t * t * E[1]];
+    const qtan = (S, Q, E, t) => { const x = 2 * (1 - t) * (Q[0] - S[0]) + 2 * t * (E[0] - Q[0]), y = 2 * (1 - t) * (Q[1] - S[1]) + 2 * t * (E[1] - Q[1]), d = Math.hypot(x, y) || 1; return [x / d, y / d]; };
+    const nameBoxes = gLabs.map(L => [L[0] - 3, L[1] - 1, L[2] + 3, L[3] + 1]);
+    const edges = geo.flatMap(({ x1, y1, x2, y2 }) => [[x1 + 12, y1 - 2, x2 - 12, y1 + 2], [x1 + 12, y2 - 2, x2 - 12, y2 + 2], [x1 - 2, y1 + 12, x1 + 2, y2 - 12], [x2 - 2, y1 + 12, x2 + 2, y2 - 12]]);
+    const lines = [];
     Object.values(pair).forEach(rs => rs.forEach((r, k) => {
       const A = P[r.a], B = P[r.b], d = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / d, uy = (B[1] - A[1]) / d;
-      const sgn = r.a < r.b ? 1 : -1, off = (k - (rs.length - 1) / 2) * 22 * sgn, nx = -uy, ny = ux, Rr = 38, col = r.color || 'var(--ink)';
+      const sgn = r.a < r.b ? 1 : -1, off = (k - (rs.length - 1) / 2) * 22 * sgn, nx = -uy, ny = ux;
       const others = nodesP.filter(([id]) => id !== r.a && id !== r.b).map(e => e[1]);
-      const hits = bend => { const Q = [(A[0] + B[0]) / 2 + nx * (off + bend * 2), (A[1] + B[1]) / 2 + ny * (off + bend * 2)];
-        let n = 0; for (let t = 0.12; t < 0.9; t += 0.04){ const p = qpt([A[0] + nx * off, A[1] + ny * off], Q, [B[0] + nx * off, B[1] + ny * off], t); if (others.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 42)) n++; if (p[0] < 50 || p[0] > W - 50) n += 3; } return n; };   // 図の外へ出る曲がり方はしない
-      let bend = 0; if (hits(0)){ let bestN = 1e9; for (const b of [40, -40, 64, -64, 96, -96]){ const n = hits(b); if (n < bestN){ bestN = n; bend = b; } if (!n) break; } }
-      const S0 = [A[0] + nx * off, A[1] + ny * off], E0 = [B[0] + nx * off, B[1] + ny * off], Q = [(S0[0] + E0[0]) / 2 + nx * bend * 2, (S0[1] + E0[1]) / 2 + ny * bend * 2];
+      const S0 = [A[0] + nx * off, A[1] + ny * off], E0 = [B[0] + nx * off, B[1] + ny * off];
+      const hits = bend => { const Q = [(S0[0] + E0[0]) / 2 + nx * bend * 2, (S0[1] + E0[1]) / 2 + ny * bend * 2];
+        let n = 0; for (let t = 0.1; t < 0.91; t += 0.03){ const p = qpt(S0, Q, E0, t);
+          if (others.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < NR + 14)) n += 2;
+          if (nameBoxes.some(o => p[0] > o[0] && p[0] < o[2] && p[1] > o[1] && p[1] < o[3])) n++;
+          if (p[0] < 30 || p[0] > W - 30 || p[1] < 10) n += 3; } return n; };   // 図の外へ出る曲がり方はしない
+      let bend = 0; if (hits(0)){ let bestN = hits(0); for (const b of [30, -30, 50, -50, 75, -75, 100, -100]){ const n = hits(b) + Math.abs(b) / 100; if (n < bestN){ bestN = n; bend = b; } if (!hits(b)) break; } }
+      const Q = [(S0[0] + E0[0]) / 2 + nx * bend * 2, (S0[1] + E0[1]) / 2 + ny * bend * 2];
       const dir = (F, T) => { const dd = Math.hypot(T[0] - F[0], T[1] - F[1]) || 1; return [(T[0] - F[0]) / dd, (T[1] - F[1]) / dd]; };
-      const ds = dir(S0, Q), de = dir(E0, Q), S = [S0[0] + ds[0] * Rr, S0[1] + ds[1] * Rr], E = [E0[0] + de[0] * Rr, E0[1] + de[1] * Rr];
-      const dim = relFocus && r.a !== relFocus && r.b !== relFocus; if (dim) svg += '<g opacity="0.15">';
-      svg += bend ? `<path d="M${S[0]},${S[1]} Q${Q[0]},${Q[1]} ${E[0]},${E[1]}" fill="none" stroke="${col}" stroke-width="2.5" />` : `<line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${col}" stroke-width="2.5" />`;
+      const ds = dir(S0, Q), de = dir(E0, Q), S = [S0[0] + ds[0] * (NR + 4), S0[1] + ds[1] * (NR + 4)], E = [E0[0] + de[0] * (NR + 4), E0[1] + de[1] * (NR + 4)];
+      const pts = []; for (let i = 0; i <= 30; i++) pts.push(qpt(S, Q, E, i / 30));
+      lines.push({ r, S, Q, E, bend, pts, len:Math.hypot(E[0] - S[0], E[1] - S[1]), col:r.color || 'var(--ink)', dim:relFocus && r.a !== relFocus && r.b !== relFocus });
+    }));
+    lines.forEach(L => { const { r, S, Q, E, col, dim } = L;
+      if (dim) svg += '<g opacity="0.15">';
+      const da = `data-rel="${r.id}" data-a="${r.a}" data-b="${r.b}"`;
+      svg += L.bend ? `<path ${da} d="M${S[0]},${S[1]} Q${Q[0]},${Q[1]} ${E[0]},${E[1]}" fill="none" stroke="${col}" stroke-width="2.5" />` : `<line ${da} x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${col}" stroke-width="2.5" />`;
+      const dir = (F, T) => { const dd = Math.hypot(T[0] - F[0], T[1] - F[1]) || 1; return [(T[0] - F[0]) / dd, (T[1] - F[1]) / dd]; };
       const head = (x, y, vx, vy) => `<path d="M${x},${y} L${x - vx * 11 - vy * 6},${y - vy * 11 + vx * 6} L${x - vx * 11 + vy * 6},${y - vy * 11 - vx * 6} Z" fill="${col}"/>`;
       const te = dir(Q, E), ts = dir(Q, S); svg += head(E[0], E[1], te[0], te[1]); if (r.dir !== 'one') svg += head(S[0], S[1], ts[0], ts[1]); if (dim) svg += '</g>';
-      /* 札は丸・ほかの札から いちばん離れた所へ（丸が大きくなって、札が人の名前を隠していた）。線の上の何か所と、線の両わきを試す */
-      const side0 = rs.length > 1 && !bend ? (k - (rs.length - 1) / 2) * 2 * 30 * sgn : 0, hw = (r.label || '（名前なし）').length * 8 + 14;
-      let lx = 0, ly = 0, best = -1e9;
-      for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) for (const sd of [side0, side0 + 26, side0 - 26, side0 + 48, side0 - 48, side0 + 72, side0 - 72, side0 + 96, side0 - 96]){
-        const p = qpt(S, Q, E, t), tx = p[0] + nx * sd, ty = p[1] + ny * sd;
-        const onDef = defLabs.some(o => tx - hw < o[2] && o[0] < tx + hw && ty - 16 < o[3] && o[1] < ty + 16) || tx - hw < 0 || tx + hw > W || ty < 18 || ty > H - 18;   // 図の外（上・下）も、あとで寄せると囲みの名前にかぶった
-        const cl = Math.min(...nodesP.map(e => Math.hypot(Math.max(0, Math.abs(e[1][0] - tx) - hw), Math.max(0, Math.abs(e[1][1] - ty) - 15)) - 36), ...placed.map(q => Math.hypot((q[0] - tx) * 0.6, q[1] - ty) - 8), 99) - Math.abs(sd) * 0.25 - (onDef ? 80 : 0);   // 線から離れすぎると、どの線の名前か分からない（使う人役）   // 丸との間は札の四角で測る（札の幅も見る）
-        if (cl > best + 0.5){ best = cl; lx = tx; ly = ty; } if (cl > 6 && sd === side0) break;
+    });
+    const mc = relMeasure(can), placed = [];
+    [...lines].sort((a, b) => a.len - b.len).forEach(L => {
+      const text = L.r.label || '（名前なし）', hw = Math.ceil(mc.measureText(text).width + 24) / 2, hh = LH / 2;
+      const cost = (cx, cy) => { const b = [cx - hw, cy - hh, cx + hw, cy + hh]; let c = 0;
+        if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) c += 5000;
+        for (const [, p] of nodesP){ const dd = Math.hypot(Math.max(b[0] - p[0], 0, p[0] - b[2]), Math.max(b[1] - p[1], 0, p[1] - b[3])); if (dd < NR + 3) c += 2000; else if (dd < NR + 8) c += 20; }
+        for (const o of placed) if (b[0] < o[2] + 3 && o[0] < b[2] + 3 && b[1] < o[3] + 3 && o[1] < b[3] + 3) c += 2000;
+        for (const o of nameBoxes) if (ov(b, o)) c += 1500;
+        for (const o of edges) if (ov(b, o)) c += 200;   // 囲みをまたぐ線の札は、囲みの線に乗ってもよい（離して点線でつなぐより分かる）
+        for (let i = 0; i <= 30; i++){ if (i > 4 && i < 26) continue; const p = L.pts[i]; if (p[0] > b[0] - 2 && p[0] < b[2] + 2 && p[1] > b[1] - 2 && p[1] < b[3] + 2){ c += 300; break; } }   // 自分の矢印の先を隠さない（⟷／→が見えなくなった）
+        for (const M of lines){ if (M === L) continue; let n = 0; for (const p of M.pts) if (p[0] > b[0] + 1 && p[0] < b[2] - 1 && p[1] > b[1] + 1 && p[1] < b[3] - 1) n++; if (n) c += 300 + n * 10; }
+        return c; };
+      let best = null;
+      for (const t of [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74]){
+        const p = qpt(L.S, L.Q, L.E, t), tg = qtan(L.S, L.Q, L.E, t), nv = [-tg[1], tg[0]], side = Math.abs(nv[0]) * hw + Math.abs(nv[1]) * hh + 3;
+        for (const sd of [0, side, -side, side + 10, -side - 10, side + 20, -side - 20]){ const cx = p[0] + nv[0] * sd, cy = p[1] + nv[1] * sd, c = cost(cx, cy) + Math.abs(t - 0.5) * 40 + (sd ? 30 + (Math.abs(sd) - side) * 3 : 0);
+          if (!best || c < best.c) best = { c, cx, cy, p }; }
+        if (best.c < 40) break;
       }
-      lx = Math.max(hw + 4, Math.min(W - hw - 4, lx)); ly = Math.max(16, ly);   // 図の外で切れない（並べ直しのあと「片思い」が左はしで切れた）
-      placed.push([lx, ly]); relLabs.push([lx - hw, ly - 16, lx + hw, ly + 16]);
-      labels += `<button class="rlab${dim ? ' dim' : ''}" data-rel="${r.id}" style="left:${lx}px;top:${ly}px;--c:${col}">${esc(r.label || '（名前なし）')}</button>`;
-    }));
+      let lead = false;
+      if (best.c >= 300){   // 線の上にもわきにも空きが無い：少し離した所をさがし、点線でつなぐ
+        const p = qpt(L.S, L.Q, L.E, 0.5);
+        for (let rad = 24; rad <= 132; rad += 12) for (let a = 0; a < 16; a++){ const cx = p[0] + Math.cos(a * Math.PI / 8) * rad * 1.3, cy = p[1] + Math.sin(a * Math.PI / 8) * rad, c = cost(cx, cy) + rad * 1.2 + 150;
+          if (c < best.c){ best = { c, cx, cy, p }; lead = true; } }
+      }
+      const { cx, cy } = best; placed.push([cx - hw, cy - hh, cx + hw, cy + hh]);
+      if (lead){ const ex = Math.max(cx - hw, Math.min(best.p[0], cx + hw)), ey = Math.max(cy - hh, Math.min(best.p[1], cy + hh));
+        svg += `<line x1="${best.p[0]}" y1="${best.p[1]}" x2="${ex}" y2="${ey}" stroke="${L.col}" stroke-width="1.5" stroke-dasharray="3 3"${L.dim ? ' opacity="0.15"' : ''}/>`; }
+      labels += `<button class="rlab${L.dim ? ' dim' : ''}" data-rel="${L.r.id}"${lead ? ' data-lead="1"' : ''} style="left:${cx}px;top:${cy}px;--c:${L.col}">${esc(text)}</button>`;
+    });
     if (!can.querySelector('.rnode')){ can.innerHTML = '<div id="rlinks"></div>' + shown.map(c => relNodeHtml(c, P[c.id])).join(''); can.querySelectorAll('.rnode').forEach(bindNode); }
     /* v43.2：線と札だけ描き直す（丸まで作り直すと、指でつかんでいる丸が入れ替わって動かなかった・押しても何も起きなかった） */
     can.querySelector('#rlinks').innerHTML = boxes + `<svg class="rsvg" width="${W}" height="${H}">${svg}</svg>` + labels;
@@ -2952,12 +2993,16 @@ function relMap(w, pane){
   if (make){ pane.querySelector('#rzo').onclick = () => zoom(0.8); pane.querySelector('#rzi').onclick = () => zoom(1.25); hint(relSel ? `${cName(charOf(w, relSel))}：関係の相手の丸を押してください` : ''); }
   else panel();
 }
+/* v47：札の字の幅を測る（キャンバスの字の幅。札の四角どうしを比べるため） */
+let relMC = null;
+function relMeasure(el){ if (!relMC) relMC = document.createElement('canvas').getContext('2d'); relMC.font = `700 16px ${getComputedStyle(el).fontFamily}`; return relMC; }
 /* v45：丸の中は名前（1字でなく）。色は人物の色（色なしは灰）。4字までは1行、5字からは2行で小さく、9字からは「…」 */
 const REL_GRAY = '#8a8f96';
 function relNodeHtml(c, p){
   const nm = (cName(c) || '').replace(/[（(].*/, '').trim() || '？', col = c.color || REL_GRAY;
-  let t; if (nm.length <= 3) t = `<b>${esc(nm)}</b>`; else if (nm.length === 4) t = `<b class="s1">${esc(nm)}</b>`;
-  else { const x = nm.length > 8 ? nm.slice(0, 7) + '…' : nm, h = Math.ceil(x.length / 2); t = `<b class="s2">${esc(x.slice(0, h))}<br>${esc(x.slice(h))}</b>`; }
+  /* v47：丸を小さくした（68→60）ので、4字から2行に分ける（4字＝2字ずつ・5〜6字・7〜8字は字を小さく） */
+  let t; if (nm.length <= 3) t = `<b>${esc(nm)}</b>`;
+  else { const x = nm.length > 8 ? nm.slice(0, 7) + '…' : nm, h = Math.ceil(x.length / 2); t = `<b class="${x.length <= 4 ? 's1' : x.length <= 6 ? 's2' : 's3'}">${esc(x.slice(0, h))}<br>${esc(x.slice(h))}</b>`; }
   return `<div class="rnode" data-id="${c.id}" style="left:${p[0]}px;top:${p[1]}px;--c:${col}" aria-label="${esc(cName(c))}"><span class="rc">${t}</span></div>`;
 }
 
@@ -3343,7 +3388,7 @@ async function addCheckRoom(){
   C[0].color = '#3a5f9a'; C[1].color = '#9a4a7a'; C[3].color = '#8a3b2e'; C[6].name = 'ハルト・グレイヴス';
   w.relGroups = [{ id:uid(), name:'主人公陣営', color:'#3a6fd0', members:[C[0].id, C[1].id, C[2].id] }, { id:uid(), name:'敵対陣営', color:'#e2572b', members:[C[3].id, C[4].id] },
     { id:uid(), name:'家族', color:'#e3a21a', members:[C[0].id, C[6].id, C[7].id] }];
-  relLayout(w, [...new Set([...w.rels.flatMap(r => [r.a, r.b]), C[7].id, C[8].id])]); w.relGrid = 1;   // イリス（家族）・ジーク（囲みなし）は関係なしで図に置く
+  relLayout(w, [...new Set([...w.rels.flatMap(r => [r.a, r.b]), C[7].id, C[8].id])]); w.relGrid = 1; w.relG2 = 1;   // イリス（家族）・ジーク（囲みなし）は関係なしで図に置く
   /* v46：前の版の置き場所のように、敵対陣営を右の4列目・すき間をあけて置く（開くと詰めて並べ直す） */
   { const P = w.relPos, rs = Object.values(P).map(v => cellOf(v)[1]), r0 = Math.max(...rs) + 3; P[C[3].id] = pxOf(3, r0); P[C[4].id] = pxOf(3, r0 + 1); }
   ['王都','北の森','灯台の町'].forEach((t, k) => w.worldItems.push({ id:uid(), title:t, cat:['地名','地名、組織','組織'][k], color:'', body:'確かめ用の世界観の項目です。', prof:[], tags:k === 0 ? w.characters.slice(0, 5).map(c => c.id) : [] }));
