@@ -380,7 +380,7 @@ table.tl{border-collapse:separate;border-spacing:0;font-size:14px;margin:0 0 0 0
 .tl .tlw{position:sticky;left:0;z-index:2;min-width:118px;max-width:118px;background:var(--paper);box-shadow:2px 0 0 var(--line)}.tl thead .tlw{z-index:3;min-width:118px}
 .tl .tlwi{display:flex;align-items:flex-start}.tl tbody .tlw textarea{font-weight:700}
 .tl textarea{display:block;width:100%;min-width:150px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;line-height:1.55;padding:9px 8px;resize:none;outline:none;overflow:hidden;box-sizing:border-box}
-.tl .tlw textarea{min-width:0;flex:1}.tlrm{width:28px;min-height:40px;color:var(--sub);flex:none}
+.tl .tlw textarea{min-width:0;flex:1}.tl thead th.tlc,.tl td.tlc textarea{min-width:112px;max-width:150px}.tl thead th.tlc{overflow:hidden;text-overflow:ellipsis}.tlrm{width:28px;min-height:40px;color:var(--sub);flex:none}
 .tl th.tladdc{min-width:0;border-right:0}.tladdc button{color:var(--accent);font-weight:700;white-space:nowrap;padding:0 4px}
 .tlfoot{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 120px}.tlfoot .hint{flex-basis:100%}
 .synseg{margin-top:10px}
@@ -1215,7 +1215,7 @@ function helpSheet(){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v44）</h3><div class="help">
     <b>相関図（人物タブの下の「相関図」）</b><br>丸は指でつかんで動かす・押すとその人の窓。線の真ん中の名前を押すと 名前・向き・色・消す。⋮ で 人物を置く・外す・並べ直す・色の見本<br><br>
-    <b>プロット・年表（あらすじタブの上）</b><br>上の「プロットの名前 ▾」で、プロットを選ぶ・足す・段の型（起承転結など）・名前・消すを1つの窓から。カードは長押しでつかんで動かす（書いているときは下の「⇅ ほかの段へ移す」でも）。年表の列の名前を押すと 名前・左右・消す、行の ⋮ で 上下・消す<br><br>
+    <b>プロット・年表（あらすじタブの上）</b><br>上の「プロットの名前 ▾」で、プロットを選ぶ・足す・段の型（起承転結など）・名前・消すを1つの窓から。カードは長押しでつかんで動かす（書いているときは下の「⇅ ほかの段へ移す」でも）。年表の「＋ 列を足す」で人物を選ぶと、場面ごとに「その人が何をするか」を横に並べられる（人物の列は細め）。列の名前を押すと 名前・左右・消す、行の ⋮ で 上下・消す<br><br>
     <b>話の右上の ⋮</b><br>🕘 前の版を見る・戻す／✓ 見直し（字下げ・かっこ・！？）<br><br>
     <b>本文の画面の下</b><br>
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
@@ -2183,6 +2183,10 @@ const TL_COLS = ['ストーリー', 'イベント', '伏線', '伏線回収', '�
 const SYN_KEY = 'kobo-synview';
 const plotsOf = w => Array.isArray(w.plots) && w.plots.length ? w.plots : (w.plots = [newPlot('全体プロット', 'kishou')]);
 function newPlot(title, type){ return { id:uid(), title, type, secs:PLOT_TYPES[type][1].map(n => ({ id:uid(), name:n, cards:[] })) }; }
+/* v55：部品「人物の列」（ジヘッドさん「この場面どうする？ 悠真はA・詩織はB・青葉はC、みたいに並べたい。年表みたいなのがいいかな」2026-12-05）。
+   年表の列に人物をそのまま足せる（Plottr の「人物ごとの筋（プロットライン）」・Excel で人物を列に並べる形）。列 { id, name, char:人物id }。名前は人物の今の名前で出す（人物を消したら、残した名前で） */
+const tlColName = (w, c) => { const ch = c.char && charOf(w, c.char); return ch ? cName(ch) : c.name; };
+const tlColHtml = (w, c) => { const ch = c.char && charOf(w, c.char); return ch ? `<span class="dot pdot" style="${dotStyle(ch.color)};margin-right:4px"></span>${esc(cName(ch))}` : esc(c.name); };
 const tlOf = w => (w.tline && Array.isArray(w.tline.rows)) ? w.tline : (w.tline = { cols:[{ id:uid(), name:'ストーリー' }, { id:uid(), name:'イベント' }], rows:[] });
 let curPlot = {};
 
@@ -2265,9 +2269,9 @@ function plotView(w, box){
 /* --- 年表 --- */
 function tlView(w, box){
   const T = tlOf(w), re = () => { const sl = box.querySelector('.tlwrap')?.scrollLeft || 0; tlView(w, box); const nw = box.querySelector('.tlwrap'); if (nw) nw.scrollLeft = sl; };
-  box.innerHTML = `<div class="tlwrap"><table class="tl"><thead><tr><th class="tlw">いつ</th>${T.cols.map(c => `<th data-col="${c.id}">${esc(c.name)} ▾</th>`).join('')}</tr></thead>
-    <tbody>${T.rows.map(r => `<tr data-id="${r.id}"><th class="tlw"><div class="tlwi"><textarea rows="1" data-when="${r.id}" placeholder="例：1年 春">${esc(r.when)}</textarea><button class="tlrm" data-row="${r.id}" aria-label="この行の操作">⋮</button></div></th>${T.cols.map(c => `<td><textarea rows="1" data-r="${r.id}" data-c="${c.id}">${esc((r.cells || {})[c.id] || '')}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <div class="tlfoot">${T.rows.length ? '' : '<div class="hint" style="margin-bottom:8px">「＋ 行を足す」で、いつ・何が起きたかを書いていきます。列（伏線・登場人物など）は「＋ 列を足す」で。</div>'}<button class="pill" id="tlAddR">＋ 行を足す</button><button class="pill" id="tlAddC">＋ 列を足す</button><button class="pill" id="tlSort">いつの順に並べる</button></div>`;
+  box.innerHTML = `<div class="tlwrap"><table class="tl"><thead><tr><th class="tlw">いつ</th>${T.cols.map(c => `<th data-col="${c.id}"${c.char ? ' class="tlc"' : ''}>${tlColHtml(w, c)} ▾</th>`).join('')}</tr></thead>
+    <tbody>${T.rows.map(r => `<tr data-id="${r.id}"><th class="tlw"><div class="tlwi"><textarea rows="1" data-when="${r.id}" placeholder="例：1年 春">${esc(r.when)}</textarea><button class="tlrm" data-row="${r.id}" aria-label="この行の操作">⋮</button></div></th>${T.cols.map(c => `<td${c.char ? ' class="tlc"' : ''}><textarea rows="1" data-r="${r.id}" data-c="${c.id}">${esc((r.cells || {})[c.id] || '')}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="tlfoot">${T.rows.length ? '' : '<div class="hint" style="margin-bottom:8px">「＋ 行を足す」で、いつ・何が起きたかを書いていきます。「＋ 列を足す」で人物を選ぶと、場面ごとに「その人が何をするか」を横に並べて書けます。</div>'}<button class="pill" id="tlAddR">＋ 行を足す</button><button class="pill" id="tlAddC">＋ 列を足す</button><button class="pill" id="tlSort">いつの順に並べる</button></div>`;
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
   box.querySelectorAll('.tl textarea').forEach(t => { grow(t);
     t.addEventListener('input', () => { const r = T.rows.find(x => x.id === (t.dataset.when || t.dataset.r)); if (!r) return; rec('tl:' + r.id + (t.dataset.c || '')); if (t.dataset.when) r.when = t.value; else (r.cells || (r.cells = {}))[t.dataset.c] = t.value; touch(w); saveSoon(); grow(t); }); });
@@ -2275,13 +2279,21 @@ function tlView(w, box){
   box.querySelector('#tlSort').onclick = () => { rec(); const key = s => String(s || '').replace(/\d+/g, d => d.padStart(8, '0')); T.rows.sort((a, b) => key(a.when) < key(b.when) ? -1 : key(a.when) > key(b.when) ? 1 : 0); touch(w); save(); re(); toast('「いつ」の順に並べました', true); };
   const used = () => T.cols.map(c => c.name);
   const toRight = () => { const wr = box.querySelector('.tlwrap'); if (wr) wr.scrollTo({ left:wr.scrollWidth, behavior:'smooth' }); toast('右の端に列を足しました'); };
-  box.querySelector('#tlAddC').onclick = () => sheet('列を足す', [
+  box.querySelector('#tlAddC').onclick = () => { let added = false;
+    const colOfC = c => T.cols.find(x => x.char === c.id);
+    sheet('列を足す', [
+    ...(w.characters.length ? [{ head:'人物の列（その場面で、その人が何をするか）' }, ...w.characters.map(c => ({ stay:true, get:() => ({ html:chkHtml(!!colOfC(c), `<span class="dot pdot" style="${dotStyle(c.color)}"></span>`, cName(c)) }), fn:() => {
+      const x = colOfC(c);
+      if (!x){ rec(); T.cols.push({ id:uid(), name:cName(c), char:c.id }); added = true; touch(w); save(); re(); return; }
+      if (T.rows.some(r => !blank((r.cells || {})[x.id]))){ toast(`「${cName(c)}」の列は書いてあるので、ここでは外しません（列の名前を押すと消せます）`); return; }
+      rec(); T.cols = T.cols.filter(y => y !== x); T.rows.forEach(r => { if (r.cells) delete r.cells[x.id]; }); touch(w); save(); re(); } }))] : []),
+    { head:'ほかの列' },
     ...TL_COLS.filter(n => !used().includes(n)).map(n => ({ html:`<span>${esc(n)}</span>`, fn:() => { rec(); T.cols.push({ id:uid(), name:n }); touch(w); save(); re(); toRight(); } })),
     { keep:true, label:'＋ 自分で名前を書く', fn:() => { const n = (prompt('列の名前（例：天気・主人公の気持ち）') || '').trim(); if (n){ rec(); T.cols.push({ id:uid(), name:n.slice(0, 16) }); touch(w); save(); re(); toRight(); } } },
-  ], null, null, '閉じる');
+  ], '人物を選ぶと、その人の列が右に足されます。', { q:'' }, null, () => { if (added) toRight(); }); };
   box.querySelectorAll('th[data-col]').forEach(th => th.onclick = () => { const c = T.cols.find(x => x.id === th.dataset.col), i = T.cols.indexOf(c), filled = T.rows.filter(r => !blank((r.cells || {})[c.id])).length;
-    sheet(`列「${c.name}」`, [
-      { label:'名前を変える', fn:() => { const n = (prompt('列の名前', c.name) || '').trim(); if (n){ rec(); c.name = n.slice(0, 16); touch(w); save(); re(); } } },
+    sheet(`列「${tlColName(w, c)}」`, [
+      c.char && charOf(w, c.char) ? { label:'この人物を開く', fn:() => { editFrom = { id:c.char, back:`#/w/${w.id}/synopsis` }; go(`#/c/${w.id}/${c.char}`); } } : { label:'名前を変える', fn:() => { const n = (prompt('列の名前', c.name) || '').trim(); if (n){ rec(); c.name = n.slice(0, 16); touch(w); save(); re(); } } },
       i > 0 ? { label:'← 左へ', fn:() => { rec(); T.cols.splice(i, 1); T.cols.splice(i - 1, 0, c); touch(w); save(); re(); } } : null,
       i < T.cols.length - 1 ? { label:'右へ →', fn:() => { rec(); T.cols.splice(i, 1); T.cols.splice(i + 1, 0, c); touch(w); save(); re(); } } : null,
       { label:`🗑 この列を消す${filled ? `（書いてあるマス ${filled}つも消えます）` : ''}`, fn:() => { rec(); T.cols.splice(i, 1); T.rows.forEach(r => { if (r.cells) delete r.cells[c.id]; }); touch(w); save(); re(); toast('列を消しました', true); } },
