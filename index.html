@@ -357,6 +357,23 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .pcard{display:block;width:100%;background:var(--bg,var(--paper));border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6;white-space:pre-wrap;color:var(--ink);text-align:left;font-family:inherit;outline:none;resize:none;box-sizing:border-box}
 textarea.pedit{min-height:64px;overflow:hidden}
 .tlwrap{overflow-x:auto;padding:0 0 8px;overscroll-behavior-x:contain}
+/* v54：部品「くらべ表」 */
+.kwrap{overflow-x:auto;padding:0 0 120px;overscroll-behavior-x:contain}
+table.kt{border-collapse:separate;border-spacing:0;font-size:14px;width:100%}
+.kt th,.kt td{border-bottom:1px solid var(--line);vertical-align:middle;padding:0;background:var(--paper)}
+.kt thead th{position:sticky;top:0;z-index:1;font-size:13px;font-weight:700;text-align:left;white-space:nowrap;padding:0 4px}
+.kt thead th button{min-height:40px;padding:0 6px;font-weight:700;color:var(--ink)}.kt thead th button.on{color:var(--accent)}
+.kt .kn{position:sticky;left:0;z-index:2;min-width:104px;max-width:120px;box-shadow:1px 0 0 var(--line);padding:0 8px;text-align:left}
+.kt thead .kn{z-index:3}
+.kt .kn button{display:flex;align-items:center;gap:6px;min-height:44px;width:100%;text-align:left;font-weight:700;color:var(--ink);overflow:hidden}
+.kt .kn button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kt td{position:relative;min-width:110px}
+.kt td .kbar{position:absolute;left:0;top:8px;bottom:8px;background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:0 6px 6px 0;pointer-events:none}
+.kt td input{position:relative;display:block;width:100%;min-width:110px;height:44px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:0 10px;outline:none;box-sizing:border-box}
+.kt td input::placeholder{color:var(--sub)}
+.kt td input:focus{background:color-mix(in srgb,var(--accent) 6%,transparent);box-shadow:inset 0 -2px 0 var(--accent)}
+.khint{font-size:13px;color:var(--sub);padding:0 16px 8px}
+
 table.tl{border-collapse:separate;border-spacing:0;font-size:14px;margin:0 0 0 0}
 .tl th,.tl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;padding:0;background:var(--paper)}
 .tl thead th{position:sticky;top:0;font-size:13px;color:var(--ink);font-weight:700;padding:10px 8px;white-space:nowrap;text-align:left;min-width:150px;background:var(--paper);z-index:1}
@@ -483,6 +500,7 @@ const I = {
   sort:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>',
   folder:'<svg class="i" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',
   filter:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V18l-4 2v-7.5z"/></svg>',
+  cmp:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
   rel:'<svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="18" r="3"/><path d="M9 7h6M7.5 9.6l3 5.8M16.5 9.6l-3 5.8"/></svg>',
   plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   chap:'<svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 4v16"/></svg>',
@@ -2364,7 +2382,7 @@ function folderEdit(w, k, after){
 const lbtn = (id, icon, l) => `<button id="${id}">${icon}<small>${l}</small></button>`;
 function lbarHtml(k, w){
   if (k === 'body') return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbChap', I.chap, '章を足す')}</div>`;
-  return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbFld', I.folder, 'フォルダ編集')}${k === 'chars' ? lbtn('lbRel', I.rel, '相関図') : ''}${k === 'world' ? lbtn('lbCat', I.tag, '分類の編集') + lbtn('lbSort', I.sort, '並び') : ''}</div>`;
+  return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbFld', I.folder, 'フォルダ編集')}${k === 'chars' ? lbtn('lbCmp', I.cmp, 'くらべる') + lbtn('lbRel', I.rel, '相関図') : ''}${k === 'world' ? lbtn('lbCat', I.tag, '分類の編集') + lbtn('lbSort', I.sort, '並び') : ''}</div>`;
 }
 function bindLbar(w, k, pane, rerender){
   const g = id => pane.querySelector('#' + id);
@@ -2375,6 +2393,7 @@ function bindLbar(w, k, pane, rerender){
   if (g('lbFld')) g('lbFld').onclick = () => folderEdit(w, k, rerender);
   if (g('lbCat')) g('lbCat').onclick = () => catManage(w, rerender);
   if (g('lbRel')) g('lbRel').onclick = () => go(`#/r/${w.id}`);
+  if (g('lbCmp')) g('lbCmp').onclick = () => go(`#/k/${w.id}`);
 }
 /* 分類の管理：色・名前・消す（どの項目からも外す。項目は消えない） */
 function catManage(w, after){
@@ -3088,6 +3107,73 @@ function relFix(w, id){
   relLayout(w, ids); toast('囲みが重なるので、並べ直しました（↶ で戻せます）');
 }
 
+/* ===== v54：部品「くらべ表」（ジヘッドさん「キャラ同士を並べて比較したい。例：身長 悠真174cm・詩織158cm…」2026-12-05）
+   人物タブの下の帯「くらべる」→ 画面 #/k/作品id。人物を行に、プロフィールの欄（身長・年齢…）を列に並べる（Notion の表・Excel・Scrivener のアウトライナーの列と同じ形）。
+   マスはその場で書ける（人物のプロフィールに入る・↶で戻る）。数の欄は棒で長さを見せる。列の名前を押すと 大きい順→小さい順→もとの順。
+   上の ▾ 1つに、並べる欄・並び・フォルダを全部（#40）。保存：見え方だけ端末に（localStorage 'kobo-cmp'）。データの形は変えない */
+const CMP_KEY = 'kobo-cmp';
+const cmpNum = v => { const m = String(v || '').replace(/[０-９．]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+function cmpPref(w){ let a; try { a = JSON.parse(localStorage.getItem(CMP_KEY) || '{}'); } catch { a = {}; }
+  const o = a[w.id] || {}; const used = cmpUsed(w);
+  if (!Array.isArray(o.keys) || !o.keys.length) o.keys = ['身長', '年齢'].filter(k => used.includes(k)).slice(0, 1).concat(used.length ? [] : ['身長']).slice(0, 1);
+  if (!o.keys.length && used.length) o.keys = [used[0]];
+  return o; }
+function cmpSave(w, o){ try { const a = JSON.parse(localStorage.getItem(CMP_KEY) || '{}'); a[w.id] = o; localStorage.setItem(CMP_KEY, JSON.stringify(a)); } catch {} }
+const cmpUsed = w => { const order = profKeys(w, 'chars'), S = new Set(); w.characters.forEach(c => profOf(c).forEach(([k, v]) => { if (!blank(v)) S.add(k); }));
+  return [...S].sort((a, b) => { const i = order.indexOf(a), j = order.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); }); };
+const cmpGet = (c, k) => { const e = profOf(c).find(p => p[0] === k); return e ? e[1] : ''; };
+function cmpSet(w, c, k, v){ const P = profOf(c), i = P.findIndex(p => p[0] === k);
+  if (i >= 0){ if (blank(v)) P.splice(i, 1); else P[i][1] = v; } else if (!blank(v)){ P.push([k, v]); if (!profKeys(w, 'chars').includes(k)) profKeys(w, 'chars').push(k); } }
+function renderCmp(wid){
+  const w = findWork(wid); if (!w){ go('#/'); return; }
+  const o = cmpPref(w), re = () => { const sl = document.querySelector('.kwrap')?.scrollLeft || 0, sy = window.scrollY; renderCmp(wid); const k = document.querySelector('.kwrap'); if (k) k.scrollLeft = sl; window.scrollTo(0, sy); };
+  const keys = o.keys, srt = o.sort || null, fld = w.folders.chars.includes(o.f) || o.f === '-' ? o.f : '';
+  let rows = w.characters.filter(c => !fld || (fld === '-' ? !fOf(w, 'chars', c) : fOf(w, 'chars', c) === fld));
+  if (srt && keys.includes(srt.k)){ const val = c => cmpGet(c, srt.k), n = c => cmpNum(val(c));
+    const allNum = rows.filter(c => !blank(val(c))).every(c => n(c) != null);
+    rows = [...rows].sort((a, b) => { const ea = blank(val(a)), eb = blank(val(b)); if (ea || eb) return ea - eb;   // 空はいつも下
+      const d = allNum ? n(a) - n(b) : String(val(a)).localeCompare(String(val(b)), 'ja'); return srt.dir === 'up' ? d : -d; }); }
+  const max = {}; keys.forEach(k => { const ns = rows.map(c => cmpNum(cmpGet(c, k))).filter(x => x != null && x > 0), filled = rows.filter(c => !blank(cmpGet(c, k))).length;
+    if (ns.length >= 2 && ns.length === filled) max[k] = Math.max(...ns); });
+  const label = `${keys.length ? keys.join('・') : '欄を選ぶ'}${srt && keys.includes(srt.k) ? `<small style="color:var(--sub)">・${esc(srt.k)}の${srt.dir === 'up' ? '小さい' : '大きい'}順</small>` : ''}${fld ? `<small style="color:var(--sub)">・${esc(fld === '-' ? 'フォルダなし' : fld)}</small>` : ''}`;
+  $app.innerHTML = `
+    <div class="top"><header class="bar">
+      <button class="ibtn" id="back" aria-label="戻る">${I.back}</button>
+      <h1 style="font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">人物をくらべる</h1>
+      <span class="status" id="status"></span>${undoBtns()}
+      <button class="ibtn" id="kmenu" aria-label="メニュー">${I.menu}</button>
+    </header>
+    <div class="phead"><button class="pill" id="kSel" style="max-width:100%;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</span> ▾</button></div></div>
+    <main>${!w.characters.length ? '<div class="empty">人物を足すと、ここで身長などを並べてくらべられます。</div>'
+      : `${keys.length ? '' : '<div class="khint">上の ▾ で、くらべる欄（身長・年齢など）を選びます。</div>'}<div class="kwrap"><table class="kt"><thead><tr><th class="kn">人物 ${rows.length}</th>${keys.map(k => `<th><button data-sk="${esc(k)}" class="${srt && srt.k === k ? 'on' : ''}">${esc(k)}${srt && srt.k === k ? (srt.dir === 'up' ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
+      <tbody>${rows.map(c => `<tr><th class="kn"><button data-open="${c.id}"><span class="dot pdot" style="${dotStyle(c.color)}"></span><span>${esc(cName(c))}</span></button></th>${keys.map(k => { const v = cmpGet(c, k), n = cmpNum(v);
+        return `<td>${max[k] && n != null && n > 0 ? `<span class="kbar" style="width:${Math.round(n / max[k] * 100)}%"></span>` : ''}<input data-c="${c.id}" data-k="${esc(k)}" value="${esc(v)}" placeholder="—" enterkeyhint="next"></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`}</main>`;
+  bindUndo();
+  document.getElementById('back').onclick = () => { flushSave(); go(`#/w/${wid}/chars`); };
+  document.getElementById('kmenu').onclick = () => editorMenu(null, [{ label:'人物の一覧へ', fn:() => go(`#/w/${wid}/chars`) }]);
+  $app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { editFrom = { id:b.dataset.open, back:`#/k/${wid}` }; go(`#/c/${wid}/${b.dataset.open}`); });
+  $app.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { const k = b.dataset.sk, cur = o.sort && o.sort.k === k ? o.sort.dir : null;
+    o.sort = cur === null ? { k, dir:'down' } : cur === 'down' ? { k, dir:'up' } : null; cmpSave(w, o); re(); });
+  $app.querySelectorAll('.kt input').forEach(t => { const c = charOf(w, t.dataset.c), k = t.dataset.k;
+    t.addEventListener('input', () => { rec('k:' + c.id + k); cmpSet(w, c, k, t.value); touch(w); saveSoon(); });
+    t.addEventListener('change', () => { if (max[k] !== undefined || cmpNum(t.value) != null) setTimeout(() => { if (!document.querySelector('.kt input:focus')) re(); }, 200); }); });
+  const sel = document.getElementById('kSel');
+  if (sel) sel.onclick = () => { const used = cmpUsed(w), all = [...new Set([...used, ...profKeys(w, 'chars'), ...keys])];
+    const flip = k => { const i = o.keys.indexOf(k); if (i >= 0) o.keys.splice(i, 1); else o.keys.push(k); if (o.sort && !o.keys.includes(o.sort.k)) o.sort = null; cmpSave(w, o); re(); };
+    const sortTo = v => { o.sort = v; cmpSave(w, o); re(); };
+    sheet('くらべる欄・並び', [
+      { head:'並べる欄（いくつでも。書いてある人の数）' },
+      ...all.map(k => ({ stay:true, get:() => ({ html:chkHtml(o.keys.includes(k), '', `${k}${used.includes(k) ? `（${w.characters.filter(c => !blank(cmpGet(c, k))).length}）` : ''}`) }), fn:() => flip(k) })),
+      { stay:true, keep:true, label:'＋ 新しい欄（例：好きな食べ物）', fn:() => { const n = (prompt('欄の名前') || '').trim().slice(0, 16); if (!n) return; if (!profKeys(w, 'chars').includes(n)) profKeys(w, 'chars').push(n); if (!o.keys.includes(n)) o.keys.push(n); touch(w); save(); cmpSave(w, o); document.querySelector('.sheet-bg')?.remove(); re(); } },
+      { head:'並び' },
+      { stay:true, keep:true, radio:true, get:() => ({ label:'人物の一覧の順', on:!o.sort }), fn:() => sortTo(null) },
+      ...o.keys.flatMap(k => [{ stay:true, keep:true, radio:true, get:() => ({ label:`${k}の大きい順（多い・長い）`, on:!!o.sort && o.sort.k === k && o.sort.dir === 'down' }), fn:() => sortTo({ k, dir:'down' }) },
+        { stay:true, keep:true, radio:true, get:() => ({ label:`${k}の小さい順`, on:!!o.sort && o.sort.k === k && o.sort.dir === 'up' }), fn:() => sortTo({ k, dir:'up' }) }]),
+      ...(w.folders.chars.length ? [{ head:'出す人' }, { stay:true, keep:true, radio:true, get:() => ({ label:'全員', on:!o.f }), fn:() => { o.f = ''; cmpSave(w, o); re(); } },
+        ...[...w.folders.chars, '-'].map(f => ({ stay:true, keep:true, radio:true, get:() => ({ label:f === '-' ? 'フォルダなし' : `📁 ${f}`, on:o.f === f }), fn:() => { o.f = f; cmpSave(w, o); re(); } }))] : []),
+    ], 'マスはこの画面でそのまま書けます（人物のプロフィールに入ります）。列の名前を押しても並びを変えられます。'); };
+}
+
 function renderRel(wid){
   const w = findWork(wid); if (!w){ go('#/'); return; }
   let view; try { view = localStorage.getItem(RV_KEY) || 'map'; } catch { view = 'map'; }
@@ -3677,6 +3763,7 @@ function route(keep){
   else if (p[0] === 'x' && p[2]) renderTagItem(p[1], p[2], 'x');
   else if (p[0] === 'i' && p[2]) renderIdea(p[1], p[2], caret);
   else if (p[0] === 'r' && p[1]) renderRel(p[1]);
+  else if (p[0] === 'k' && p[1]) renderCmp(p[1]);
   else renderHome();
   window.scrollTo(0, same ? sy : (p[0] === 'w' && listScroll[h]) || 0);   // v28：話から一覧へ戻ると、さっき見ていた所から
   if (same && taTop != null){ const t2 = document.getElementById('body'); if (t2) t2.scrollTop = taTop; }   // v28：↶ で本文が先頭に飛ばない
