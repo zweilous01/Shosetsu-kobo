@@ -539,6 +539,29 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const now = () => Date.now();
 const COLORS = ['#8a3b2e','#c0763a','#b59a2a','#4f7d3a','#2f7a78','#3a5f9a','#6b4a9a','#9a4a7a','#6b6b6b'];
 function emptyData(){ return { app:'shosetsu-kobo', version:4, works:[], lastBackupAt:null }; }
+/* v56：出来事テスト #23「作品を複製して別ルートを書く」（ジヘッドさん「ほしい」2026-12-05 報告⑤）。作品の ⋮ から。
+   中身を全部写した新しい作品を作る（題に「（複製）」）。章・話は新しい番号にして、ネタの「結びつけた話」も付け直す。人物・世界観の番号はそのまま（作品の中だけで使う番号なので、ほかの作品とぶつからない）。前の版（話の履歴）とゴミ箱は写さない */
+function dupWork(w){
+  const n = JSON.parse(JSON.stringify(w)), map = {};
+  n.id = uid(); n.title = `${w.title}（複製）`.slice(0, 60); n.createdAt = n.updatedAt = now();
+  n.chapters.forEach(c => { c.id = uid(); c.episodes.forEach(e => { const o = e.id; e.id = uid(); map[o] = e.id; }); });
+  (n.ideas || []).forEach(i => { i.epIds = (i.epIds || []).map(id => map[id]).filter(Boolean); });
+  rec(); data.works.push(n); save(); go(`#/w/${n.id}`); toast(`「${n.title}」を作りました（もとの作品はそのまま）`, true);
+}
+/* v56：出来事テスト #22「別の作品へ人物・世界観を持って行く（続編・番外編）」。一覧の「選ぶ」→「移動」の窓の下に「ほかの作品へ写す」。もとは残る（写す）。
+   写す物：名前・役・色・説明・プロフィールの欄・フォルダ（無ければ作る）・世界観の分類と色。世界観の人物タグは、一緒に写した人物か、写す先に同じ名前の人物がいればつなぐ */
+function copyToWork(w, fk, items, to){
+  rec(); const idm = {};
+  const sameName = (x, ys, nm) => ys.find(y => !blank(nm(y)) && nm(y) === nm(x));
+  if (fk === 'chars') items.forEach(c => { const n = JSON.parse(JSON.stringify(c)); n.id = uid(); idm[c.id] = n.id; to.characters.push(n); });
+  else items.forEach(x => { const n = JSON.parse(JSON.stringify(x)); n.id = uid(); to.worldItems.push(n);
+    n.tags = (n.tags || []).map(t => { const c = charOf(w, t); const hit = c && sameName(c, to.characters, cName); return hit ? hit.id : null; }).filter(Boolean);
+    catsOf(x).forEach(ct => { const col = w.catColors && w.catColors[ct]; if (col){ const m = to.catColors || (to.catColors = {}); if (!m[ct]) m[ct] = col; } }); });
+  items.forEach(x => { if (x.folder && !to.folders[fk].includes(x.folder)) to.folders[fk].push(x.folder); });
+  const pk = profKeys(to, fk); items.forEach(x => profOf(x).forEach(([k]) => { if (!pk.includes(k)) pk.push(k); }));
+  touch(to); save();
+  return items.length;
+}
 function newWork(){
   return { id:uid(), title:'無題の作品', createdAt:now(), updatedAt:now(),
     chapters:[ newChapter('第1章') ], synopsis:'', worldItems:[], ideas:[], characters:[], epGoal:0, catColors:{}, folders:defFolders(), relG2:1 };
@@ -1382,6 +1405,8 @@ function bulkSelect(root){
     sheet(its.length === 1 ? `移動：${nm(its[0])}` : `${ids.length}件（${its.slice(0, 2).map(nm).join('・')}${its.length > 2 ? '…' : ''}）をどのフォルダへ？`, [
       ...w.folders[fk].map(f => ({ radio:cur != null, on:cur === f, label:f, fn:() => put(f) })), { radio:cur != null, on:cur === '', label:'フォルダなし', fn:() => put('') },
       { keep:true, label:'＋ 新しいフォルダを作って入れる', fn:() => { const t = (prompt('新しいフォルダの名前') || '').trim(); if (!t) return; if (!w.folders[fk].includes(t)) w.folders[fk].push(t); put(t); } },
+      ...((fk === 'chars' || fk === 'world') && data.works.some(x => x !== w) ? [{ head:'ほかの作品へ写す（続編・番外編。もとは残ります）' },
+        ...data.works.filter(x => x !== w).map(x => ({ keep:true, label:`📄 「${x.title}」へ写す`, fn:() => { const k = copyToWork(w, fk, its, x); endBulk(); route(true); toast(`${k}件を「${x.title}」へ写しました`, true); } }))] : []),
     ]);
     const first = [...picked.keys()].find(r => r.isConnected); if (first) liftRow(first);
   };
@@ -1955,7 +1980,7 @@ function renderWork(wid, tab){
   document.getElementById('wfind').onclick = () => workFind(w);
   /* v42：部品「作品の状態」（Nola の書籍設定：制作中・制作終了・中断・保留）。作品一覧の行に小さく出す（制作中は出さない） */
   document.getElementById('wmenu').onclick = () => editorMenu(undefined, [{ label:`作品の状態：${w.state || '制作中'} ▾`, fn:() => sheet('作品の状態', ['制作中', '完結', '投稿済み', '中断', '保留'].map(st => ({ radio:true,
-    get:() => ({ label:st, on:(w.state || '制作中') === st }), fn:() => { rec(); w.state = st === '制作中' ? '' : st; touch(w); save(); toast(`「${st}」にしました（作品一覧の行に出ます）`); } })), '作品一覧の行に小さく出ます（制作中は出しません）。', null, '閉じる') }, { label:`🗑 ゴミ箱${trashOf().filter(t => t.wid === w.id).length ? `（${trashOf().filter(t => t.wid === w.id).length}）` : ''}`, fn:() => trashSheet(w) }]);   // v28：作品の画面にも ⋮（どの画面にもメニュー・当たり前の形 #1）
+    get:() => ({ label:st, on:(w.state || '制作中') === st }), fn:() => { rec(); w.state = st === '制作中' ? '' : st; touch(w); save(); toast(`「${st}」にしました（作品一覧の行に出ます）`); } })), '作品一覧の行に小さく出ます（制作中は出しません）。', null, '閉じる') }, { label:'📑 この作品を複製（別ルート・書き直し用）', fn:() => dupWork(w) }, { label:`🗑 ゴミ箱${trashOf().filter(t => t.wid === w.id).length ? `（${trashOf().filter(t => t.wid === w.id).length}）` : ''}`, fn:() => trashSheet(w) }]);   // v28：作品の画面にも ⋮（どの画面にもメニュー・当たり前の形 #1）
   const ttl = document.getElementById('wttl');
   ttl.addEventListener('input', () => { rec('wt:' + w.id); w.title = ttl.value.trim() || '無題の作品'; touch(w); saveSoon(); });
   $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => switchTab(w, b.dataset.tab));
