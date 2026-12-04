@@ -1239,6 +1239,8 @@ function helpSheet(){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v44）</h3><div class="help">
     <b>相関図（人物タブの下の「相関図」）</b><br>丸は指でつかんで動かす・押すとその人の窓。線の真ん中の名前を押すと 名前・向き・色・消す。⋮ で 人物を置く・外す・並べ直す・色の見本<br><br>
+    <b>人物をくらべる</b><br>人物タブの下の「くらべる」。上の ▾ で並べる欄（身長・年齢…いくつでも）・並び・フォルダ。列の名前を押すと 大きい順 → 小さい順 → もとの順。マスはその場で書ける。⋮ →「この表をコピー」でChatGPTやメモに貼れる<br><br>
+    <b>作品の複製・ほかの作品へ写す</b><br>作品の画面の ⋮ →「この作品を複製」（別ルート・書き直し用）。人物・世界観は「選ぶ」→「移動」→ いちばん下「ほかの作品へ写す」（もとは残る）<br><br>
     <b>プロット・年表（あらすじタブの上）</b><br>上の「プロットの名前 ▾」で、プロットを選ぶ・足す・段の型（起承転結など）・名前・消すを1つの窓から。カードは長押しでつかんで動かす（書いているときは下の「⇅ ほかの段へ移す」でも）。年表の「＋ 列を足す」で人物を選ぶと、場面ごとに「その人が何をするか」を横に並べられる（人物の列は細め）。列の名前を押すと 名前・左右・消す、行の ⋮ で 上下・消す<br><br>
     <b>話の右上の ⋮</b><br>🕘 前の版を見る・戻す／✓ 見直し（字下げ・かっこ・！？）<br><br>
     <b>本文の画面の下</b><br>
@@ -3218,7 +3220,10 @@ function renderCmp(wid){
         return `<td>${max[k] && n != null && n > 0 ? `<span class="kbar" style="width:${Math.round(n / max[k] * 100)}%"></span>` : ''}<input data-c="${c.id}" data-k="${esc(k)}" value="${esc(v)}" placeholder="—" enterkeyhint="next"></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`}</main>`;
   bindUndo();
   document.getElementById('back').onclick = () => { flushSave(); go(`#/w/${wid}/chars`); };
-  document.getElementById('kmenu').onclick = () => editorMenu(null, [{ label:'人物の一覧へ', fn:() => go(`#/w/${wid}/chars`) }]);
+  document.getElementById('kmenu').onclick = () => editorMenu(null, [
+    { label:'📋 この表をコピー（ChatGPT・メモに貼る用）', fn:async () => { const t = `${w.title}　人物の${keys.join('・')}\n` + rows.filter(c => keys.some(k => !blank(cmpGet(c, k)))).map(c => `・${cName(c)}：${keys.map(k => `${keys.length > 1 ? k + ' ' : ''}${cmpGet(c, k).replace(/\s+/g, ' ') || '—'}`).join('／')}`).join('\n');
+      toast(await copyText(t) ? '表をコピーしました（書いてある人だけ）' : 'コピーできませんでした'); } },
+    { label:'人物の一覧へ', fn:() => go(`#/w/${wid}/chars`) }]);
   $app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { editFrom = { id:b.dataset.open, back:`#/k/${wid}` }; go(`#/c/${wid}/${b.dataset.open}`); });
   $app.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { const k = b.dataset.sk, cur = o.sort && o.sort.k === k ? o.sort.dir : null;
     o.sort = cur === null ? { k, dir:'down' } : cur === 'down' ? { k, dir:'up' } : null; cmpSave(w, o); re(); });
