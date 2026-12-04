@@ -157,6 +157,13 @@ async def main():
       # v38：書く画面の下の帯（目標字数つき）で画面ごと横にはみ出していた（.foot は wide_test の外なので、ページ全体の幅で見る）
       sw = await pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
       if sw[0] > sw[1]: ng.append(f'H 書く画面_{theme}: 下の帯で画面が横にはみ出している {sw}')
+      # v49：作品の中を置きかえる窓：横にはみ出さない・下の「置きかえる」ボタンがなぞらずに見える・付いていない ✓ が無い
+      await go('#/w/w1/body'); await pg.wait_for_timeout(300)
+      await pg.evaluate("workFind(findWork('w1'), {mode:'rep', q:'本文'})"); await pg.fill('#wr', '長い置きかえの言葉です'); await pg.wait_for_timeout(300)
+      r = await pg.evaluate("(()=>{const b=document.querySelector('#wgo').getBoundingClientRect();return [document.documentElement.scrollWidth, document.documentElement.clientWidth, b.bottom<=innerHeight && b.top>0]})()")
+      if r[0] > r[1]: ng.append(f'H 置きかえる窓_{theme}: 横にはみ出している {r}')
+      if not r[2]: ng.append(f'G 置きかえる窓_{theme}: 「置きかえる」ボタンがなぞらないと見えない')
+      await pg.evaluate("document.querySelector('.sheet-bg').remove()")
       if errs: ng.append(f'エラー({theme}): {errs[:2]}')
     await b.close()
   marks_test()

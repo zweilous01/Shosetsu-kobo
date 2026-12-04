@@ -277,8 +277,25 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .findbar input:focus{border-color:var(--accent)}
 .findbar .n{font-size:13px;color:var(--sub);min-width:44px;text-align:center;white-space:nowrap}
 .findbar button{flex:none;height:40px;min-width:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:14px}
+.findbar .fwork{align-self:flex-end;height:34px;border:0;background:none;color:var(--accent);font-size:13px;padding:0 4px}.findbar .fwork[hidden]{display:none}
 .findbar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .findbar button.pri.armed{background:var(--danger);border-color:var(--danger)}
+/* v49：部品「作品の中を置きかえる」 */
+.wfsheet{padding-top:0}.wfhead{position:sticky;top:0;z-index:2;background:var(--paper);padding-top:8px}
+.wfhead .findbar{background:none;border:0;padding:0 16px 8px}
+.seg{display:flex;margin:4px 16px 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sheet .seg button{flex:1;justify-content:center;padding:10px 0;font-size:15px;color:var(--sub);border-radius:0;min-height:42px}
+.sheet .seg button.on{background:var(--accent);color:#fff;font-weight:700}
+.wfall{display:flex;gap:0;border-bottom:1px solid var(--line)}.sheet .wfall button{flex:1;font-size:14px;padding:10px 16px;color:var(--sub)}
+.sheet .wfslot{padding:10px 16px;gap:10px}.wfslot .wl{flex:1;min-width:0;display:flex;flex-direction:column}.wfslot .wl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wfslot small{font-size:13px;color:var(--sub)}.wfslot .tw{width:16px;color:var(--sub);font-size:14px}
+.wfsnip{font-size:13px;color:var(--sub);padding:0 16px 8px 48px;margin-top:-6px;line-height:1.5;word-break:break-all}
+.sheet .wfhit{padding:8px 16px 8px 40px;font-size:14px;line-height:1.5;align-items:flex-start;word-break:break-all;white-space:normal}.sheet .wfhit .chk ~ span:last-child{white-space:normal;overflow:visible}.wfhit .chk{margin-top:1px}
+.wfsheet mark{background:var(--warn-soft);color:var(--ink);font-weight:700;padding:0 1px;border-radius:2px}
+.sheet .wfopen{font-size:13px;color:var(--accent);padding:6px 16px 10px 48px}
+.wfgo{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.sheet .wfgo button{justify-content:center;background:var(--accent);color:#fff;border-radius:12px;font-weight:700;font-size:15px;padding:12px}
+.sheet .wfgo button.armed{background:var(--danger)}.wfnote{padding-top:6px}
 #fhl{position:fixed;z-index:4;pointer-events:none;background:rgba(224,160,40,.35);border-bottom:2px solid var(--accent);border-radius:2px}
 /* v6：部品「縦書きで見る」 */
 .vview{position:fixed;inset:0;z-index:25;background:var(--paper);display:flex;flex-direction:column}
@@ -1085,6 +1102,19 @@ document.getElementById('importFile').addEventListener('change', async e => {
   rec(); data = migrate(incoming); await save();
   toast('読み込みました'); go('#/'); route(true);
 });
+/* v49：部品「控え」：アプリが自動で取った控え（バックアップの読み込み前・作品全体の置きかえ前）を選んで戻す */
+async function snapSheet(){
+  const L = [['beforeImport', 'バックアップを読み込む前'], ['beforeReplace', '作品全体を置きかえる前']], items = [];
+  for (const [key, l] of L){ const b = await dbGet(key).catch(() => null); if (b) items.push({ label:`${l}（${fmtDate(b.savedAt)}${b.what ? '・' + b.what : ''}）`, fn:() => restoreSnap(key, l) }); }
+  sheet('控えに戻す', items, items.length ? '選んだ時の状態に、全部の作品が戻ります。今の状態はかわりに控えておきます（もう1回選ぶと今に戻せます）。' : 'まだ控えはありません。バックアップを読み込む前と、作品全体を置きかえる前に、アプリが自動で1つずつ取ります。');
+}
+async function restoreSnap(key, l){
+  const b = await dbGet(key); if (!b){ alert('控えはありません。'); return; }
+  if (!confirm(`${fmtDate(b.savedAt)}（${l}）の状態に戻しますか？\n今のデータは置き換わります（今の状態は控えに残します）。`)) return;
+  const cur = data; rec(); data = migrate(b.data);
+  await dbSet(key, { savedAt: now(), what:'戻す前の状態', data: cur });
+  await save(); toast('控えの状態に戻しました'); route(true);
+}
 async function restoreBeforeImport(){
   const b = await dbGet('beforeImport');
   if (!b){ alert('控えはありません。'); return; }
@@ -1180,6 +1210,7 @@ function helpSheet(){
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
     <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
     <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。行の左の「移動」、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の下の「フォルダ編集」。「フォルダなし」はいちばん上（仮・フォルダ編集の窓で下にもできます）。本文の章も ▾ でたためます（v38）<br>
+    <br><b>名前を作品全体で変える（v49）</b>：作品の画面の右上の 🔍 →「置きかえる」。当たった所が場所ごとに並ぶので、☑を外した所は変わりません。場所を押すと1か所ずつ選べます。置きかえる前に控えを自動で取ります（作品一覧の ⋮ →「控えに戻す」）。↶ でも全部戻ります。話の中の 🔍 からは「作品全体で置きかえる →」<br>
     <br><b>さがす帯（v36）</b>：どの一覧も、上は「さがす欄」と「絞り込み」ボタン。絞り込みの窓で 分類・人物・世界観の項目（ネタ帳は「使ったのは隠す」も）を選びます。2つ以上選んだときは「どれか1つでも／すべて当てはまる」を選べます。絞り込み中は下に札が並び、× で1つずつ外せます。「解除」で全部戻ります<br>
     <br><b>下の帯</b>：本文・人物・世界観・ネタ帳の一覧の下。「選ぶ」→ 押してチェック → 移動（本文は章へ移動）・人物・分類・タグ・削除を、1つでもまとめてでも。「フォルダ編集」で名前・順番・消す。世界観は「分類の編集」で色・名前・消す、「並び」で「フォルダの中を分類で小分け」。本文は「章を足す」「1話の目標」<br>
     <br><b>フォルダの見出しの ＋</b>：そのフォルダに入った新しい人物・項目・ネタを作ります<br>
@@ -1213,7 +1244,7 @@ function helpSheet(){
 
 /* ===== v28：部品「気になる」🐞（⋮ から。今の画面の名前が自動で入り、一言打つだけでこの端末にたまる。一覧をコピーしてClaudeに貼れる）
    形は仮（ポケカの🐞をこの回は見られなかったため、よくある「不具合メモ」の形：画面名・時刻・一言・一覧をコピー）。原稿のデータとは別（バックアップに入らない） */
-const APP_VER = 'v45';
+const APP_VER = 'v49';
 const BUG_KEY = 'kobo-kininaru';
 function bugList(){ try { return JSON.parse(localStorage.getItem(BUG_KEY) || '[]'); } catch { return []; } }
 function bugSave(l){ try { localStorage.setItem(BUG_KEY, JSON.stringify(l)); return true; } catch { return false; } }
@@ -1430,7 +1461,8 @@ function findBar(body, onReplace){
   const fb = document.createElement('div'); fb.className = 'findbar'; fb.id = 'findbar';
   fb.innerHTML = `<div class="r"><input id="fq" placeholder="さがす言葉" enterkeyhint="search"><span class="n" id="fn"></span>
       <button id="fprev" aria-label="前">▲</button><button id="fnext" aria-label="次">▼</button><button id="fclose" aria-label="さがすのをやめる">完了</button></div>
-    <div class="r"><input id="fr" placeholder="置きかえる言葉（この画面の中だけ）"><button id="frep">置換</button><button id="fall" class="pri">すべて</button></div>`;
+    <div class="r"><input id="fr" placeholder="置きかえる言葉（この画面の中だけ）"><button id="frep">置換</button><button id="fall" class="pri">すべて</button></div>
+    <button class="fwork" id="fwork">作品全体で置きかえる（名前を変えるとき）→</button>`;
   body.parentNode.insertBefore(fb, body);
   const q = fb.querySelector('#fq'), r = fb.querySelector('#fr'), n = fb.querySelector('#fn');
   let hits = [], cur = -1;
@@ -1471,6 +1503,10 @@ function findBar(body, onReplace){
     rec(); body.value = body.value.split(q.value).join(r.value);
     onReplace(); cur = -1; clearMark(body); scan(); toast(`${k}か所を置きかえました（↶で戻せます）`);
   };
+  /* v49：作品全体の置換へ（言葉を持って行く） */
+  const hw = location.hash.split('/'), fw = hw[1] && findWork(hw[2] || '');
+  if (fw) fb.querySelector('#fwork').onclick = () => { const k = q.value, rv = r.value; fb.querySelector('#fclose').click(); flushSave(); workFind(fw, { mode:'rep', q:k }); const r2 = document.getElementById('wr'); if (r2 && rv){ r2.value = rv; r2.dispatchEvent(new Event('input')); } };
+  else fb.querySelector('#fwork').hidden = true;
   const sb = document.getElementById('symbar'); if (sb) sb.style.display = 'none'; // さがす間は記号の帯をしまって本文を広く
   fb.querySelector('#fclose').onclick = () => { fb.remove(); clearMark(body); if (sb) sb.style.display = ''; };
   const s0 = body.selectionStart, s1 = body.selectionEnd;
@@ -1539,20 +1575,48 @@ function vertView(title, text){
   v.querySelector('#vclose').onclick = () => history.back();
 }
 
-/* ===== v6：部品「作品の中をさがす」（全部の話・人物・世界観・ネタ・あらすじから。仮） ===== */
+/* ===== v6：部品「作品の中をさがす」（全部の話・人物・世界観・ネタ・あらすじから。仮） =====
+   v49：部品「作品の中を置きかえる」：同じ窓の上の「さがす｜置きかえる」で切り替え（Word・Googleドキュメント・VS Code と同じく、さがすと置換は1つの窓）。
+   当たった所を場所ごとに並べ、1か所ずつ ☑（初めは全部 ☑）→「☑のNか所を置きかえる」を2回押し。置きかえる前に、アプリの中に控えを1つ自動で取る（⋮→控えに戻す）＋ ↶1回で全部戻る */
 let pendingFind = null;
-function workFind(w){
+/* 作品の中の、字を書ける所を全部ならべる（題・本文・人物の名前と欄・世界観・ネタ・相関図の札と囲み・企画・プロット・年表）。欄の見出し（年齢など）は置きかえない */
+function textSlots(w){
+  const S = [], W = `#/w/${w.id}`, add = (g, l, o, k, go, find) => { if (o && typeof o[k] === 'string' && o[k]) S.push({ g, l, o, k, go, find }); };
+  add('作品', '作品の題', w, 'title', W);
+  add('あらすじ', 'あらすじ', w, 'synopsis', `${W}/synopsis`);
+  w.chapters.forEach(c => { add('本文', `${c.title}（章の題）`, c, 'title', W);
+    c.episodes.forEach(e => { add('本文', `${c.title}　${e.title}（題）`, e, 'title', `#/e/${w.id}/${e.id}`); add('本文', `${c.title}　${e.title}`, e, 'body', `#/e/${w.id}/${e.id}`, 1); }); });
+  w.characters.forEach(x => { const n = cName(x), go = `#/c/${w.id}/${x.id}`;
+    add('人物', `${n}・名前`, x, 'name', go); add('人物', `${n}・役`, x, 'role', go); add('人物', `${n}・設定`, x, 'body', go, 1);
+    profOf(x).forEach(p => add('人物', `${n}・${p[0]}`, p, 1, go)); });
+  w.worldItems.forEach(x => { const n = xName(x), go = `#/x/${w.id}/${x.id}`;
+    add('世界観', `${n}・名前`, x, 'title', go); add('世界観', `${n}・分類`, x, 'cat', go); add('世界観', `${n}・中身`, x, 'body', go, 1);
+    profOf(x).forEach(p => add('世界観', `${n}・${p[0]}`, p, 1, go)); });
+  w.ideas.forEach(x => add('ネタ帳', x.text.trim().replace(/\s+/g, ' ').slice(0, 20) || '（空のネタ）', x, 'text', `#/i/${w.id}/${x.id}`, 1));
+  relsOf(w).forEach(r => { const A = charOf(w, r.a), B = charOf(w, r.b); if (A && B) add('相関図', `${cName(A)} と ${cName(B)} の札`, r, 'label', `#/r/${w.id}`); });
+  (w.relGroups || []).forEach(g => add('相関図', '囲みの名前', g, 'name', `#/r/${w.id}`));
+  if (w.plan) profOf(w.plan).forEach(p => add('企画', `企画・${p[0]}`, p, 1, `${W}/synopsis`));
+  (w.plots || []).forEach(p => { add('プロット', 'プロットの題', p, 'title', `${W}/synopsis`); p.secs.forEach(sc => { add('プロット', `${p.title}・段の名前`, sc, 'name', `${W}/synopsis`); sc.cards.forEach(c => add('プロット', `${p.title}・${sc.name}`, c, 'text', `${W}/synopsis`)); }); });
+  if (w.tline){ (w.tline.cols || []).forEach(c => add('年表', '年表の列の名前', c, 'name', `${W}/synopsis`));
+    (w.tline.rows || []).forEach(r => { add('年表', `${r.when || '（いつ未定）'}・いつ`, r, 'when', `${W}/synopsis`); Object.keys(r.cells || {}).forEach(k => add('年表', r.when || '（いつ未定）', r.cells, k, `${W}/synopsis`)); }); }
+  return S;
+}
+function hitsIn(t, k){ const out = []; if (!k) return out; let i = t.indexOf(k); while (i >= 0){ out.push(i); i = t.indexOf(k, i + k.length); } return out; }
+function workFind(w, opt = {}){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet" style="min-height:60dvh"><h3>作品の中をさがす</h3>
-    <div class="findbar" style="background:none;border:0;padding:0 16px 8px"><div class="r"><input id="wq" placeholder="言葉を入れる（例：灯台）" enterkeyhint="search"></div></div>
-    <div id="wres"></div></div>`;
+  bg.innerHTML = `<div class="sheet wfsheet" style="min-height:70dvh"><div class="wfhead">
+    <div class="seg" role="tablist"><button data-m="find" role="tab">さがす</button><button data-m="rep" role="tab">置きかえる</button></div>
+    <div class="findbar"><div class="r"><input id="wq" placeholder="さがす言葉（例：悠真）" enterkeyhint="search"></div>
+    <div class="r wrep"><input id="wr" placeholder="置きかえる言葉（例：湊）" enterkeyhint="done"></div></div></div>
+    <div id="wres"></div><div class="wfgo" hidden><button id="wgo" class="pri"></button></div></div>`;
   document.body.appendChild(bg);
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
-  const q = bg.querySelector('#wq'), res = bg.querySelector('#wres');
+  const q = bg.querySelector('#wq'), r = bg.querySelector('#wr'), res = bg.querySelector('#wres'), goBar = bg.querySelector('.wfgo'), goB = bg.querySelector('#wgo');
+  let mode = opt.mode || 'find', off = new Set(), open = new Set(), slots = [];   // off＝☑を外した所「slot番号:位置」・open＝1か所ずつ見ている場所
   const snip = (t, i, n) => { const a = Math.max(0, i - 14); return (a ? '…' : '') + t.slice(a, i) + '【' + t.slice(i, i + n) + '】' + t.slice(i + n, i + n + 18); };
-  const draw = () => {
-    const k = q.value; res.innerHTML = '';
-    if (!k){ res.innerHTML = '<div class="note">本文・あらすじ・人物・世界観・ネタ帳をまとめてさがします。</div>'; return; }
+  const setMode = m => { mode = m; bg.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); bg.querySelector('.wrep').hidden = m !== 'rep'; disarm(); draw(); };
+  bg.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  const drawFind = k => {
     const out = [];
     allEpisodes(w).forEach(({ c, e }) => { const t = e.body; let i = t.indexOf(k), n = 0, first = i; while (i >= 0){ n++; i = t.indexOf(k, i + k.length); }
       if (n || e.title.includes(k)) out.push({ g:'本文', l:`${c.title}　${e.title}${n ? `（${n}か所）` : ''}`, s:n ? snip(t, first, k.length) : '', go:`#/e/${w.id}/${e.id}`, find:n ? k : null }); });
@@ -1574,7 +1638,56 @@ function workFind(w){
       res.appendChild(b);
     });
   };
-  q.addEventListener('input', draw); draw(); q.focus();
+  const chk = on => `<span class="chk ${on ? 'on' : ''}">${on ? '✓' : ''}</span>`;
+  const picked = () => slots.reduce((a, s, si) => a + s.hits.filter(i => !off.has(si + ':' + i)).length, 0);
+  const total = () => slots.reduce((a, s) => a + s.hits.length, 0);
+  const drawRep = k => {
+    slots = textSlots(w).map(s => ({ ...s, hits:hitsIn(s.o[s.k], k) })).filter(s => s.hits.length);
+    if (!slots.length){ res.innerHTML = '<div class="note">見つかりません</div>'; goBar.hidden = true; return; }
+    const n = total(), p = picked();
+    const ruby = slots.some(s => s.o[s.k].includes(k + '《'));
+    res.innerHTML = `<div class="note wfnote">${n}か所。☑の所だけ置きかえます。場所を押すと1か所ずつ選べます。${k.length <= 2 ? '<br>短い言葉は、別の言葉の一部にも当たります（悠→悠然）。前後の字を見てください。' : ''}${ruby ? '<br>ふりがな《》の中は別です。読みも変えるときは、読みでもう1回置きかえてください。' : ''}</div>
+      <div class="wfall"><button data-all="1">${chk(p === n)}全部えらぶ</button><button data-all="0">${chk(p === 0)}全部はずす</button></div>`;
+    let g0 = '';
+    slots.forEach((s, si) => {
+      if (s.g !== g0){ g0 = s.g; const h = document.createElement('h4'); h.textContent = s.g; res.appendChild(h); }
+      const on = s.hits.filter(i => !off.has(si + ':' + i)).length, t = s.o[s.k];
+      const b = document.createElement('button'); b.className = 'wfslot';
+      b.innerHTML = `${on && on < s.hits.length ? '<span class="chk on">−</span>' : chk(on === s.hits.length)}<span class="wl"><span>${esc(s.l)}</span><small>${on === s.hits.length ? `${s.hits.length}か所` : `${on}／${s.hits.length}か所`}</small></span><span class="tw">${s.hits.length > 1 || s.find ? (open.has(si) ? '▾' : '▸') : ''}</span>`;
+      b.querySelector('.chk').onclick = ev => { ev.stopPropagation(); const all = on === s.hits.length; s.hits.forEach(i => all ? off.add(si + ':' + i) : off.delete(si + ':' + i)); disarm(); draw(); };
+      b.onclick = () => { if (s.hits.length > 1 || s.find){ open.has(si) ? open.delete(si) : open.add(si); draw(); } else b.querySelector('.chk').click(); };
+      res.appendChild(b);
+      const one = s.hits.length === 1 && !s.find;   // 名前・題・欄のように1か所だけの所は、前後の字をいつも見せる
+      if (one){ const d = document.createElement('div'); d.className = 'wfsnip'; d.innerHTML = esc(snip(t, s.hits[0], k.length)).replace('【', '<mark>').replace('】', '</mark>'); res.appendChild(d); return; }
+      if (!open.has(si)) return;
+      s.hits.forEach(i => { const kk = si + ':' + i, h = document.createElement('button'); h.className = 'wfhit';
+        h.innerHTML = `${chk(!off.has(kk))}<span>${esc(snip(t, i, k.length)).replace('【', '<mark>').replace('】', '</mark>')}</span>`;
+        h.onclick = () => { off.has(kk) ? off.delete(kk) : off.add(kk); disarm(); draw(); }; res.appendChild(h); });
+      const op = document.createElement('button'); op.className = 'wfopen'; op.textContent = 'この場所を開く →';
+      op.onclick = () => { bg.remove(); pendingFind = s.find ? k : null; go(s.go); }; res.appendChild(op);
+    });
+    res.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { off.clear(); if (b.dataset.all === '0') slots.forEach((s, si) => s.hits.forEach(i => off.add(si + ':' + i))); disarm(); draw(); });
+    goBar.hidden = false; goB.disabled = !p || !r.value; if (!goB.classList.contains('armed')) goB.textContent = !r.value ? '置きかえる言葉を入れてください' : `☑の ${p}か所を「${r.value}」に置きかえる`;   // 空のまま押して消えないように（消したいときは話の中の 🔍）
+  };
+  const disarm = () => { goB.classList.remove('armed'); clearTimeout(goB._t); };
+  goB.onclick = async () => {
+    const k = q.value, v = r.value, p = picked(); if (!k || !p || !v) return;
+    if (!goB.classList.contains('armed')){ goB.classList.add('armed'); goB.textContent = `もう1回押すと ${p}か所を置きかえます`; goB._t = setTimeout(() => { disarm(); draw(); }, 4000); return; }
+    disarm(); flushSave();
+    try { await dbSet('beforeReplace', { savedAt:now(), what:`「${k}」→「${v}」`, data:clone(data) }); } catch {}   // 控え（アプリを閉じたあとでも戻せるように）
+    rec(); let done = 0;
+    slots.forEach((s, si) => { let t = s.o[s.k]; [...s.hits].reverse().forEach(i => { if (off.has(si + ':' + i) || t.slice(i, i + k.length) !== k) return; t = t.slice(0, i) + v + t.slice(i + k.length); done++; }); s.o[s.k] = t; });
+    touch(w); save(); bg.remove(); route(true);
+    toast(`${done}か所を置きかえました`, true);
+  };
+  const draw = () => {
+    const k = q.value; res.innerHTML = '';
+    if (!k){ goBar.hidden = true; res.innerHTML = `<div class="note">${mode === 'rep' ? '作品の全部（本文・題・あらすじ・人物・世界観・ネタ帳・相関図・企画・プロット・年表）から置きかえます。<br>置きかえる前に、アプリの中に控えを1つ自動で取ります（⋮ → 控えに戻す）。↶ でも全部戻せます。' : '本文・あらすじ・人物・世界観・ネタ帳をまとめてさがします。上の「置きかえる」で、名前などを作品全体で置きかえられます。'}</div>`; return; }
+    if (mode === 'rep') drawRep(k); else { goBar.hidden = true; drawFind(k); }
+  };
+  q.addEventListener('input', () => { off.clear(); open.clear(); disarm(); draw(); }); r.addEventListener('input', () => { disarm(); draw(); });
+  if (opt.q) q.value = opt.q;
+  setMode(mode); q.focus();
 }
 
 /* ===== v10：部品「Word書き出し」（.docx をその場で組み立てる。外には送らない。試し中） ===== */
@@ -1668,7 +1781,7 @@ function renderHome(){
     bugItem(),
     { label:'バックアップを書き出す', fn:exportBackup },
     { label:'バックアップを読み込む', fn:importBackup },
-    { label:'読み込み前の状態に戻す', fn:restoreBeforeImport },
+    { label:'控えに戻す（読み込み前・置きかえる前）', fn:snapSheet },
     data.works.length ? { label:'作品を選んで削除', fn:() => bulkSelect($app) } : null,
     { head:'表示' },
     { label:'文字の大きさ', fn:() => fontSheet() },
