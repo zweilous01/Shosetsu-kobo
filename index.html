@@ -217,6 +217,7 @@ main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env
 .sheet button small.part{margin-left:2px;font-size:12px;color:var(--accent)}
 .sheet button.mk{color:var(--accent);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .sheet button.flash{background:var(--accent-soft)}
+.tkind{flex:none;font-size:13px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 6px;min-width:44px;text-align:center}.tname{flex:1;min-width:0;display:flex;flex-direction:column}.tname>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tname small{font-size:13px;color:var(--sub)}
 .sheet button.done{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));justify-content:center;color:var(--accent);font-weight:600;background:var(--paper);border-top:1px solid var(--line);margin-top:4px}
 .toast.snack{display:flex;align-items:center;gap:14px;text-align:left;padding:6px 6px 6px 16px}
 .toast.snack button{color:var(--snack);font-weight:700;padding:8px 10px;min-height:36px;white-space:nowrap}
@@ -565,13 +566,14 @@ function migrate(d){
   });
   /* v25：決定（2026-12-01）：世界観の色は今あるものも全部白に。1回だけ（d.whiteWorld の印）。文章には触れない */
   if (!d.whiteWorld){ d.works.forEach(w => w.worldItems.forEach(x => { x.color = ''; })); d.whiteWorld = 1; }
+  if (!Array.isArray(d.trash)) d.trash = [];   // v51：ゴミ箱（古いデータは空）
   d.version = 4;
   return d;
 }
 
 let saveTimer = null;
 let loadFailed = false; // 読み込みに失敗したら、空のデータで原稿を上書きしないよう保存を止める
-function save(){ if (loadFailed){ setStatus('!'); return Promise.resolve(); } return dbSet('data', data).then(() => setStatus('✓')).catch(() => setStatus('!')); }
+function save(){ if (loadFailed){ setStatus('!'); return Promise.resolve(); } try { const q = location.hash.split('/'), w0 = q[2] && findWork(q[2]); if (w0 && typeof dayRec === 'function') dayRec(w0); } catch {} return dbSet('data', data).then(() => setStatus('✓')).catch(() => setStatus('!')); }
 function saveSoon(){ setStatus('…'); clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; save(); }, 600); }
 function flushSave(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = null; save(); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden){ flushSave(); const q = location.hash.split('/'); if (q[0] === '#' && q[1] === 'e'){ const w0 = findWork(q[2]), x0 = w0 && findEp(w0, q[3]); if (x0) histSnap(x0.e); } } });
@@ -1210,6 +1212,9 @@ function helpSheet(){
     <br><b>色</b>：一覧の印（人物の ●・世界観の ◆）や項目の画面の「色」を押すと、色の一覧から選べます。世界観の分類の色は 🏷 の窓の「🎨 分類の色を変える」から。行の分類の札を押すと、その分類だけ出ます<br>
     <br><b>本文の「資料」</b>：いちばん下の「＋ 新しい人物／世界観の項目」で、書きながら作れます（この話にタグも付き、← で話に戻ります）<br>
     <br><b>フォルダ</b>：人物・世界観・ネタ帳を、フォルダに分けられます。一覧の上の「選ぶ」→ 下の「移動」（まとめても）、行を長押しして動かす、または開いた画面の「📁 ▾」で選ぶ。見出しを押すとたためます。名前の変更・追加は一覧の下の「フォルダ編集」。「フォルダなし」はいちばん上（仮・フォルダ編集の窓で下にもできます）。本文の章も ▾ でたためます（v38）<br>
+    <br><b>ゴミ箱（v51）</b>：消した作品・章・話・人物・世界観・ネタは、30日のあいだゴミ箱に入ります（アプリを閉じても残る）。作品一覧の ⋮ → ゴミ箱、作品の画面の ⋮ → ゴミ箱。人物をもどすと、話のタグ・相関図の関係もつけ直します<br>
+    <br><b>話の ⋮（v51）</b>：📋 本文をコピー（投稿サイトに貼る）／✂ 話を分ける（カーソルの所で）・次の話とつなげる<br>
+    <br><b>作品の数字（v51）</b>：本文タブの「合計…字 ▾」を押すと、原稿用紙の枚数（目安）・1話の字数・日ごとに書いた字数。今日書いた分は「今日+◯」<br>
     <br><b>名前を作品全体で変える（v49）</b>：作品の画面の右上の 🔍 →「置きかえる」。当たった所が場所ごとに並ぶので、☑を外した所は変わりません。場所を押すと1か所ずつ選べます。置きかえる前に控えを自動で取ります（作品一覧の ⋮ →「控えに戻す」）。↶ でも全部戻ります。話の中の 🔍 からは「作品全体で置きかえる →」<br>
     <br><b>さがす帯（v36）</b>：どの一覧も、上は「さがす欄」と「絞り込み」ボタン。絞り込みの窓で 分類・人物・世界観の項目（ネタ帳は「使ったのは隠す」も）を選びます。2つ以上選んだときは「どれか1つでも／すべて当てはまる」を選べます。絞り込み中は下に札が並び、× で1つずつ外せます。「解除」で全部戻ります<br>
     <br><b>下の帯</b>：本文・人物・世界観・ネタ帳の一覧の下。「選ぶ」→ 押してチェック → 移動（本文は章へ移動）・人物・分類・タグ・削除を、1つでもまとめてでも。「フォルダ編集」で名前・順番・消す。世界観は「分類の編集」で色・名前・消す、「並び」で「フォルダの中を分類で小分け」。本文は「章を足す」「1話の目標」<br>
@@ -1244,7 +1249,7 @@ function helpSheet(){
 
 /* ===== v28：部品「気になる」🐞（⋮ から。今の画面の名前が自動で入り、一言打つだけでこの端末にたまる。一覧をコピーしてClaudeに貼れる）
    形は仮（ポケカの🐞をこの回は見られなかったため、よくある「不具合メモ」の形：画面名・時刻・一言・一覧をコピー）。原稿のデータとは別（バックアップに入らない） */
-const APP_VER = 'v50';
+const APP_VER = 'v51';
 const BUG_KEY = 'kobo-kininaru';
 function bugList(){ try { return JSON.parse(localStorage.getItem(BUG_KEY) || '[]'); } catch { return []; } }
 function bugSave(l){ try { localStorage.setItem(BUG_KEY, JSON.stringify(l)); return true; } catch { return false; } }
@@ -1377,16 +1382,64 @@ function bulkSelect(root){
     const wid = location.hash.replace(/\?.*$/, '').split('/')[2], w = wid ? findWork(wid) : null;
     rec();
     items.forEach(([kind, id]) => {
-      if (kind === 'delw') data.works = data.works.filter(x => x.id !== id);
+      if (kind === 'delw'){ const ww = findWork(id); if (ww) trashWork(ww); }   // v51：消した物はゴミ箱へ（30日もどせる）
       else if (!w) return;
-      else if (kind === 'dele'){ const x = findEp(w, id); if (x) x.c.episodes = x.c.episodes.filter(e => e !== x.e); }
-      else if (kind === 'delch' || kind === 'delx') removeTag(w, id);
-      else if (kind === 'deli') w.ideas = w.ideas.filter(i => i.id !== id);
+      else if (kind === 'dele'){ const x = findEp(w, id); if (x) trashEp(w, x.e); }
+      else if (kind === 'delch' || kind === 'delx') trashTag(w, id);
+      else if (kind === 'deli'){ const it = w.ideas.find(i => i.id === id); if (it) trashIdea(w, it); }
     });
     if (w) touch(w);
-    save(); endBulk(); route(true); toast(`${n}件を削除しました`, true);
+    save(); endBulk(); route(true); toast(`${n}件をゴミ箱へ移しました`, true);
   };
   upd(); toast(fk ? '選びたいものを押してチェックを付けます' : '消したいものを押してチェックを付けます');
+}
+
+/* ===== v51：部品「ゴミ箱」（消した作品・章・話・人物・世界観・ネタを、アプリを閉じたあとでも30日もどせる。当たり前の形 #11・出来事テスト #8）
+   保存：data.trash = [{ id, at, wid, kind:'work'|'chap'|'ep'|'char'|'world'|'idea', item, where:{ chap, idx }, refs }]（古いデータ・バックアップは無し＝空。バックアップにも入る）
+   人物・世界観は、外したタグ・関係・囲み・相関図の置き場所を refs に控え、もどすとき今もある所へだけ付け直す */
+const TRASH_DAYS = 30, TK = { work:'作品', chap:'章', ep:'話', char:'人物', world:'世界観', idea:'ネタ' };
+const trashOf = () => Array.isArray(data.trash) ? data.trash : (data.trash = []);
+function trashPrune(){ const lim = now() - TRASH_DAYS * 864e5; data.trash = trashOf().filter(t => t.at > lim); }
+function toTrash(w, kind, item, where, refs){ trashOf().unshift({ id:uid(), at:now(), wid:w ? w.id : null, kind, item:clone(item), where:where || {}, refs:refs || null }); if (trashOf().length > 300) data.trash.length = 300; }
+function trashEp(w, ep){ const x = findEp(w, ep.id); if (!x) return; toTrash(w, 'ep', ep, { chap:x.c.id, idx:x.c.episodes.indexOf(ep), chapTitle:x.c.title }); x.c.episodes = x.c.episodes.filter(e => e !== ep); }
+function trashIdea(w, it){ toTrash(w, 'idea', it, { idx:w.ideas.indexOf(it) }); w.ideas = w.ideas.filter(i => i !== it); }
+function trashTag(w, id){   // 人物・世界観の項目：付いていた所を控えてから外す（removeTag）
+  const c = charOf(w, id), x = c ? null : w.worldItems.find(y => y.id === id); if (!c && !x) { removeTag(w, id); return; }
+  const refs = { eps:allEpisodes(w).filter(v => v.e.tags.includes(id)).map(v => v.e.id), ideas:w.ideas.filter(i => i.tags.includes(id)).map(i => i.id),
+    world:w.worldItems.filter(y => (y.tags || []).includes(id)).map(y => y.id), rels:clone(relsOf(w).filter(r => r.a === id || r.b === id)),
+    pos:relPosOf(w)[id] || null, groups:groupsOf(w).filter(g => g.members.includes(id)).map(g => g.id) };
+  toTrash(w, c ? 'char' : 'world', c || x, { idx:c ? w.characters.indexOf(c) : w.worldItems.indexOf(x) }, refs); removeTag(w, id);
+}
+function trashWork(w){ toTrash(null, 'work', w, { idx:data.works.indexOf(w) }); data.works = data.works.filter(x => x !== w); }
+function trashChap(w, c){ toTrash(w, 'chap', c, { idx:w.chapters.indexOf(c) }); w.chapters = w.chapters.filter(x => x !== c); }
+const trashName = t => t.kind === 'work' ? t.item.title : t.kind === 'chap' ? `${t.item.title}（${t.item.episodes.length}話）` : t.kind === 'ep' ? `${t.where.chapTitle ? t.where.chapTitle + '　' : ''}${t.item.title}`
+  : t.kind === 'char' ? cName(t.item) : t.kind === 'world' ? xName(t.item) : (t.item.text || '').trim().replace(/\s+/g, ' ').slice(0, 24) || '（空のネタ）';
+function trashRestore(t){
+  const w = t.wid ? findWork(t.wid) : null;
+  if (t.kind !== 'work' && !w){ toast('この作品はもうありません。先に作品をゴミ箱からもどしてください'); return false; }
+  const ins = (L, v, i) => L.splice(Math.max(0, Math.min(L.length, i ?? L.length)), 0, v), it = clone(t.item);
+  rec();
+  if (t.kind === 'work'){ if (findWork(it.id)) it.id = uid(); ins(data.works, it, t.where.idx); }
+  else if (t.kind === 'chap') ins(w.chapters, it, t.where.idx);
+  else if (t.kind === 'ep'){ let c = w.chapters.find(x => x.id === t.where.chap); if (!c){ c = w.chapters[w.chapters.length - 1]; if (!c){ c = newChapter('第1章'); w.chapters.push(c); } } ins(c.episodes, it, c.id === t.where.chap ? t.where.idx : null); }
+  else if (t.kind === 'idea') ins(w.ideas, it, t.where.idx);
+  else { ins(t.kind === 'char' ? w.characters : w.worldItems, it, t.where.idx); const R = t.refs || {}, id = it.id;
+    allEpisodes(w).forEach(v => { if ((R.eps || []).includes(v.e.id) && !v.e.tags.includes(id)) v.e.tags.push(id); });
+    w.ideas.forEach(i => { if ((R.ideas || []).includes(i.id) && !i.tags.includes(id)) i.tags.push(id); });
+    w.worldItems.forEach(y => { if ((R.world || []).includes(y.id) && !(y.tags || []).includes(id)) (y.tags = y.tags || []).push(id); });
+    (R.rels || []).forEach(r => { const o = r.a === id ? r.b : r.a; if ((charOf(w, o) || o === id) && !relsOf(w).some(q => q.id === r.id)) relsOf(w).push(r); });
+    if (R.pos) relPosOf(w)[id] = R.pos;
+    groupsOf(w).forEach(g => { if ((R.groups || []).includes(g.id) && !g.members.includes(id)) g.members.push(id); }); }
+  data.trash = trashOf().filter(x => x !== t); if (w) touch(w); save(); return true;
+}
+function trashSheet(w){
+  trashPrune(); const L = trashOf().filter(t => !w || t.wid === w.id), days = t => Math.max(0, TRASH_DAYS - Math.floor((now() - t.at) / 864e5));
+  sheet(w ? `ゴミ箱（${w.title}）` : 'ゴミ箱', L.map(t => ({ html:`<span class="tkind">${TK[t.kind]}</span><span class="tname"><span>${esc(trashName(t))}</span><small>${fmtDate(t.at)} に消した・あと${days(t)}日</small></span>`,
+    fn:() => sheet(`${TK[t.kind]}：${trashName(t)}`, [
+      { label:'↩ もとの場所へもどす', fn:() => { if (trashRestore(t)){ route(true); toast(`「${trashName(t)}」をもどしました`, true); } } },
+      { html:'<span style="color:var(--danger)">ゴミ箱からも消す（もどせなくなります）</span>', fn:() => sheet('本当に消しますか？（もどせません）', [{ html:'<span style="color:var(--danger);font-weight:700">消す</span>', fn:() => { data.trash = trashOf().filter(x => x !== t); save(); toast('ゴミ箱から消しました'); } }], null, null, 'やめる') },
+    ], t.kind === 'char' || t.kind === 'world' ? '話・ネタに付いていたタグ、相関図の関係・囲みも、今ある所へ付け直します。' : null, null, '閉じる') })),
+    L.length ? `消してから${TRASH_DAYS}日のあいだ、ここからもどせます（アプリを閉じても残ります。バックアップにも入ります）。` : `ゴミ箱は空です。消した作品・章・話・人物・世界観・ネタは、${TRASH_DAYS}日のあいだここに入ります。`, null, '閉じる');
 }
 
 /* ===== v14：部品「書く画面のメニュー」（右上の ⋮） ===== */
@@ -1402,7 +1455,7 @@ function editorMenu(delLabel, extra){
     { label:'便利な操作と試し中の機能', fn:helpSheet },
     { head:'そのほか' },
     { label:'バックアップを書き出す', fn:exportBackup },
-  ], '削除は、作品の画面の一覧にある ✕（2回押し）からできます。');
+  ], '削除は、作品の画面の一覧の「選ぶ」からできます。消した物は ゴミ箱に30日入ります。');
 }
 
 /* ===== v6：部品「記号の帯」 ===== */
@@ -1775,7 +1828,7 @@ function renderHome(){
       { label:'PDF・印刷（縦書き）', fn:() => printWork(w, true) },
     ], 'PDFは、開いた画面の「印刷・PDFにする」から、スマホの印刷の画面で「PDFとして保存」を選びます（試し中）。'); });
   $app.querySelectorAll('[data-delw]').forEach(b => twoTap(b, () => {
-    rec(); data.works = data.works.filter(x => x.id !== b.dataset.delw); save(); renderHome();
+    rec(); const ww = findWork(b.dataset.delw); if (ww) trashWork(ww); save(); renderHome();
   }));
   document.getElementById('addWork').onclick = () => {
     rec(); const w = newWork(); data.works.push(w); save(); go(`#/w/${w.id}`);
@@ -1785,6 +1838,7 @@ function renderHome(){
     { label:'バックアップを書き出す', fn:exportBackup },
     { label:'バックアップを読み込む', fn:importBackup },
     { label:'控えに戻す（読み込み前・置きかえる前）', fn:snapSheet },
+    { label:`🗑 ゴミ箱${trashOf().length ? `（${trashOf().length}）` : ''}`, fn:() => trashSheet(null) },
     data.works.length ? { label:'作品を選んで削除', fn:() => bulkSelect($app) } : null,
     { head:'表示' },
     { label:'文字の大きさ', fn:() => fontSheet() },
@@ -1880,7 +1934,7 @@ function renderWork(wid, tab){
   document.getElementById('wfind').onclick = () => workFind(w);
   /* v42：部品「作品の状態」（Nola の書籍設定：制作中・制作終了・中断・保留）。作品一覧の行に小さく出す（制作中は出さない） */
   document.getElementById('wmenu').onclick = () => editorMenu(undefined, [{ label:`作品の状態：${w.state || '制作中'} ▾`, fn:() => sheet('作品の状態', ['制作中', '完結', '投稿済み', '中断', '保留'].map(st => ({ radio:true,
-    get:() => ({ label:st, on:(w.state || '制作中') === st }), fn:() => { rec(); w.state = st === '制作中' ? '' : st; touch(w); save(); toast(`「${st}」にしました（作品一覧の行に出ます）`); } })), '作品一覧の行に小さく出ます（制作中は出しません）。', null, '閉じる') }]);   // v28：作品の画面にも ⋮（どの画面にもメニュー・当たり前の形 #1）
+    get:() => ({ label:st, on:(w.state || '制作中') === st }), fn:() => { rec(); w.state = st === '制作中' ? '' : st; touch(w); save(); toast(`「${st}」にしました（作品一覧の行に出ます）`); } })), '作品一覧の行に小さく出ます（制作中は出しません）。', null, '閉じる') }, { label:`🗑 ゴミ箱${trashOf().filter(t => t.wid === w.id).length ? `（${trashOf().filter(t => t.wid === w.id).length}）` : ''}`, fn:() => trashSheet(w) }]);   // v28：作品の画面にも ⋮（どの画面にもメニュー・当たり前の形 #1）
   const ttl = document.getElementById('wttl');
   ttl.addEventListener('input', () => { rec('wt:' + w.id); w.title = ttl.value.trim() || '無題の作品'; touch(w); saveSoon(); });
   $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => switchTab(w, b.dataset.tab));
@@ -1987,7 +2041,7 @@ function paneBody(w, pane){
       <div class="card">${hits.map(({ c, e }) => epRow(w, e, c.title)).join('') || '<div class="empty">当てはまる話はありません</div>'}</div><div class="note" id="bnone" style="display:none">当てはまる話はありません</div>${bar}`;
   } else {
     pane.innerHTML = `${top}
-    <div class="hint"><span>合計 ${fmtN(workChars(w))} 字・<span id="bcnt">${n}</span> 話</span>${fon('goal') ? `<button class="link" id="goalBtn">${w.epGoal ? `1話の目標 ${fmtN(w.epGoal)}字 ✎` : '1話の目標を決める'}</button>` : n > 1 ? '<span>長押しで並べ替え</span>' : ''}</div>
+    <div class="hint"><button class="link" id="statBtn" style="color:var(--sub)">合計 ${fmtN(workChars(w))}字・<span id="bcnt">${n}</span>話${dayPlus(w) > 0 ? `<b style="color:var(--accent)">・今日+${fmtN(dayPlus(w))}</b>` : ''} ▾</button>${fon('goal') ? `<button class="link" id="goalBtn">${w.epGoal ? `目標 ${fmtN(w.epGoal)}字 ✎` : '1話の目標 ✎'}</button>` : n > 1 ? '<span>長押しで並べ替え</span>' : ''}</div>
     <div id="chaps" class="sortbox">${w.chapters.map(c => { const open = foldOpen(w, 'body', c.id); return `
       <div class="card chap ${open ? '' : 'cl'}" data-id="${c.id}">
         <div class="chap-head">
@@ -2005,6 +2059,7 @@ function paneBody(w, pane){
   bindEpRows(w, pane, rerender);
   bindLbar(w, 'body', pane, rerender);
   const gb = pane.querySelector('#goalBtn'); if (gb) gb.onclick = () => goalSheet(w, rerender);
+  const sb = pane.querySelector('#statBtn'); if (sb) sb.onclick = () => statSheet(w);
   const bq = pane.querySelector('#bq');
   /* さがす：行を隠すだけ（打っている途中で作り直さない＝日本語の変換が切れない） */
   const bfilt = () => { const k = kanaN((bodyQ[w.id] || '').trim()); let m = 0;
@@ -2044,7 +2099,7 @@ function paneBody(w, pane){
       { label:'名前を変える', fn:() => { off(); const inp = pane.querySelector(`[data-ctitle="${c.id}"]`); inp.focus(); inp.select(); } },
       i > 0 ? { label:'↑ 上へ', fn:() => { off(); rec(); [w.chapters[i - 1], w.chapters[i]] = [w.chapters[i], w.chapters[i - 1]]; touch(w); save(); rerender(); } } : null,
       { label:`🗑 この章を削除（中の${c.episodes.length}話も消えます）`, fn:() => { off();
-        sheet(`「${c.title}」と中の${c.episodes.length}話を削除しますか？`, [{ html:'<span style="color:var(--danger);font-weight:700">削除する</span><small style="color:var(--sub)">（↶ で戻せます）</small>', fn:() => { rec(); w.chapters = w.chapters.filter(x => x !== c); touch(w); save(); rerender(); toast(`「${c.title}」を削除しました`, true); } }]); } },
+        sheet(`「${c.title}」と中の${c.episodes.length}話を削除しますか？`, [{ html:'<span style="color:var(--danger);font-weight:700">削除する</span><small style="color:var(--sub)">（↶ で戻せます）</small>', fn:() => { rec(); trashChap(w, c); touch(w); save(); rerender(); toast(`「${c.title}」を削除しました`, true); } }]); } },
     ], null, null, '閉じる', off);
   });
   // 話の並べ替え（章をまたいでもOK）
@@ -2093,7 +2148,7 @@ function bindEpRows(w, pane, rerender){
     const x = findEp(w, b.dataset.etag); tagSheet(w, x.e, () => { touch(w); save(); rerender(); });
   });
   pane.querySelectorAll('[data-dele]').forEach(b => twoTap(b, () => {
-    const x = findEp(w, b.dataset.dele); rec(); x.c.episodes = x.c.episodes.filter(e => e !== x.e); touch(w); save(); rerender();
+    const x = findEp(w, b.dataset.dele); rec(); trashEp(w, x.e); touch(w); save(); rerender();
   }));
 }
 
@@ -2545,7 +2600,7 @@ function paneIdeas(w, pane){
   const qf = pane.querySelector('#qFilt'); if (qf) qf.onclick = () => liveDone(tagFilterSheet(w, rerender, [{ head:'使ったネタ' }, usedItem], 'ideas'), '#icnt');
   bindQon(pane, id => { if (id === '@used') hideUsed = false; else { const s2 = selTags(w, 'ideas'); s2.splice(s2.indexOf(id), 1); } rerender(); }, () => { filters[fkey(w, 'ideas')] = []; hideUsed = false; rerender(); }, w, rerender, 'ideas');
   pane.querySelectorAll('[data-i]').forEach(b => b.onclick = () => go(`#/i/${w.id}/${b.dataset.i}`));
-  pane.querySelectorAll('[data-deli]').forEach(b => twoTap(b, () => { rec(); w.ideas = w.ideas.filter(i => i.id !== b.dataset.deli); touch(w); save(); rerender(); }));
+  pane.querySelectorAll('[data-deli]').forEach(b => twoTap(b, () => { rec(); const it = w.ideas.find(i => i.id === b.dataset.deli); if (it) trashIdea(w, it); touch(w); save(); rerender(); }));
   const iq = document.getElementById('iq');
   if (iq){
     const filt = () => { const k = kanaN((ideaQ[w.id] || '').trim()); let n = 0;
@@ -2655,6 +2710,44 @@ function proofSheet(body){
     xs.length ? '押すとその場所が選ばれます。直すかどうかは自分で決めてください（自動では直しません）。字下げ・かっこ・…と―の数・！？・半角の空白を見ます。' : '気になる所はありませんでした（字下げ・かっこ・…と―の数・！？・半角の空白を見ました）。', null, '閉じる');
 }
 
+/* v51：部品「本文をコピー」（出来事テスト #12：なろう・カクヨムに1話ずつ貼る。ルビ｜《》・傍点《《》》はそのまま＝カクヨムの書き方） */
+async function epCopy(w, ep){ flushSave(); const ok = await copyText(ep.body); toast(ok ? `「${ep.title}」の本文（${fmtN(count(ep.body))}字）をコピーしました` : 'コピーできませんでした（長押しで全部選んでコピーしてください）'); }
+/* v51：部品「話を分ける・つなげる」（出来事テスト #3・#4）。分ける＝カーソルの後ろを、すぐ次の新しい話へ（タグも写す）。つなげる＝次の話の本文を、この話の後ろへ（次の話はゴミ箱へ・↶ でも戻る） */
+function epSplitSheet(w, ep){
+  const b = document.getElementById('body'), pos = b ? b.selectionStart : ep.body.length, x = findEp(w, ep.id), all = allEpisodes(w), k = all.findIndex(v => v.e === ep), nx = all[k + 1];
+  const head = ep.body.slice(Math.max(0, pos - 12), pos).replace(/\n/g, '↵'), tail = ep.body.slice(pos, pos + 12).replace(/\n/g, '↵');
+  sheet(`話を分ける・つなげる：${ep.title}`, [
+    { html:`<span>✂ カーソルの所で分ける<br><small style="color:var(--sub);font-size:13px">…${esc(head)}｜${esc(tail)}…（｜より後ろが次の新しい話に）</small></span>`, fn:() => {
+      if (pos <= 0 || pos >= ep.body.length){ toast('分けたい所（本文の途中）にカーソルを置いてから選んでください'); return; }
+      flushSave(); rec(); const ne = newEpisode(`${ep.title}（続き）`);   // 番号の題（第81話）は、並びとずれて分かりにくかった ne.body = ep.body.slice(pos).replace(/^\n+/, ''); ne.tags = [...ep.tags];
+      ep.body = ep.body.slice(0, pos).replace(/\n+$/, ''); ep.updatedAt = now(); x.c.episodes.splice(x.c.episodes.indexOf(ep) + 1, 0, ne); touch(w); save();
+      go(`#/e/${w.id}/${ne.id}`); setTimeout(() => toast(`「${ne.title}」に分けました（題は上で変えられます・↶ で戻せます）`, true), 60); } },
+    nx ? { html:`<span>🔗 次の話とつなげる<br><small style="color:var(--sub);font-size:13px">「${esc(nx.e.title)}」（${fmtN(count(nx.e.body))}字）をこの話の後ろへ。次の話はゴミ箱へ</small></span>`, fn:() => {
+      flushSave(); rec(); ep.body = ep.body.replace(/\n+$/, '') + '\n\n' + nx.e.body; nx.e.tags.forEach(t => { if (!ep.tags.includes(t)) ep.tags.push(t); });
+      w.ideas.forEach(i => { if (i.epIds.includes(nx.e.id)){ i.epIds = i.epIds.filter(z => z !== nx.e.id); if (!i.epIds.includes(ep.id)) i.epIds.push(ep.id); } });
+      trashEp(w, nx.e); ep.updatedAt = now(); touch(w); save(); route(true); toast(`「${nx.e.title}」をつなげました（↶ で戻せます）`, true); } } : null,
+  ], '題・タグ・ネタのつながりも写します。', null, '閉じる');
+}
+/* v51：部品「今日の字数」（出来事テスト #10）：作品ごとに、その日の初めの字数を端末に覚え、今の字数との差を「今日 +◯」に。日ごとの記録は14日分（端末だけ・バックアップに入らない・仮） */
+const DAYC_KEY = 'kobo-daily', today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+let dayMap; try { dayMap = JSON.parse(localStorage.getItem(DAYC_KEY) || '{}'); } catch { dayMap = {}; }
+function dayRec(w){ const t = today(), m = dayMap[w.id] || (dayMap[w.id] = {}), n = workChars(w);
+  if (!m[t]){ m[t] = [n, n]; const ks = Object.keys(m).sort((a, b) => new Date(a) - new Date(b)); while (ks.length > 14) delete m[ks.shift()]; } else m[t][1] = n;
+  try { localStorage.setItem(DAYC_KEY, JSON.stringify(dayMap)); } catch {} }
+const dayPlus = w => { const m = (dayMap[w.id] || {})[today()]; if (!m){ dayRec(w); return 0; } return m[1] - m[0]; };
+/* v51：部品「作品の数字」（出来事テスト #11：公募の原稿用紙・#24：1話の長さ）。原稿用紙は 20字×20行。段落ごとに行を数える（改行・空行も1行）＝応募でよく使う数え方の目安 */
+function genkou(w){ let L = 0; allEpisodes(w).forEach(({ e }) => e.body.split('\n').forEach(p => { L += Math.max(1, Math.ceil([...p].length / 20)); })); return Math.ceil(L / 20); }
+function statSheet(w){
+  const es = allEpisodes(w).map(v => count(v.e.body)), n = es.reduce((a, b) => a + b, 0), m = dayMap[w.id] || {};
+  const days = Object.keys(m).sort((a, b) => new Date(b) - new Date(a)).slice(0, 7);
+  const row = (k, v) => ({ html:`<span style="flex:1">${k}</span><b>${v}</b>`, fn:() => {} });
+  sheet(`作品の数字：${w.title}`, [
+    row('字数（空白・改行をのぞく）', `${fmtN(n)} 字`), row('400字詰め原稿用紙', `約 ${fmtN(genkou(w))} 枚`), row('話の数', `${es.length} 話`),
+    es.length ? row('1話の字数（平均・いちばん短い〜長い）', `${fmtN(Math.round(n / es.length))}（${fmtN(Math.min(...es))}〜${fmtN(Math.max(...es))}）`) : null,
+    days.length ? { head:'書いた字数（この端末で開いた日）' } : null,
+    ...days.map(d => row(d.replace(/^\d+-/, '').replace('-', '/'), `${m[d][1] - m[d][0] >= 0 ? '+' : ''}${fmtN(m[d][1] - m[d][0])} 字`)),
+  ], '原稿用紙の枚数は目安です（ルビの書き方の字も数えます。応募の決まりは募集の要項を見てください）。', null, '閉じる');
+}
 /* 画面「本文」 */
 function renderEpisode(wid, eid, caret){
   const w = findWork(wid); if (!w){ go('#/'); return; }
@@ -2668,7 +2761,8 @@ function renderEpisode(wid, eid, caret){
     ${fon('tate') ? `<button class="fbtn" id="tateBtn" aria-label="縦書きで見る" style="font-family:var(--serif)">縦</button>` : ''}
     <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:13px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
   const { body, ttl, del } = editorShell({ back:(editFrom && editFrom.id === ep.id && editFrom.back) || `#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
-    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除', menuExtra:[{ label:'🕘 前の版を見る・戻す（履歴）', fn:() => histSheet(w, ep) }, { label:'✓ 見直し（字下げ・かっこ・！？）', fn:() => proofSheet(document.getElementById('body')) }] });
+    bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除', menuExtra:[{ label:'🕘 前の版を見る・戻す（履歴）', fn:() => histSheet(w, ep) }, { label:'✓ 見直し（字下げ・かっこ・！？）', fn:() => proofSheet(document.getElementById('body')) },
+      { label:'📋 本文をコピー（投稿サイトに貼る）', fn:() => epCopy(w, ep) }, { label:'✂ 話を分ける・つなげる', fn:() => epSplitSheet(w, ep) }] });
   histSnap(ep);   // v42：開いたときの本文を控える
   bindSymbar(body);
   const foot = document.querySelector('.foot');
@@ -2721,7 +2815,7 @@ function renderEpisode(wid, eid, caret){
   });
   body.addEventListener('input', () => { rec('ep:' + ep.id); ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); histTick(ep); });
   ttl.addEventListener('input', () => { rec('et:' + ep.id); ep.title = ttl.value.trim() || '無題'; ep.updatedAt = now(); touch(w); saveSoon(); });
-  twoTap(del, () => { rec(); x.c.episodes = x.c.episodes.filter(e => e !== ep); touch(w); save(); go(`#/w/${wid}/body`); });
+  twoTap(del, () => { rec(); trashEp(w, ep); touch(w); save(); go(`#/w/${wid}/body`); });
   /* v28：部品「話ごとの続きから」：話を開くと、前にその話で書いていた所（カーソルと表示位置）から（この端末に覚える） */
   const POS_KEY = 'kobo-eppos', posAll = () => { try { return JSON.parse(localStorage.getItem(POS_KEY) || '{}'); } catch { return {}; } };
   let posT = 0; const savePos = () => { clearTimeout(posT); posT = setTimeout(() => { try { const a = posAll(); a[ep.id] = [body.selectionStart, body.scrollTop, now()];
@@ -3493,7 +3587,7 @@ function renderIdea(wid, iid, caret){
   bindFoot();
   body.addEventListener('input', () => { rec('id:' + it.id); it.text = body.value; touch(w); saveSoon(); });
   setTimeout(() => openPendingFind(body, () => { it.text = body.value; touch(w); saveSoon(); }));
-  twoTap(del, () => { rec(); w.ideas = w.ideas.filter(y => y !== it); touch(w); save(); go(`#/w/${wid}/ideas`); });
+  twoTap(del, () => { rec(); trashIdea(w, it); touch(w); save(); go(`#/w/${wid}/ideas`); });
   if (caret != null) keepCaret(body, caret); else if (!it.text) body.focus();
 }
 
