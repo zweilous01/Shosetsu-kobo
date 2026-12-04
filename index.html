@@ -3686,7 +3686,7 @@ function renderTagItem(wid, id, kind){
     </div>`,
     bodyText:it.body, bodyPh:isChar ? 'メモ（自由に）：ほかの人物との関係、場面での動き、決めかねていることなど' : 'メモ（自由に）：設定の中身',
     menuExtra:isChar ? [] : [{ label:'💡 ネタ帳へ移す（場面のかけら・テーマなど）', fn:() => moveToIdeas(w, it) }],
-    foot:`<button class="fbtn" id="seeEps">${I.page}登場話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeRel">${I.rel}関係 ${relsOf(w).filter(r => r.a === id || r.b === id).length}</button>` : ''}${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
+    foot:`<button class="fbtn" id="seeEps">${I.page}登場話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeRel">${I.rel}関係 ${relsOf(w).filter(r => r.a === id || r.b === id).length}</button>` : ''}${isChar && w.tline && (w.tline.cols || []).some(c => c.char === id) ? `<button class="fbtn" id="seeTl">${I.cmp}年表 ${(w.tline.rows || []).filter(r => !blank((r.cells || {})[w.tline.cols.find(c => c.char === id).id])).length}</button>` : ''}${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
   bindSymbar(body);
   profBlock(w, it, isChar ? 'chars' : 'world', document.getElementById('prof'));
   selectAllIfNew(isChar ? ttl : body);
@@ -3717,6 +3717,12 @@ function renderTagItem(wid, id, kind){
       { keep:true, label:'＋ 話に付ける・はずす', fn:pickEps }]);
   };
   document.getElementById('seeIdeas').onclick = () => { filters[`${wid}:ideas`] = [id]; go(`#/w/${wid}/ideas`); };
+  /* v57：年表の「人物の列」を、人物の画面からも見る（つながり表：片方からしか見えないマスを作らない）。列がある人だけ */
+  const stl = document.getElementById('seeTl');
+  if (stl) stl.onclick = () => { const col = w.tline.cols.find(c => c.char === id), rows = w.tline.rows.filter(r => !blank((r.cells || {})[col.id]));
+    const openTl = () => { try { const m = JSON.parse(localStorage.getItem(SYN_KEY) || '{}'); m[wid] = 'tl'; localStorage.setItem(SYN_KEY, JSON.stringify(m)); } catch {} go(`#/w/${wid}/synopsis`); };
+    sheet(`年表での「${cName(it)}」`, [...rows.map(r => ({ html:`<span style="flex:1;text-align:left"><b>${esc(r.when || '（いつ未定）')}</b><br><span style="color:var(--sub)">${esc(r.cells[col.id].slice(0, 60))}</span></span>`, fn:openTl })),
+      { keep:true, label:'年表を開く', fn:openTl }], rows.length ? null : 'まだ何も書いていません。', null, '閉じる'); };
   /* v28：人物の画面から、この人物を 👤 で付けた世界観の項目へ（つながり表の「見えない」マス） */
   const sw = document.getElementById('seeWorld');
   /* 2回目（見直し役「流れ」）：人物の画面からも世界観の項目に付ける・はずす（片方からしか付けられなかった） */
