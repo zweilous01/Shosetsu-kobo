@@ -3134,8 +3134,36 @@ function relLayout(w, ids){
       put(id, an); }
   });
   const rest = ids.filter(id => !C[id]); const a0 = [0, relNextRow(C)]; rest.forEach(id => put(id, a0));
+  relUntangle(w, C);
   w.relPos = {}; Object.entries(C).forEach(([id, v]) => { w.relPos[id] = pxOf(...v); });
   groupsOf(w).forEach(g => { delete g.cells; });   // v48：並べ直すと、なぞった囲みの形は中の人をぴったり包む四角に戻る
+}
+/* v57：部品「線のもつれをほどく」（報告 v52 ④「線の交差を減らす並べ方」OK・2026-12-05）。並べ直したあと、2人の場所の入れかえ・空いたマスへの移動を試し、
+   ①線どうしの交差 ②線がほかの人の丸の近くを通る ③線の長さ が減るものだけ残す（囲みの決まり relOk は守る・図の大きさは変えない）。グラフを描くアプリの「交差を減らす」並べ方（Graphviz・yEd）を、格子の上で小さくまねた */
+function relUntangle(w, C){
+  const ids = Object.keys(C); if (ids.length < 4) return;
+  const E = relsOf(w).filter(r => C[r.a] && C[r.b] && r.a !== r.b);
+  if (E.length < 2) return;
+  const P = id => [C[id][0] * RG, C[id][1] * RGY];
+  const cross = (p1, p2, p3, p4) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const d1 = d(p3, p4, p1), d2 = d(p3, p4, p2), d3 = d(p1, p2, p3), d4 = d(p1, p2, p4); return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0)) && d1 && d2 && d3 && d4; };
+  const near = (a, b, q) => { const vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / L));
+    return Math.hypot(a[0] + t * vx - q[0], a[1] + t * vy - q[1]) < 46; };
+  const cost = () => { const S = E.map(r => [P(r.a), P(r.b), r]); let x = 0, nr = 0, len = 0;
+    for (let i = 0; i < S.length; i++){ len += Math.hypot(S[i][0][0] - S[i][1][0], S[i][0][1] - S[i][1][1]);
+      for (let j = i + 1; j < S.length; j++){ const a = S[i][2], b = S[j][2]; if (a.a === b.a || a.a === b.b || a.b === b.a || a.b === b.b) continue; if (cross(S[i][0], S[i][1], S[j][0], S[j][1])) x++; }
+      for (const id of ids) if (id !== S[i][2].a && id !== S[i][2].b && near(S[i][0], S[i][1], P(id))) nr++; }
+    return x * 1000 + nr * 600 + len; };
+  const maxR = Math.max(...ids.map(id => C[id][1])), maxCc = Math.max(RCOLS - 1, ...ids.map(id => C[id][0]));
+  const free = () => { const used = new Set(ids.map(id => C[id].join(','))), out = []; for (let c = 0; c <= maxCc; c++) for (let r = 0; r <= maxR; r++) if (!used.has(c + ',' + r)) out.push([c, r]); return out; };
+  let best = cost(), t0 = Date.now();
+  for (let pass = 0; pass < 4 && Date.now() - t0 < 600; pass++){ let better = false;
+    for (let i = 0; i < ids.length; i++){
+      for (let j = i + 1; j < ids.length; j++){ const a = ids[i], b = ids[j], ca = C[a], cb = C[b];
+        C[a] = cb; C[b] = ca; if (relOk(w, C)){ const v = cost(); if (v < best - 0.5){ best = v; better = true; continue; } } C[a] = ca; C[b] = cb; }
+      for (const f of free()){ const a = ids[i], ca = C[a]; C[a] = f; if (relOk(w, C)){ const v = cost(); if (v < best - 0.5){ best = v; better = true; continue; } } C[a] = ca; }
+    }
+    if (!better) break; }
 }
 /* 囲みの出し入れのあと：決まりが守れなくなったら、その人だけ近くの空いた所へ。それでもだめなら全部並べ直す */
 function relFix(w, id){
