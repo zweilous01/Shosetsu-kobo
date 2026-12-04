@@ -349,12 +349,12 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .rrow .rp{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rrow .rp:last-child{justify-content:flex-end}.rrow .rp>span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rrow .rm{flex:none;display:flex;flex-direction:column;align-items:center;color:var(--c);min-width:84px}.rrow .rm b{font-size:15px;background:var(--c);color:var(--paper);padding:0 10px;border-radius:12px;line-height:24px}#rrows{padding-bottom:96px}.rrow .rm i{font-style:normal;font-size:13px;letter-spacing:-1px}
 .phead{display:flex;align-items:center;gap:8px;padding:4px 16px 8px}.phead .grow{flex:1}
-.psec{margin:0 12px 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
-.psh{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;min-height:48px;border-bottom:1px solid var(--line)}.psh .grow{flex:1}
-.pfold{width:36px;height:40px;font-size:14px;color:var(--sub)}.psn{font-size:18px;font-family:var(--serif);padding:6px 4px}.pcn{font-size:13px;color:var(--sub)}
-.padd{width:44px;height:40px;font-size:22px;color:var(--accent)}
-.pcards{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:20px}
-.pcard{display:block;width:100%;background:var(--bg,var(--paper));border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.7;white-space:pre-wrap;color:var(--ink);text-align:left;font-family:inherit;outline:none;resize:none;box-sizing:border-box}
+.psec{margin:0 12px 2px}
+/* v53：段の見出しは細い1行（ジヘッドさん「起承転結の字がデカすぎる割に情報量が少ない」） */.psh{display:flex;align-items:center;gap:4px;min-height:40px;border-bottom:1px solid var(--line)}.psh .grow{flex:1}
+.pfold{width:28px;height:40px;font-size:13px;color:var(--sub)}.psn{font-size:15px;font-weight:700;color:var(--accent);padding:8px 4px;min-height:40px}.pcn{font-size:13px;color:var(--sub)}
+.padd{width:44px;height:40px;font-size:20px;color:var(--accent)}
+.pcards{display:flex;flex-direction:column;gap:6px;padding:6px 0 8px;min-height:8px}
+.pcard{display:block;width:100%;background:var(--bg,var(--paper));border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6;white-space:pre-wrap;color:var(--ink);text-align:left;font-family:inherit;outline:none;resize:none;box-sizing:border-box}
 textarea.pedit{min-height:64px;overflow:hidden}
 .tlwrap{overflow-x:auto;padding:0 0 8px;overscroll-behavior-x:contain}
 table.tl{border-collapse:separate;border-spacing:0;font-size:14px;margin:0 0 0 0}
@@ -1197,7 +1197,7 @@ function helpSheet(){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v44）</h3><div class="help">
     <b>相関図（人物タブの下の「相関図」）</b><br>丸は指でつかんで動かす・押すとその人の窓。線の真ん中の名前を押すと 名前・向き・色・消す。⋮ で 人物を置く・外す・並べ直す・色の見本<br><br>
-    <b>プロット・年表（あらすじタブの上）</b><br>カードは長押しでつかんで動かす（書いているときは下の「⇅ ほかの段へ移す」でも）。年表の列の名前を押すと 名前・左右・消す、行の ⋮ で 上下・消す<br><br>
+    <b>プロット・年表（あらすじタブの上）</b><br>上の「プロットの名前 ▾」で、プロットを選ぶ・足す・段の型（起承転結など）・名前・消すを1つの窓から。カードは長押しでつかんで動かす（書いているときは下の「⇅ ほかの段へ移す」でも）。年表の列の名前を押すと 名前・左右・消す、行の ⋮ で 上下・消す<br><br>
     <b>話の右上の ⋮</b><br>🕘 前の版を見る・戻す／✓ 見直し（字下げ・かっこ・！？）<br><br>
     <b>本文の画面の下</b><br>
     ・記号の帯：「」『』（）……―― などを1回で入れます。文字を選んでから「」を押すと、選んだ文字を囲みます<br>
@@ -2189,8 +2189,9 @@ function plotView(w, box){
   const P = plotsOf(w); let p = P.find(x => x.id === curPlot[w.id]) || P[0]; curPlot[w.id] = p.id;
   const re = () => plotView(w, box);
   const nCards = p.secs.reduce((n, s) => n + s.cards.length, 0);
-  box.innerHTML = `<div class="phead"><button class="pill" id="pSel" style="max-width:60%"><small style="color:var(--sub)">プロット：</small><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}</span> ▾</button><span class="grow"></span><button class="pill" id="pType">${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0] : '自由'} ▾</button></div>
-    <div class="phint">＋で足す・押して書く・長押しで動かす</div>
+  /* v53：プロットの選び・型・名前・消すを、1つの ▾ に全部（ジヘッドさん「切り替えがやりづらい・▼で候補全出し・ボタンを減らして」2026-12-05）。上の説明の1行もなくした（カードが無いときだけ出す） */
+  box.innerHTML = `<div class="phead"><button class="pill" id="pSel" style="max-width:100%;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}<small style="color:var(--sub)">・${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0].replace(/（.*$/, '') : '自由'}${P.length > 1 ? `（${P.indexOf(p) + 1}/${P.length}）` : ''}</small></span> ▾</button></div>
+    ${nCards ? '' : '<div class="phint">＋で場面のカードを足す・押して書く・長押しで動かす</div>'}
     <div id="psecs">${p.secs.map(s => { const fold = !foldOpen(w, 'plot', s.id);
       return `<section class="psec" data-sid="${s.id}"><div class="psh"><button class="pfold" data-fold="${s.id}">${fold ? '▸' : '▾'}</button><b class="psn" data-ren="${s.id}">${esc(s.name)}</b><span class="pcn">${s.cards.length || ''}</span><span class="grow"></span>${s.cards.length ? `<button class="padd" data-add="${s.id}" aria-label="${esc(s.name)}にカードを足す">＋</button>` : ''}</div>
         <div class="pcards" data-sid="${s.id}" ${fold ? 'hidden' : ''}>${s.cards.map(c => `<div class="pcard" data-id="${c.id}">${esc(c.text) || '<span style="color:var(--sub)">（空）</span>'}</div>`).join('')}${s.cards.length ? '' : `<button class="pempty" data-add="${s.id}">＋ カードを足す</button>`}</div></section>`; }).join('')}</div>
@@ -2228,17 +2229,19 @@ function plotView(w, box){
     const all = new Map(p.secs.flatMap(s => s.cards).map(c => [c.id, c]));
     box.querySelectorAll('.pcards').forEach(el => { const s = p.secs.find(x => x.id === el.dataset.sid); s.cards = idsIn(el, '.pcard').map(id => all.get(id)).filter(Boolean); });
     touch(w); save(); re(); } });
-  box.querySelector('#pSel').onclick = () => sheet('プロット', [
+  const setType = k => { if (p.type === k) return; rec(); const cards = p.secs.map(s => s.cards), names = PLOT_TYPES[k][1];
+    p.secs = names.map((n, i) => ({ id:(p.secs[i] && p.secs[i].id) || uid(), name:n, cards:cards[i] || [] }));
+    cards.slice(names.length).forEach(cs => p.secs[p.secs.length - 1].cards.push(...cs)); p.type = k; touch(w); save(); re(); toast('型を変えました（カードはそのまま）', true); };
+  box.querySelector('#pSel').onclick = () => sheet(`プロット「${p.title}」`, [
+    { head:'プロットを選ぶ' },
     ...P.map(x => ({ radio:true, get:() => ({ label:`${x.title}（${x.secs.reduce((n, s) => n + s.cards.length, 0)}）`, on:x === p }), fn:() => { curPlot[w.id] = x.id; re(); } })),
-    { keep:true, label:'＋ 新しいプロット（例：第1章・裏の流れ）', fn:() => { const t = (prompt('プロットの名前', `プロット${P.length + 1}`) || '').trim(); if (!t) return; rec(); const n = newPlot(t.slice(0, 30), 'kishou'); P.push(n); curPlot[w.id] = n.id; touch(w); save(); re(); } },
-    { keep:true, label:'このプロットの名前を変える', fn:() => { const t = (prompt('プロットの名前', p.title) || '').trim(); if (t){ rec(); p.title = t.slice(0, 30); touch(w); save(); re(); } } },
+    { keep:true, label:'＋ 新しいプロット（例：第1章・裏の流れ）', fn:() => { const t = (prompt('プロットの名前', `プロット${P.length + 1}`) || '').trim(); if (!t) return; rec(); const n = newPlot(t.slice(0, 30), p.type in PLOT_TYPES ? p.type : 'kishou'); P.push(n); curPlot[w.id] = n.id; touch(w); save(); re(); } },
+    { head:'段の型（変えてもカードは消えません）' },
+    ...Object.entries(PLOT_TYPES).map(([k, [nm, secs]]) => ({ radio:true, get:() => ({ label:`${nm.replace(/（.*$/, '')}（${k === 'free' ? '段を自分で足す' : secs.map(x => x.replace(/（.*）/, '')).join('・')}）`, on:p.type === k }), fn:() => setType(k) })),
+    { head:'このプロット' },
+    { keep:true, label:'名前を変える', fn:() => { const t = (prompt('プロットの名前', p.title) || '').trim(); if (t){ rec(); p.title = t.slice(0, 30); touch(w); save(); re(); } } },
     P.length > 1 ? { keep:true, label:'🗑 このプロットを消す', fn:() => { rec(); w.plots = P.filter(x => x !== p); curPlot[w.id] = w.plots[0].id; touch(w); save(); re(); toast('プロットを消しました', true); } } : null,
   ], null, null, '閉じる');
-  box.querySelector('#pType').onclick = () => sheet('段の型', Object.entries(PLOT_TYPES).map(([k, [nm, secs]]) => ({ radio:true, get:() => ({ label:`${nm}（${secs.join('・')}）`, on:p.type === k }), fn:() => {
-    if (p.type === k) return; rec(); const cards = p.secs.map(s => s.cards), names = secs;
-    p.secs = names.map((n, i) => ({ id:(p.secs[i] && p.secs[i].id) || uid(), name:n, cards:cards[i] || [] }));
-    cards.slice(names.length).forEach(cs => p.secs[p.secs.length - 1].cards.push(...cs)); p.type = k; touch(w); save(); re(); toast('型を変えました', true); } })),
-    '型を変えても、カードは消えません（段が減るときは、最後の段へ入ります）。', null, '閉じる');
 }
 
 /* --- 年表 --- */
