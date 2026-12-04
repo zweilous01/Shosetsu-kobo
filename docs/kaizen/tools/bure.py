@@ -115,10 +115,13 @@ async def main():
       await pg.screenshot(path=f'/tmp/bure_world_{theme}.png', full_page=True)
       await wide_test(pg, '世界観_'+theme); await rows_test(pg, f'世界観の行({theme})', '#xlist .row'); await color_test(pg, f'世界観の人物の印({theme})', '#xlist .m .dot')
       await collect(pg, '世界観の一覧', theme)
-      await target_test(pg, f'移動_世界観_{theme}', '#xlist .row[data-id="x4"]', lambda: pg.click('[data-mv="x4"]'), size=False)
-      await target_test(pg, f'移動_世界観の下の行_{theme}', '#xlist .row[data-id="x7"]', lambda: pg.click('[data-mv="x7"]'), size=False)
+      async def mv_sel(xid):   # v50：行の「移動」ボタンをなくした → 選ぶ → その行 → 下の「移動」
+        await pg.evaluate('typeof endBulk==="function"&&endBulk()'); await pg.wait_for_timeout(100); await pg.click('#lbSel'); await pg.wait_for_timeout(150); await pg.click(f'#xlist .row[data-id="{xid}"]'); await pg.click('#bmv')
+      await target_test(pg, f'移動_世界観_{theme}', '#xlist .row[data-id="x4"]', lambda: mv_sel('x4'), size=False)
+      await target_test(pg, f'移動_世界観の下の行_{theme}', '#xlist .row[data-id="x7"]', lambda: mv_sel('x7'), size=False)
       # 2026-12-02 v35：行の 👤🏷 をやめ、下の帯へ。窓は「選ぶ」→ 人物／分類（まとめて）と、項目の画面から
       async def bulk_open(btn):
+        await pg.evaluate('typeof endBulk==="function"&&endBulk()'); await pg.wait_for_timeout(100)
         await pg.click('#lbSel'); await pg.wait_for_timeout(200)
         await pg.locator('#xlist .row[data-id="x1"]').click(); await pg.locator('#xlist .row[data-id="x2"]').click(); await pg.click(btn)
       await sheet_test(pg, f'人物タグ_{theme}', lambda: bulk_open('#bppl'))
