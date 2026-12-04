@@ -2237,7 +2237,7 @@ function plotView(w, box){
   const re = () => plotView(w, box);
   const nCards = p.secs.reduce((n, s) => n + s.cards.length, 0);
   /* v53：プロットの選び・型・名前・消すを、1つの ▾ に全部（ジヘッドさん「切り替えがやりづらい・▼で候補全出し・ボタンを減らして」2026-12-05）。上の説明の1行もなくした（カードが無いときだけ出す） */
-  box.innerHTML = `<div class="phead"><button class="pill" id="pSel" style="max-width:100%;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}<small style="color:var(--sub)">・${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0].replace(/（.*$/, '') : '自由'}${P.length > 1 ? `（${P.indexOf(p) + 1}/${P.length}）` : ''}</small></span> ▾</button></div>
+  box.innerHTML = `<div class="phead"><button class="pill" id="pSel" style="max-width:100%;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}<small style="color:var(--sub);font-size:13px">・${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0].replace(/（.*$/, '') : '自由'}${P.length > 1 ? `（${P.indexOf(p) + 1}/${P.length}）` : ''}</small></span> ▾</button></div>
     ${nCards ? '' : '<div class="phint">＋で場面のカードを足す・押して書く・長押しで動かす</div>'}
     <div id="psecs">${p.secs.map(s => { const fold = !foldOpen(w, 'plot', s.id);
       return `<section class="psec" data-sid="${s.id}"><div class="psh"><button class="pfold" data-fold="${s.id}">${fold ? '▸' : '▾'}</button><b class="psn" data-ren="${s.id}">${esc(s.name)}</b><span class="pcn">${s.cards.length || ''}</span><span class="grow"></span>${s.cards.length ? `<button class="padd" data-add="${s.id}" aria-label="${esc(s.name)}にカードを足す">＋</button>` : ''}</div>
@@ -3172,7 +3172,7 @@ function renderCmp(wid){
       const d = allNum ? n(a) - n(b) : String(val(a)).localeCompare(String(val(b)), 'ja'); return srt.dir === 'up' ? d : -d; }); }
   const max = {}; keys.forEach(k => { const ns = rows.map(c => cmpNum(cmpGet(c, k))).filter(x => x != null && x > 0), filled = rows.filter(c => !blank(cmpGet(c, k))).length;
     if (ns.length >= 2 && ns.length === filled) max[k] = Math.max(...ns); });
-  const label = `${keys.length ? keys.join('・') : '欄を選ぶ'}${srt && keys.includes(srt.k) ? `<small style="color:var(--sub)">・${esc(srt.k)}の${srt.dir === 'up' ? '小さい' : '大きい'}順</small>` : ''}${fld ? `<small style="color:var(--sub)">・${esc(fld === '-' ? 'フォルダなし' : fld)}</small>` : ''}`;
+  const label = `${keys.length ? keys.join('・') : '欄を選ぶ'}${srt && keys.includes(srt.k) ? `<small style="color:var(--sub);font-size:13px">・${esc(srt.k)}の${srt.dir === 'up' ? '小さい' : '大きい'}順</small>` : ''}${fld ? `<small style="color:var(--sub);font-size:13px">・${esc(fld === '-' ? 'フォルダなし' : fld)}</small>` : ''}`;
   $app.innerHTML = `
     <div class="top"><header class="bar">
       <button class="ibtn" id="back" aria-label="戻る">${I.back}</button>
@@ -3871,7 +3871,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v52';
+const ROOM_VER = 'v56';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -3881,6 +3881,12 @@ async function addCheckRoom(){
     w.characters.push({ id:uid(), name:n, role:'確かめ用の人物', color:'', body:'確かめ用の人物です。', prof:[] }));
   w.characters[0].prof = [['年齢', '17'], ['性別', '男'], ['身長', '168'], ['性格', 'まっすぐで、困っている人を放っておけない。']];
   w.characters.slice(0, 5).forEach((c, k) => { c.folder = k < 3 ? '主人公陣営' : '敵対陣営'; });
+  /* v54：くらべ表の確かめ用（身長・年齢） */
+  [['172cm', '16'], ['158cm', '16'], ['181センチ', '19'], ['232cm', '???'], ['165', '24'], ['', '45']].forEach(([h, y], k) => { const P = w.characters[k + 1].prof; if (h) P.push(['身長', h]); P.push(['年齢', y]); });
+  /* v53：プロット（起承転結・カード）とプロットをもう1つ。v55：年表に人物の列 */
+  w.plots = [newPlot('第1章プロット', 'kishou'), newPlot('全体プロット', 'sanmaku')];
+  ['召喚', '目標の確定', '恐怖との戦い', '冒険の始まり'].forEach((t, k) => w.plots[0].secs[k].cards.push({ id:uid(), text:t }));
+  w.tline = { cols:[{ id:uid(), name:'ストーリー' }], rows:[{ id:uid(), when:'1年 春・召喚の場面', cells:{} }, { id:uid(), when:'1年 夏・森で迷う', cells:{} }] };
   const C = w.characters; w.rels = [{ id:uid(), a:C[0].id, b:C[1].id, label:'幼なじみ', dir:'both', color:relAuto('幼なじみ') },
     { id:uid(), a:C[2].id, b:C[1].id, label:'片思い', dir:'one', color:relAuto('片思い') }, { id:uid(), a:C[0].id, b:C[3].id, label:'ライバル', dir:'both', color:'' },
     { id:uid(), a:C[6].id, b:C[0].id, label:'親子', dir:'both', color:relAuto('親子') },
@@ -3901,40 +3907,27 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑦・10分。v49〜v52 をまとめて）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑤・10分。v53〜v56 をまとめて）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
-ここは確かめ用です。名前の置きかえは、ここで試してから本物の作品でどうぞ（置きかえる前に控えを自動で取ります）。
+① プロットの切り替え（v53）
+　あらすじタブ → 上の「プロット」。上の「第1章プロット・起承転結 ▾」を1回押すと、プロットを選ぶ・新しいプロット・段の型（起承転結・序破急…）・名前・消すが1つの窓に全部出ます。
+　段の見出し（起・承・転・結）は細い1行になり、前より多くのカードが1画面に入ります。
 
-① 名前を作品全体で置きかえる（v49）
-　この作品の画面の右上 🔍 → 上の「置きかえる」。上に「アルス」、下に「アレン」と入れる。
-　当たった所が「本文・人物・相関図…」と場所ごとに並びます。場所を押すと1か所ずつ ☑ を外せます。
-　下の「☑の◯か所を…」を2回押す。↶ 1回で全部戻ります。作品一覧の ⋮ →「控えに戻す」でも戻せます。
-　話の中の 🔍 の下にも「作品全体で置きかえる →」があります。
+② 人物をくらべる（v54）
+　人物タブ → 下の帯「くらべる」。人物が縦に、身長が横に並びます（数は棒の長さでも）。
+　「身長」の文字を押す → 大きい順 → 小さい順 → もとの順。マスを押すとその場で書けます（人物のプロフィールに入ります・↶で戻る）。
+　上の「身長 ▾」→ 年齢にも ✓ を付けると、横に年齢が並びます。名前を押すとその人物を開きます。
 
-② 相関図の線の模様（v50）
-　人物タブ → 下の「相関図」。家族（親子・兄弟）は二重線、ライバルは破線、元恋人は点線になりました。
-　右上 ⋮ →「線の見方（模様と色）」で見本が出ます。新しく「片思い」「憧れ」を作ると、初めから → になります。
-　札は紙の色のふちで、線や囲みの線が札の下で途切れて見えます。
+③ 場面ごとに「誰が何をするか」（v55）
+　あらすじタブ → 上の「年表」→ 下の「＋ 列を足す」→ 上の「人物の列」でアルス・ベルナ・カイルに ✓ →「完了」。
+　右に3人の列が足されます。「召喚の場面」の行に、それぞれ何をするかを書いてみてください。列の名前を押すと、その人物を開けます。
 
-③ 一覧の行の「移動」ボタンをなくした（v50）
-　人物・世界観の一覧の行の左の「移動」が無くなりました。動かすのは「選ぶ」→ 行を押す → 下の「移動」か、長押しして動かす。
-　1件だけ選んだときは、窓の題に名前が出て、今のフォルダに ● が付きます。
+④ 作品の複製（v56）
+　この作品の画面の右上 ⋮ →「📑 この作品を複製」。「確認部屋…（複製）」ができます（もとはそのまま）。↶ で取り消せます。
 
-④ ゴミ箱（v51）
-　ネタ帳で「選ぶ」→ ネタを1つ → 削除（2回）。作品の画面の右上 ⋮ →「🗑 ゴミ箱」→ 押す →「もとの場所へもどす」。
-　30日のあいだ、アプリを閉じても残ります。人物をもどすと、話のタグや相関図の関係も付け直します。
-
-⑤ 話の ⋮（v51・v52）
-　この話の ⋮ →「📋 本文をコピー」（投稿サイトに貼る用）。
-　⋮ →「✂ 分ける・つなげる・没にする」：カーソルの所で分ける／次の話とつなげる／選んだ文をネタ帳へ（没）。どれも ↶ で戻せます。
-
-⑥ 作品の数字（v51）
-　本文タブの「合計…字 ▾」を押す → 400字詰め原稿用紙の枚数（目安）・1話の字数・日ごとに書いた字数。今日書いた分は「今日+◯」で出ます。
-
-⑦ プロフィールの欄（v52）
-　人物タブ → アルス →「＋ 欄を足す」。札を1回押す＝全員に出る欄（「全員」）、2回＝この人だけ（点線の「この人だけ」）、3回＝しまう。
-　「＋ 新しい欄の名前を作る」で作った欄は、ほかの人物を開いても出ます。
+⑤ ほかの作品へ人物を写す（v56・続編・番外編用）
+　人物タブ → 下の「選ぶ」→ 2人に ✓ → 下の「移動」→ 窓のいちばん下「ほかの作品へ写す」→ 作品を選ぶ。もとの人物は残ります。世界観も同じ形です。
 
 この作品は確かめ用です。作品一覧の ⋮ →「作品を選んで削除」で消してかまいません（ゴミ箱に入ります）。
 
