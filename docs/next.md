@@ -2,7 +2,7 @@
 
 ## いまの状態（2026-12-03 昼）
 - 公開アドレス：https://zweilous01.github.io/Shosetsu-kobo/ （Androidスマホのホーム画面に追加して使用中）
-- 最新：v58（オフライン控えの番号 kobo-v87・確認部屋 v58）。改良は「まね改良ループ」で（.claude/skills/kaizen-loop/SKILL.md）
+- 最新：v58.1（オフライン控えの番号 kobo-v88・確認部屋 v58.1）。改良は「まね改良ループ」で（.claude/skills/kaizen-loop/SKILL.md）
 
 ## できている機能
 - 作品一覧 → 作品（タブ：本文／あらすじ／人物／世界観／ネタ帳）→ 各書く画面
@@ -42,7 +42,7 @@
 - 報告 docs/kaizen/report-2026-12-05-2.md の確認事項①〜⑤の返事を反映
 - 相関図の人が多い形：残り30（長い線が札をまたぐ）
 - 保存の形（v58）：人物・世界観の項目に short（短縮名。無ければ頭の名前の4文字まで・データには入れない）。くらべ表の見え方は localStorage 'kobo-cmp'（人物＝作品id・世界観＝作品id:world、pick＝選んだid／null＝全部）。窓の見出しのたたみは 'kobo-sfold'
-- 共通部品（v58）：sheetFolds（窓の見出しをたたむ）・dropSheet（上の方のボタンから開く窓はすぐ下に）・ladderBuild（起動してすぐの ◁）・settingsSheet（⚙️）
+- 共通部品（v58）：sheetFolds（窓の見出しをたたむ）・dropSheet（v58.1：▾ から開く窓はページの中のすぐ下に差しこむ。inl・inlPlace・描き直しで付け直す）・ladderBuild（起動してすぐの ◁）・settingsSheet（⚙️）
 
 ### 前の次回やること（2026-12-05 朝 v57.1 のあと〜・済 v58 で一部）
 - 報告 docs/kaizen/report-2026-12-05.md の確認事項①〜⑥の返事を反映
