@@ -482,7 +482,8 @@ body.selecting .fab{display:none!important}
 /* 下の帯のボタンは決まった場所（「選ぶ」はいつも左はし・2つ目は「フォルダ」／「章を足す」）。タブを替えても同じ所に同じ物 */
 .lbar{justify-content:flex-start}.lbar button{flex:0 0 25%}
 .qmode{flex:none;font-size:13px;color:var(--accent);font-weight:600;border:1px dashed var(--accent);border-radius:14px;height:30px;padding:0 10px;margin-right:2px;white-space:nowrap}
-.chap-head .fadd{width:42px;height:40px;color:var(--accent)}.chap-head .cmenu{color:var(--sub);margin-right:-2px}
+.chap-head .fadd{width:44px;height:auto;color:var(--accent)}
+.chap-head.fhw{padding:0}.chap-head .fhd{font-family:var(--serif);font-size:15px}.chap-head .fhd b{font-weight:600}.chap.cl .chap-head .fhd b{color:var(--sub)}
 .act.lb small{font-size:13px!important;white-space:nowrap}.act.lb{width:auto;min-width:44px;padding:0 6px}
 .sheet.chipmode .note{padding-left:10px;padding-right:10px}
 body.selecting .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}   /* 選ぶ間のお知らせは上に（行を隠していた・使う人役2人） */
@@ -513,6 +514,7 @@ const I = {
   person:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   tag:'<svg class="i" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
   x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  copy:'<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
   dl:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
   page:'<svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>',
   idea:'<svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
@@ -567,11 +569,12 @@ const COLORS = ['#8a3b2e','#c0763a','#b59a2a','#4f7d3a','#2f7a78','#3a5f9a','#6b
 function emptyData(){ return { app:'shosetsu-kobo', version:4, works:[], lastBackupAt:null }; }
 /* v56：出来事テスト #23「作品を複製して別ルートを書く」（ジヘッドさん「ほしい」2026-12-05 報告⑤）。作品の ⋮ から。
    中身を全部写した新しい作品を作る（題に「（複製）」）。章・話は新しい番号にして、ネタの「結びつけた話」も付け直す。人物・世界観の番号はそのまま（作品の中だけで使う番号なので、ほかの作品とぶつからない）。前の版（話の履歴）とゴミ箱は写さない */
-function dupWork(w){
+function dupWork(w, stay){
   const n = JSON.parse(JSON.stringify(w)), map = {};
   n.id = uid(); n.title = `${w.title}（複製）`.slice(0, 60); n.createdAt = n.updatedAt = now();
   n.chapters.forEach(c => { c.id = uid(); c.episodes.forEach(e => { const o = e.id; e.id = uid(); map[o] = e.id; }); });
   (n.ideas || []).forEach(i => { i.epIds = (i.epIds || []).map(id => map[id]).filter(Boolean); });
+  if (stay){ data.works.push(n); return n; }
   rec(); data.works.push(n); save(); go(`#/w/${n.id}`); toast(`「${n.title}」を作りました（もとの作品はそのまま）`, true);
 }
 /* v56：出来事テスト #22「別の作品へ人物・世界観を持って行く（続編・番外編）」。一覧の「選ぶ」→「移動」の窓の下に「ほかの作品へ写す」。もとは残る（写す）。
@@ -1388,7 +1391,7 @@ function helpSheet(){
     <br><b>まとめて消す</b>：一覧の下の「選ぶ」→ チェック →「削除」を2回（作品は作品一覧の ⋮ →「作品を選んで削除」）。↶ 1回か、お知らせの「元に戻す」で全部戻ります<br>
     ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える／この話のいちばん最後・最初へ<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
-    ・作品一覧の「書き出す」：テキスト・Word・PDF（横書き／縦書き）で書き出す（Word・PDFは試し中）<br>
+    ・作品一覧の下の「選ぶ」→ 作品を押す →「書き出す」：テキスト・Word・PDF（横書き／縦書き）。同じ帯で 複製・削除も<br>
     ・傍点：文字を選んで押すと《《文字》》になります（カクヨムの書き方）<br>
     <br><b>作品の画面の右上</b><br>
     ・${I.find.replace('class="i"','class="i" style="display:inline;width:14px;height:14px"')} 作品の中をさがす：全部の話・人物・世界観・ネタ・あらすじから。押すとその場所へ飛びます<br>
@@ -1483,28 +1486,41 @@ function endBulk(){
   document.querySelectorAll('.row.picked').forEach(x => x.classList.remove('picked'));
   document.body.classList.remove('selecting'); bulkState = null;
 }
+/* 選んだ作品を書き出す（1つなら PDF・印刷も。いくつかなら1作品1ファイルずつ） */
+function exportWorks(ws, after){
+  const one = ws.length === 1, each = f => () => { ws.forEach(f); after && after(); };
+  sheet(one ? `「${ws[0].title}」を書き出す` : `${ws.length}作品を書き出す（1作品1ファイル）`, [
+    { label:'テキスト（.txt）', fn:each(exportText) },
+    { label:'Word（.docx・横書き）', fn:each(exportDocx) },
+    ...(one ? [{ label:'PDF・印刷（横書き）', fn:() => { after && after(); printWork(ws[0], false); } }, { label:'PDF・印刷（縦書き）', fn:() => { after && after(); printWork(ws[0], true); } }] : []),
+  ], one ? 'PDFは、開いた画面の「印刷・PDFにする」から、スマホの印刷の画面で「PDFとして保存」を選びます（試し中）。' : 'PDF・印刷は1作品ずつです。', null, '閉じる');
+}
 function bulkSelect(root){
   endBulk();
   const q = BULK_KEYS.map(k => `[data-${k}]`).join(',');
   const rows = [...root.querySelectorAll('.row')].filter(r => r.querySelector(q) && r.offsetParent !== null);   // たたんだフォルダの中は選ばない（見えない物を消さない）
   if (!rows.length){ toast('選べるものがありません'); return; }
-  const fk = rows[0].querySelector('[data-delch]') ? 'chars' : rows[0].querySelector('[data-delx]') ? 'world' : rows[0].querySelector('[data-deli]') ? 'ideas' : rows[0].querySelector('[data-dele]') ? 'body' : null;
+  const fk = rows[0].querySelector('[data-delch]') ? 'chars' : rows[0].querySelector('[data-delx]') ? 'world' : rows[0].querySelector('[data-deli]') ? 'ideas' : rows[0].querySelector('[data-dele]') ? 'body' : rows[0].querySelector('[data-delw]') ? 'works' : null;
   const picked = new Map(); // row → [kind, id]
   rows.forEach(r => { const c = document.createElement('span'); c.className = 'chk bchk'; c.textContent = '✓'; r.prepend(c); });
   const bar = document.createElement('div'); bar.className = 'bulkbar';
   if (fk){ bar.classList.add('ibar');
-    bar.innerHTML = `<button id="ball"><b id="bn">0件</b><small>すべて</small></button>${lbtn('bmv', fk === 'body' ? I.chap : I.folder, fk === 'body' ? '章へ移動' : '移動')}${fk === 'world' ? lbtn('bppl', I.person, '人物') + lbtn('bcat', I.tag, '分類') : ''}${fk === 'ideas' || fk === 'body' ? lbtn('btg', I.tag, 'タグ') : ''}<button id="bdel" class="pri">${I.trash}<small>削除</small></button>${lbtn('bend', I.x, 'やめる')}`; }
+    bar.innerHTML = fk === 'works' ? `<button id="ball"><b id="bn">0件</b><small>すべて</small></button>${lbtn('bexp', I.dl, '書き出す')}${lbtn('bdup', I.copy, '複製')}<button id="bdel" class="pri">${I.trash}<small>削除</small></button>${lbtn('bend', I.x, 'やめる')}`
+      : `<button id="ball"><b id="bn">0件</b><small>すべて</small></button>${lbtn('bmv', fk === 'body' ? I.chap : I.folder, fk === 'body' ? '章へ移動' : '移動')}${fk === 'world' ? lbtn('bppl', I.person, '人物') + lbtn('bcat', I.tag, '分類') : ''}${fk === 'ideas' || fk === 'body' ? lbtn('btg', I.tag, 'タグ') : ''}<button id="bdel" class="pri">${I.trash}<small>削除</small></button>${lbtn('bend', I.x, 'やめる')}`; }
   else bar.innerHTML = `<span id="bn">0件</span><button id="ball">すべて</button><button id="bdel" class="pri" disabled>削除</button><button id="bend">やめる</button>`;
   document.body.appendChild(bar); document.body.classList.add('selecting');
   const bn = bar.querySelector('#bn'), bdel = bar.querySelector('#bdel');
   const disarm = () => { bdel.classList.remove('armed'); if (fk) bdel.innerHTML = `${I.trash}<small>削除</small>`; else bdel.textContent = '削除'; };
   const bmv = bar.querySelector('#bmv');
-  const acts = [...bar.querySelectorAll('#bmv,#bppl,#bcat,#btg')];
+  const acts = [...bar.querySelectorAll('#bmv,#bppl,#bcat,#btg,#bexp,#bdup')];
   const upd = () => { bn.textContent = `${picked.size}件`; bdel.disabled = !picked.size; acts.forEach(a => a.disabled = !picked.size); disarm(); };
   /* v35：選んだ物に、まとめて 人物・分類・タグ */
   const wOf = () => findWork(location.hash.replace(/\?.*$/, '').split('/')[2]);
   const pickedItems = w => { const ids = [...picked.values()].map(v => v[1]); return (fk === 'body' ? allEpisodes(w).map(x => x.e) : w[FK[fk]]).filter(x => ids.includes(x.id)); };
   const finish = msg => { endBulk(); route(true); if (msg) toast(msg, true); };
+  const pickedWorks = () => [...picked.values()].map(v => findWork(v[1])).filter(Boolean);
+  if (bar.querySelector('#bexp')) bar.querySelector('#bexp').onclick = () => { const ws = pickedWorks(); if (ws.length) exportWorks(ws, () => endBulk()); };
+  if (bar.querySelector('#bdup')) bar.querySelector('#bdup').onclick = () => { const ws = pickedWorks(); if (!ws.length) return; rec(); ws.forEach(w => dupWork(w, true)); save(); finish(`${ws.length}作品を複製しました（もとはそのまま）`); };
   [['bppl', 'ppl'], ['bcat', 'cat'], ['btg', 'tag']].forEach(([id, mode]) => { const b = bar.querySelector('#' + id); if (b) b.onclick = () => { const w = wOf(); if (!w || !picked.size) return; const its = pickedItems(w); bulkPick(w, its, mode, () => finish(`${its.length}件を変えました`)); }; });
   /* v33：部品「まとめて移動」：選んだ物を1回でフォルダへ（1つずつ動かすのが手間、とジヘッドさん） */
   if (bmv) bmv.onclick = () => {
@@ -1979,23 +1995,25 @@ function renderHome(){
             <div class="t">${esc(w.title)}</div>
             <div class="m">${w.state ? `<span class="wstate">${esc(w.state)}</span>` : ''}${fmtN(workChars(w))} 字 ・ ${w.chapters.length} 章 ・ 更新 ${fmtDate(w.updatedAt)}</div>
           </button>
-          <button class="act lb" data-txt="${w.id}" aria-label="書き出す">${I.dl}<small>書き出す</small></button>
           <span hidden data-delw="${w.id}"></span>
         </div>`).join('')}</div>`
       : `<div class="empty">まだ作品がありません。<br>右下の ＋ から作品を作りましょう。</div>`}
       ${yomiCard()}
       ${backupBar()}
-    </main>
-    <button class="fab" id="addWork" aria-label="作品を追加">＋</button>`;
+    <button class="fab" id="addWork" aria-label="作品を追加">＋</button>
+    <div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbBk', I.dl, 'バックアップ')}${lbtn('lbTrash', I.trash, `ゴミ箱${trashOf().length ? `（${trashOf().length}）` : ''}`)}</div>
+    </main>`;
   bindUndo(); bindYomi(); loadYomi();
+  /* v58.2 部品「作品一覧の下の帯」（ジヘッドさん 2026-12-05 夜「削除とか書き出しとか1個にまとめて1個のボタンに。同じボタンが大量にあったり、設定の中に隠れてるのすごく困る」）。
+     行ごとの「書き出す」をやめ、「選ぶ」→ 下の帯で 書き出す・複製・削除（ほかのタブの「選ぶ」と同じ形）。バックアップ・ゴミ箱も ⋮ の中から下の帯へ */
+  document.getElementById('lbSel').onclick = () => bulkSelect($app);
+  document.getElementById('lbBk').onclick = () => sheet('バックアップ（全作品を1つのファイルに）', [
+    { label:'バックアップを書き出す', fn:exportBackup },
+    { label:'バックアップを読み込む', fn:importBackup },
+    { label:'控えに戻す（読み込み前・置きかえる前）', fn:snapSheet },
+  ], 'こまめに書き出して、Googleドライブなどにも置いておくと安心です。1つの作品だけを文章として書き出すときは「選ぶ」→「書き出す」。', null, '閉じる');
+  document.getElementById('lbTrash').onclick = () => trashSheet(null);
   $app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => go(`#/w/${b.dataset.open}`));
-  $app.querySelectorAll('[data-txt]').forEach(b => b.onclick = () => { const w = findWork(b.dataset.txt);
-    sheet(`「${w.title}」を書き出す`, [
-      { label:'テキスト（.txt）', fn:() => exportText(w) },
-      { label:'Word（.docx・横書き）', fn:() => exportDocx(w) },
-      { label:'PDF・印刷（横書き）', fn:() => printWork(w, false) },
-      { label:'PDF・印刷（縦書き）', fn:() => printWork(w, true) },
-    ], 'PDFは、開いた画面の「印刷・PDFにする」から、スマホの印刷の画面で「PDFとして保存」を選びます（試し中）。'); });
   $app.querySelectorAll('[data-delw]').forEach(b => twoTap(b, () => {
     rec(); const ww = findWork(b.dataset.delw); if (ww) trashWork(ww); save(); renderHome();
   }));
@@ -2004,12 +2022,8 @@ function renderHome(){
   };
   document.getElementById('menu').onclick = () => sheet('メニュー', [
     bugItem(),
-    { label:'バックアップを書き出す', fn:exportBackup },
-    { label:'バックアップを読み込む', fn:importBackup },
-    { label:'控えに戻す（読み込み前・置きかえる前）', fn:snapSheet },
-    { label:`🗑 ゴミ箱${trashOf().length ? `（${trashOf().length}）` : ''}`, fn:() => trashSheet(null) },
-    data.works.length ? { label:'作品を選んで削除', fn:() => bulkSelect($app) } : null,
-  ], 'バックアップは全作品を1つのファイルにまとめます。こまめに書き出して、Googleドライブなどにも置いておくと安心です。');
+    { label:'便利な操作と試し中の機能', fn:helpSheet },
+  ], '書き出す・複製・削除は下の「選ぶ」、バックアップ・ゴミ箱は下の帯、表示は「作品」の右の ⚙️ から。', null, '閉じる');
   const bk = document.getElementById('bkNow'); if (bk) bk.onclick = exportBackup;
   const gr = document.getElementById('gear'); if (gr) gr.onclick = settingsSheet;
 }
@@ -2208,13 +2222,9 @@ function paneBody(w, pane){
     <div class="hint"><button class="link" id="statBtn" style="color:var(--sub)">合計 ${fmtN(workChars(w))}字・<span id="bcnt">${n}</span>話${dayPlus(w) > 0 ? `<b style="color:var(--accent)">・今日+${fmtN(dayPlus(w))}</b>` : ''} ▾</button>${fon('goal') ? `<button class="link" id="goalBtn">${w.epGoal ? `目標 ${fmtN(w.epGoal)}字 ✎` : '1話の目標 ✎'}</button>` : n > 1 ? '<span>長押しで並べ替え</span>' : ''}</div>
     <div id="chaps" class="sortbox">${w.chapters.map(c => { const open = foldOpen(w, 'body', c.id); return `
       <div class="card chap ${open ? '' : 'cl'}" data-id="${c.id}">
-        <div class="chap-head">
-          <button class="ctw" data-cfold="${c.id}" aria-label="${open ? 'この章をたたむ' : 'この章を開く'}">${open ? '▾' : '▸'}</button>
-          <span class="grip" aria-label="章をつかんで移動">≡</span>
-          <input data-ctitle="${c.id}" value="${esc(c.title)}" aria-label="章の名前">
-          <span class="n" data-all="${c.episodes.length}話">${c.episodes.length}話</span>
+        <div class="chap-head fhw ${open ? '' : 'cl'}">
+          <button class="fhd ${open ? '' : 'cl'}" data-cfold="${c.id}" aria-label="${open ? 'この章をたたむ' : 'この章を開く'}"><span class="tw">${open ? '▾' : '▸'}</span><b class="ctn">${esc(c.title)}</b><small class="n" data-all="${c.episodes.length}話">${c.episodes.length}話</small></button>
           <button class="fadd" data-addep="${c.id}" aria-label="この章に話を足す">${I.plus}</button>
-          <button class="fadd cmenu" data-cmenu="${c.id}" aria-label="章のメニュー">${I.menu}</button>
         </div>
         <div class="sortbox eps" data-cid="${c.id}" ${open ? '' : 'hidden'}>${c.episodes.map(e => epRow(w, e)).join('')}</div>
         ${c.episodes.length || !open ? '' : `<button class="add" data-addep="${c.id}">＋ この章に話を足す</button>`}
@@ -2254,18 +2264,6 @@ function paneBody(w, pane){
     const e = newEpisode(autoEpTitle(w, c)); c.episodes.push(e); foldSet(w, 'body', c.id, false); touch(w); save();
     go(`#/e/${w.id}/${e.id}`);
   });
-  /* v36：章の見出しの ✕ をやめ、＋（この章に話を足す）と ⋮（章のメニュー）に。消すのは ⋮ の中から2回（見直し役：✕ が押し間違いで怖い） */
-  pane.querySelectorAll('[data-cmenu]').forEach(b => b.onclick = () => {
-    const c = w.chapters.find(x => x.id === b.dataset.cmenu), i = w.chapters.indexOf(c);
-    const off = () => {};   // 何の章かは窓の題で分かる（章を光らせると、長い章が窓を隠した）
-    sheet(`章：${c.title}`, [
-      { label:'＋ この章に話を足す', fn:() => { off(); pane.querySelector(`[data-addep="${c.id}"]`).click(); } },
-      { label:'名前を変える', fn:() => { off(); const inp = pane.querySelector(`[data-ctitle="${c.id}"]`); inp.focus(); inp.select(); } },
-      i > 0 ? { label:'↑ 上へ', fn:() => { off(); rec(); [w.chapters[i - 1], w.chapters[i]] = [w.chapters[i], w.chapters[i - 1]]; touch(w); save(); rerender(); } } : null,
-      { label:`🗑 この章を削除（中の${c.episodes.length}話も消えます）`, fn:() => { off();
-        sheet(`「${c.title}」と中の${c.episodes.length}話を削除しますか？`, [{ html:'<span style="color:var(--danger);font-weight:700">削除する</span><small style="color:var(--sub)">（↶ で戻せます）</small>', fn:() => { rec(); trashChap(w, c); touch(w); save(); rerender(); toast(`「${c.title}」を削除しました`, true); } }]); } },
-    ], null, null, '閉じる', off);
-  });
   // 話の並べ替え（章をまたいでもOK）
   sortable(chaps, { item:'.row', box:'.eps', onEnd:() => {
     const all = new Map(allEpisodes(w).map(x => [x.e.id, x.e]));
@@ -2275,9 +2273,9 @@ function paneBody(w, pane){
     });
     touch(w); save(); rerender();
   }});
-  // 章の並べ替え（≡ をつかむ）
-  sortable(chaps, { item:'.chap', box:'#chaps', handle:'.grip', onEnd:() => {
-    w.chapters = reorderBy(w.chapters, idsIn(chaps, ':scope > .chap')); touch(w); save(); rerender();
+  // 章の並べ替え（v58.2：≡ をやめ、フォルダと同じく見出しを長押しで動かす。つかむと中をたたむ）
+  sortable(chaps, { item:'.chap', box:'#chaps', from:'.chap-head', onBegin:() => chaps.classList.add('fdrag'), onEnd:() => {
+    chaps.classList.remove('fdrag'); w.chapters = reorderBy(w.chapters, idsIn(chaps, ':scope > .chap')); touch(w); save(); rerender();
   }});
 }
 /* v8：部品「1話の目標字数」（作品ごと。0＝決めない） */
@@ -2534,6 +2532,24 @@ function folderSheet(w, k, it, after, row){
   ]);
 }
 /* フォルダの編集：名前を変える・上へ・なくす（中の項目は消えず「フォルダなし」へ） */
+/* v58.2 部品「章の編集」（ジヘッドさん「同じボタンが大量にあったり、設定の中に隠れてるのすごく困る」）。
+   章の見出しの ≡ と ⋮ をやめ、フォルダ編集と同じ1枚の窓に：＋新しい章・✎名前・↑↓順番・🗑（中の話ごとゴミ箱へ・2回押し） */
+function chapEdit(w, after){
+  const L = w.chapters;
+  const s = sheet('章（名前・順番・消す）', [
+    { keep:true, label:'＋ 新しい章', fn:() => { rec(); const c = newChapter(autoTitle(L, '章')); L.push(c); touch(w); save(); after(); chapEdit(w, after); toast(`「${c.title}」を足しました`, true); } },
+  ], '一覧の章の見出しを長押しして動かしても、並べ替えられます。消した章は中の話ごとゴミ箱へ（30日もどせます）。', null, '閉じる');
+  const box = document.createElement('div'); box.className = 'fedl';
+  const draw = () => { box.innerHTML = L.map((c, i) => `<div class="fedr" data-i="${i}">${I.chap}<b>${esc(c.title)}</b><small>${c.episodes.length}話</small>
+    <button data-ren aria-label="名前を変える">✎</button><button data-up ${i ? '' : 'disabled'} aria-label="上へ">↑</button><button data-dn ${i < L.length - 1 ? '' : 'disabled'} aria-label="下へ">↓</button><button data-rm aria-label="消す">🗑</button></div>`).join(''); };
+  draw(); s.querySelector('.note') ? s.querySelector('.note').after(box) : s.prepend(box);
+  box.onclick = e => { const b = e.target.closest('button'), r = e.target.closest('.fedr'); if (!b || !r) return; e.stopPropagation(); const i = +r.dataset.i, c = L[i];
+    if (b.hasAttribute('data-ren')){ const t = (prompt('章の名前', c.title) || '').trim(); if (!t || t === c.title) return; rec(); c.title = t; touch(w); save(); after(); draw(); }
+    else if (b.hasAttribute('data-up') && i > 0){ rec(); [L[i - 1], L[i]] = [L[i], L[i - 1]]; touch(w); save(); after(); draw(); }
+    else if (b.hasAttribute('data-dn') && i < L.length - 1){ rec(); [L[i + 1], L[i]] = [L[i], L[i + 1]]; touch(w); save(); after(); draw(); }
+    else if (b.hasAttribute('data-rm')){ if (!b.classList.contains('armed')){ box.querySelectorAll('.armed').forEach(x => { x.classList.remove('armed'); x.textContent = '🗑'; }); b.classList.add('armed'); b.textContent = c.episodes.length ? `${c.episodes.length}話ごと消す` : '消す'; return; }
+      rec(); trashChap(w, c); touch(w); save(); after(); draw(); toast(`「${c.title}」をゴミ箱へ移しました`, true); } };
+}
 function folderEdit(w, k, after){
   /* v58：1つの窓で、名前を変える（✎）・↑↓・消す（🗑）がその場でできる（前は押してもう1枚の窓。ジヘッドさん「1回名前つけると変更ができない」）。
      一覧のフォルダの見出しを長押しして動かしても並べ替えられる */
@@ -2556,14 +2572,13 @@ function folderEdit(w, k, after){
 /* v35：部品「下の帯」：一覧の操作は画面の下にまとめる（行の ✕・人物・分類のボタンをやめた・ジヘッドさん） */
 const lbtn = (id, icon, l) => `<button id="${id}">${icon}<small>${l}</small></button>`;
 function lbarHtml(k, w){
-  if (k === 'body') return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbChap', I.chap, '章を足す')}</div>`;
+  if (k === 'body') return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbChap', I.chap, '章の編集')}</div>`;
   return `<div class="lbar">${lbtn('lbSel', I.check, '選ぶ')}${lbtn('lbFld', I.folder, 'フォルダ編集')}${k === 'chars' ? lbtn('lbCmp', I.cmp, 'くらべる') + lbtn('lbRel', I.rel, '相関図') : ''}${k === 'world' ? lbtn('lbCat', I.tag, '分類の編集') + lbtn('lbCmp', I.cmp, 'くらべる') : ''}</div>`;
 }
 function bindLbar(w, k, pane, rerender){
   const g = id => pane.querySelector('#' + id);
   if (g('lbSel')) g('lbSel').onclick = () => bulkSelect(pane);
-  if (g('lbChap')) g('lbChap').onclick = () => { rec(); const c = newChapter(autoTitle(w.chapters, '章')); w.chapters.push(c); touch(w); save(); rerender(); toast(`「${c.title}」を足しました`, true);
-    requestAnimationFrame(() => { const el = pane.querySelector(`.chap[data-id="${c.id}"]`); if (el) el.scrollIntoView({ block:'center', behavior:'smooth' }); }); };
+  if (g('lbChap')) g('lbChap').onclick = () => chapEdit(w, rerender);
   if (g('lbGoal')) g('lbGoal').onclick = () => goalSheet(w, rerender);
   if (g('lbFld')) g('lbFld').onclick = () => folderEdit(w, k, rerender);
   if (g('lbCat')) g('lbCat').onclick = () => catManage(w, rerender);
@@ -4103,7 +4118,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v58.1';
+const ROOM_VER = 'v58.2';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -4141,7 +4156,7 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑦・10分。v58・v58.1 をまとめて）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑧・12分。v58〜v58.2 をまとめて）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
 ① ▾ を押すと、その下に続けて開く（v58.1）
@@ -4165,6 +4180,10 @@ async function addCheckRoom(){
 ⑥ 短縮名
 　人物タブ →「ハルト・グレイヴス」を開く → 上の「短縮名」に頭の名前「ハルト」が入っています（・の前・4文字まで）。「ハル」に書き直す → 相関図・くらべる・タグで「ハル」と出ます。空にすると「ハルト」に戻ります。
 　新しい人物を足して名前を打つと、短縮名に頭の4文字が自動で入ります。
+
+⑧ 作品一覧の下の帯（v58.2）
+　作品一覧の行の「書き出す」をなくし、下の帯「選ぶ・バックアップ・ゴミ箱」にまとめました。「選ぶ」→ 作品を押す → 書き出す・複製・削除。
+　本文タブの章の見出しは ▾ 名前 数 ＋ だけに（≡ と ⋮ をなくしました）。名前・順番・消すは下の「章の編集」、並べ替えは見出しの長押しでも。
 
 ⑦ ⚙️ 表示の設定・◁
 　作品一覧の「作品」の右の ⚙️ に、文字の大きさ・明るさ・字下げがまとまりました（⋮ からは外しました）。

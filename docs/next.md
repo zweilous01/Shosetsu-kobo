@@ -2,7 +2,7 @@
 
 ## いまの状態（2026-12-03 昼）
 - 公開アドレス：https://zweilous01.github.io/Shosetsu-kobo/ （Androidスマホのホーム画面に追加して使用中）
-- 最新：v58.1（オフライン控えの番号 kobo-v88・確認部屋 v58.1）。改良は「まね改良ループ」で（.claude/skills/kaizen-loop/SKILL.md）
+- 最新：v58.2（オフライン控えの番号 kobo-v89・確認部屋 v58.2）。改良は「まね改良ループ」で（.claude/skills/kaizen-loop/SKILL.md）
 
 ## できている機能
 - 作品一覧 → 作品（タブ：本文／あらすじ／人物／世界観／ネタ帳）→ 各書く画面
