@@ -321,6 +321,9 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .wfgo{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
 .sheet .wfgo button{justify-content:center;background:var(--accent);color:#fff;border-radius:12px;font-weight:700;font-size:15px;padding:12px}
 .sheet .wfgo button.armed{background:var(--danger)}.wfnote{padding-top:6px}
+#shihl{position:fixed;z-index:4;pointer-events:none;overflow:hidden}#shihl mark{background:rgba(232,160,40,.32);color:transparent;border-radius:3px;box-shadow:0 0 0 1px rgba(232,160,40,.25)}
+.shidot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin:0 6px 2px 0;vertical-align:middle;flex:none}nav.tabs .shidot{margin:0 0 8px 2px;width:7px;height:7px}
+.row.shi-last{background:rgba(233,96,140,.13)}.shicard .t{font-weight:600}.shiw{font-size:13px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shicard .shitail{margin-top:4px}.shifu{background:rgba(240,200,60,.16);min-height:44px}.shifu .pv{color:var(--ink);-webkit-line-clamp:3}
 #fhl{position:fixed;z-index:4;pointer-events:none;background:rgba(224,160,40,.35);border-bottom:2px solid var(--accent);border-radius:2px}
 /* v6：部品「縦書きで見る」 */
 .vview{position:fixed;inset:0;z-index:25;background:var(--paper);display:flex;flex-direction:column}
@@ -1379,6 +1382,8 @@ function helpSheet(){
     <br><b>話の ⋮（v51）</b>：📋 本文をコピー（投稿サイトに貼る）／✂ 分ける（カーソルの所で）・次の話とつなげる・没にする<br>
     <br><b>プロフィールの欄（v52）</b>：「＋ 欄を足す」の札は、1回押す＝全員に出る欄（札に「全員」）、2回＝この人だけ（点線の「この人だけ」）、3回＝しまう。新しく作った欄は全員に出ます。世界観の「くわしい設定」も同じ形（全部の項目／この項目だけ）<br>
     <br><b>没にする（v52）</b>：話の本文で文を長押しして選び、⋮ →「✂ 分ける・つなげる・没にする」→「💡 選んだ文をネタ帳へ移す」。ネタ帳に「（没・第◯話より）」で入り、その話に結びつきます<br>
+    <br><b>しおり（v60）</b>：前回（朝5時半の区切りより前に、最後に書いた日）に触った話・人物・世界観・ネタに🔴。作品一覧の行と作品のタブにも出ます。開くと消えます。最後に書いていた話は本文タブで色の帯。作品一覧の上の「つづきから」で、その話の書いていた所へ。開くと最後の数行に薄い色（打ち始めると消える）<br>
+    <br><b>付箋（v60）</b>：書く画面の ⋮ →「🗒 付箋」で次の自分へ一言。「つづきから」の下と、その話を開いたときに出ます。押すと書き直す・はがす<br>
     <br><b>作品の数字（v51）</b>：本文タブの「合計…字 ▾」を押すと、原稿用紙の枚数（目安）・1話の字数・日ごとに書いた字数。今日書いた分は「今日+◯」<br>
     <br><b>名前を作品全体で変える（v49）</b>：作品の画面の右上の 🔍 →「置きかえる」。当たった所が場所ごとに並ぶので、☑を外した所は変わりません。場所を押すと1か所ずつ選べます。置きかえる前に控えを自動で取ります（作品一覧の ⋮ →「控えに戻す」）。↶ でも全部戻ります。話の中の 🔍 からは「作品全体で置きかえる →」<br>
     <br><b>さがす帯（v36）</b>：どの一覧も、上は「さがす欄」と「絞り込み」ボタン。絞り込みの窓で 分類・人物・世界観の項目（ネタ帳は「使ったのは隠す」も）を選びます。2つ以上選んだときは「どれか1つでも／すべて当てはまる」を選べます。絞り込み中は下に札が並び、× で1つずつ外せます。「解除」で全部戻ります<br>
@@ -1998,6 +2003,7 @@ function renderHome(){
   $app.innerHTML = `
     <div class="top"><header class="bar"><h1>小説工房</h1>${undoBtns()}<button class="ibtn" id="menu" aria-label="メニュー">${I.menu}</button></header></div>
     <main>
+      ${shiCard()}
       <div class="sec-title sec-gear"><span>作品</span><button class="gear" id="gear" aria-label="表示の設定">⚙️<small>表示の設定</small></button></div>
       ${ws.length ? `<div class="card">${ws.map(w => `
         <div class="row">
@@ -2013,7 +2019,7 @@ function renderHome(){
     <button class="fab" id="addWork" aria-label="作品を追加">＋</button>
     <div class="lbar">${lbtn('lbExpO', I.dl, '書き出す')}${lbtn('lbDelO', I.trash, '削除')}${lbtn('lbBk', I.dl, 'バックアップ')}${lbtn('lbTrash', I.trash, `ゴミ箱${trashOf().length ? `（${trashOf().length}）` : ''}`)}</div>
     </main>`;
-  bindUndo(); bindYomi(); loadYomi();
+  bindUndo(); bindYomi(); loadYomi(); shiBindCard();
   /* v58.2 部品「作品一覧の下の帯」（ジヘッドさん 2026-12-05 夜「削除とか書き出しとか1個にまとめて1個のボタンに。同じボタンが大量にあったり、設定の中に隠れてるのすごく困る」）。
      行ごとの「書き出す」をやめ、「選ぶ」→ 下の帯で 書き出す・複製・削除（ほかのタブの「選ぶ」と同じ形）。バックアップ・ゴミ箱も ⋮ の中から下の帯へ */
   offBtns($app); softSelect($app);
@@ -2149,6 +2155,7 @@ function mountPane(w, tab, dir){
   const old = document.getElementById('pane');
   const neu = document.createElement('main'); neu.id = 'pane'; neu.dataset.tab = tab;
   old.replaceWith(neu);
+  if (tab === 'synopsis') shiSeen('syn:' + w.id);
   window[PANES[tab]](w, neu);
   swipeTabs(neu, w, tab);
   if (dir){
@@ -3007,7 +3014,7 @@ function renderEpisode(wid, eid, caret){
     <div class="grow">${tagsHtml(w, ep.tags)}</div><button id="cntBtn" style="white-space:nowrap;font-size:13px;color:var(--sub);padding:6px 2px"><span id="cnt"></span> ▾</button>`;
   const { body, ttl, del } = editorShell({ back:(editFrom && editFrom.id === ep.id && editFrom.back) || `#/w/${wid}/body`, title:ep.title, titlePh:'話のタイトル',
     bodyText:ep.body, bodyPh:'ここに本文を書きます', foot:footHtml(), sym:true, delLabel:'この話を削除', menuExtra:[{ label:'🕘 前の版を見る・戻す（履歴）', fn:() => histSheet(w, ep) }, { label:'✓ 見直し（字下げ・かっこ・！？）', fn:() => proofSheet(document.getElementById('body')) },
-      { label:'📋 本文をコピー（投稿サイトに貼る）', fn:() => epCopy(w, ep) }, { label:'✂ 分ける・つなげる・没にする', fn:() => epSplitSheet(w, ep) }] });
+      { label:'📋 本文をコピー（投稿サイトに貼る）', fn:() => epCopy(w, ep) }, { label:'✂ 分ける・つなげる・没にする', fn:() => epSplitSheet(w, ep) }, { label:`🗒 付箋（次の自分へ一言）${w.fusen && w.fusen.text ? '：貼ってあります' : ''}`, fn:() => fusenSheet(w) }] });
   histSnap(ep);   // v42：開いたときの本文を控える
   bindSymbar(body);
   const foot = document.querySelector('.foot');
@@ -3073,6 +3080,7 @@ function renderEpisode(wid, eid, caret){
   else { const n = body.value.length; try { body.setSelectionRange(n, n); } catch {} body.scrollTop = body.scrollHeight; }   // 初めて開く話は、いちばん最後から（続きを書くことが多い。使う人役4人が最後まで探してなぞった）
   if (pendingFind){ const k = pendingFind; pendingFind = null; findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
     const q = document.getElementById('fq'); q.value = k; q.dispatchEvent(new Event('input')); document.getElementById('fnext').click(); }
+  else shiEpisode(w, ep, body);   // v60 部品「しおり」：最後に書いた所を覚える・最後の数行に色・付箋
 }
 
 /* v39：部品「項目」（Nola の登場人物18項目・世界観13項目をまねた・2026-12-03 ジヘッドさん「Nolaにある物を」）
@@ -4026,6 +4034,7 @@ function route(keep){
   endAll(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,.toast:not(.snack)').forEach(x => x.remove()); document.body.classList.remove('printing');   // v28：お知らせは画面を移ったら消す
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
   const prevH = lastHash;
+  try { shiRoute(p); } catch {}
   const same = h === lastHash; if (lastHash && !same) listScroll[lastHash] = window.scrollY; lastHash = h;
   if (editFrom && editFrom.id !== p[2]) editFrom = null;   // 「← で元の画面へ」は、その画面にいるあいだだけ
   if (prevH && !same) dropIfEmpty(prevH);
@@ -4105,6 +4114,171 @@ function restoreSpot(sp){
   if (sp.sy) window.scrollTo(0, sp.sy);
 }
 
+/* v60 部品「しおり」（ジヘッドさん 2026-12-06「どこまで書いてたかわからなくなる・億劫になる」。メモ帳の色付きの行のように、目で拾えるしおり）
+   ・前回（日の変わり目 5:30 より前に最後に書いた日）に触った話・人物・世界観・ネタに🔴。作品一覧の行・作品のタブにも🔴。開いたら消える（通知と同じ）
+   ・最後に書いていた話の行に色の帯（本文タブ）
+   ・作品一覧のいちばん上に「つづきから」：押すと最後に書いていた話の、書いていた所へ
+   ・部品「最後の数行」：その話を開くと、最後に書いていた所の直前（2段落・120字まで）に薄い色。打ち始めると消える
+   ・部品「付箋」：書く画面の ⋮ →「🗒 付箋」で次の自分へ一言。つづきからの下と、その話を開いたときに出る（任意。書かなくても何も言われない）
+   何を触ったかは、日の変わり目ごとに中身の印（ハッシュ）をくらべて見つける。この端末に覚える（localStorage 'kobo-shiori'）。
+   付箋だけはデータ w.fusen = { text, at }（バックアップに入る。古いデータは無し）。確認部屋の作品には付けない */
+const SHI_KEY = 'kobo-shiori';
+let shi = (() => { try { return JSON.parse(localStorage.getItem(SHI_KEY) || 'null') || {}; } catch { return {}; } })();
+const shiSave = () => { try { localStorage.setItem(SHI_KEY, JSON.stringify(shi)); } catch {} };
+const shiRoom = w => /^確認部屋/.test(w.title || '');
+const shiDayOf = t => { const d = new Date(t - (DAY_START_H * 60 + DAY_START_M) * 60e3); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function shiHash(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return h; }
+function shiSigs(){
+  const o = {};
+  data.works.filter(w => !shiRoom(w)).forEach(w => {
+    allEpisodes(w).forEach(({ e }) => { o[e.id] = [w.id, 'body', shiHash(`${e.title}\u0001${e.body}\u0001${e.tags.join()}`)]; });
+    w.characters.forEach(c => { o[c.id] = [w.id, 'chars', shiHash(JSON.stringify(c))]; });
+    w.worldItems.forEach(x => { o[x.id] = [w.id, 'world', shiHash(JSON.stringify(x))]; });
+    w.ideas.forEach(i => { o[i.id] = [w.id, 'ideas', shiHash(JSON.stringify(i))]; });
+    o['syn:' + w.id] = [w.id, 'synopsis', shiHash(JSON.stringify([w.synopsis || '', w.plots || null, w.tline || null]))];
+  });
+  return o;
+}
+function shiRoll(){   // 日が変わっていたら、前の日の印とくらべて「前回触った物」を作る
+  if (loadFailed || !data) return;
+  const d = dayNow(), sig = shiSigs();
+  if (!shi.base){   // 初めて：いちばん最近書いた日の話に印（人物などは日付を持っていないので、次の日から）
+    const m = {}, eps = data.works.filter(w => !shiRoom(w)).flatMap(w => allEpisodes(w).map(x => [w, x.e])).filter(([, e]) => e.updatedAt);
+    if (eps.length){
+      const top = eps.reduce((a, b) => b[1].updatedAt > a[1].updatedAt ? b : a), d0 = shiDayOf(top[1].updatedAt);
+      eps.filter(([, e]) => shiDayOf(e.updatedAt) === d0).forEach(([w, e]) => { m[e.id] = [w.id, 'body']; });
+      if (!shi.last) shi.last = { w:top[0].id, ep:top[1].id, c:null, at:top[1].updatedAt };
+    }
+    Object.assign(shi, { day:d, base:sig, marks:m, seen:{} }); shiSave(); return;
+  }
+  if (shi.day === d) return;
+  const m = {};
+  Object.keys(sig).forEach(id => { const b = shi.base[id]; if (!b || b[2] !== sig[id][2]) m[id] = [sig[id][0], sig[id][1]]; });
+  if (Object.keys(m).length){ shi.marks = m; shi.seen = {}; }   // 何も書かなかった日は、前の印をそのまま（「前回」は最後に書いた日）
+  shi.base = sig; shi.day = d; shiSave();
+}
+function shiSeen(id){ if (shi.marks && shi.marks[id] && !(shi.seen || {})[id]){ (shi.seen || (shi.seen = {}))[id] = 1; shiSave(); } }
+function shiUnseen(){   // まだ開いていない印（消した物は数えない）
+  const out = new Map(); if (!shi.marks || !data) return out;
+  const ids = new Set(); data.works.forEach(w => { allEpisodes(w).forEach(x => ids.add(x.e.id)); [...w.characters, ...w.worldItems, ...w.ideas].forEach(x => ids.add(x.id)); ids.add('syn:' + w.id); });
+  Object.entries(shi.marks).forEach(([id, v]) => { if (!(shi.seen || {})[id] && ids.has(id)) out.set(id, v); });
+  return out;
+}
+function shiDot(el, on, first){
+  if (!el) return;
+  const d = el.querySelector(':scope > .shidot');
+  if (on && !d){ const s = document.createElement('span'); s.className = 'shidot'; s.setAttribute('aria-label', '前回さわった'); first ? el.prepend(s) : el.append(s); }
+  else if (!on && d) d.remove();
+}
+function shiLastOk(){   // 最後に書いた話（覚えていなければ、いちばん最近書き換えた話）
+  const w = shi.last && findWork(shi.last.w), x = w && findEp(w, shi.last.ep); if (x) return { w, e:x.e };
+  let best = null; data.works.filter(v => !shiRoom(v)).forEach(v => allEpisodes(v).forEach(({ e }) => { if (e.updatedAt && (!best || e.updatedAt > best.e.updatedAt)) best = { w:v, e }; }));
+  return best;
+}
+function shiPaint(){
+  if (!data) return;
+  const un = shiUnseen(), vs = [...un.values()], last = shiLastOk();
+  $app.querySelectorAll('[data-open]').forEach(b => shiDot(b.querySelector('.t'), vs.some(v => v[0] === b.dataset.open), true));
+  const p = location.hash.replace(/\?.*$/, '').split('/');
+  if (p[1] === 'w') $app.querySelectorAll('nav.tabs [data-tab]').forEach(b => shiDot(b, vs.some(v => v[0] === p[2] && v[1] === b.dataset.tab)));
+  $app.querySelectorAll('#pane .row[data-id]').forEach(r => {
+    shiDot(r.querySelector('.t'), un.has(r.dataset.id), true);
+    const on = !!last && r.dataset.id === last.e.id; if (r.classList.contains('shi-last') !== on) r.classList.toggle('shi-last', on);
+  });
+  $app.querySelectorAll('#pane .fhd').forEach(h => {   // たたんだ章・フォルダの見出しにも（中に🔴があれば）
+    const box = h.closest('.chap, .fsec'); if (!box) return;
+    shiDot(h.querySelector('b'), [...box.querySelectorAll('.row[data-id]')].some(r => un.has(r.dataset.id)), true);
+  });
+}
+let shiRaf = 0;
+new MutationObserver(() => { if (!shiRaf) shiRaf = requestAnimationFrame(() => { shiRaf = 0; try { shiPaint(); } catch {} }); }).observe($app, { childList:true, subtree:true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && data && !loadFailed){ shiRoll(); shiPaint(); } });
+function shiRoute(p){   // 開いたら🔴を消す
+  if ((p[0] === 'e' || p[0] === 'c' || p[0] === 'x' || p[0] === 'i') && p[2]) shiSeen(p[2]);
+}
+/* 作品一覧の「つづきから」 */
+function shiCard(){
+  const L = shiLastOk(); if (!L || shiRoom(L.w)) return '';
+  const tail = L.e.body.replace(/\s+$/, '').slice(-40).replace(/\s+/g, ' ');
+  const fu = L.w.fusen && L.w.fusen.text ? L.w.fusen.text : '';
+  return `<div class="sec-title"><span>つづきから</span></div>
+    <div class="card shicard">
+      <div class="row"><button class="main" id="shiGo">
+        <div class="t">${esc(L.e.title)}</div>
+        <div class="shiw">${fmtDate((shi.last && shi.last.ep === L.e.id && shi.last.at) || L.e.updatedAt)} ・ ${esc(L.w.title)}</div>
+        ${tail ? `<div class="pv shitail">…${esc(tail)}</div>` : ''}
+      </button></div>
+      ${fu ? `<div class="row shifu"><button class="main" id="shiFu"><div class="pv">🗒 ${esc(fu)}</div></button></div>` : ''}
+    </div>`;
+}
+function shiBindCard(){
+  const L = shiLastOk(); if (!L) return;
+  const g = document.getElementById('shiGo'); if (g) g.onclick = () => go(`#/e/${L.w.id}/${L.e.id}`);
+  const f = document.getElementById('shiFu'); if (f) f.onclick = () => fusenSheet(L.w, renderHome);
+}
+/* 部品「付箋」：次の自分へ一言。作品ごとに1枚 */
+function fusenSheet(w, after){
+  const cur = (w.fusen && w.fusen.text) || '';
+  const write = () => { const t = prompt('次の自分へ一言（付箋）\n例：次は勇者に断らせる', cur); if (t == null) return;
+    rec(); const s = t.trim(); if (s) w.fusen = { text:s.slice(0, 200), at:now() }; else delete w.fusen; touch(w); save(); toast(s ? '付箋を貼りました（作品一覧の「つづきから」に出ます）' : '付箋をはがしました', !s); if (after) after(); };
+  if (!cur){ write(); return; }
+  sheet('🗒 付箋', [
+    { html:`<span style="flex:1;white-space:pre-wrap">${esc(cur)}</span>`, fn:() => {} },
+    { label:'書き直す', fn:write },
+    { label:'はがす', fn:() => { rec(); delete w.fusen; touch(w); save(); toast('付箋をはがしました', true); if (after) after(); } },
+  ], '次の自分へのメモです。書かなくてもかまいません。はがしても ↶ で戻せます。', null, '閉じる');
+}
+function shiToast(t){
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; d.onclick = () => d.remove();
+  document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+}
+/* 書く画面：最後に書いた所を覚える・最後の数行に色・付箋を出す */
+function shiRange(t, c){   // 最後に書いた所の直前：2段落まで・120字まで
+  c = Math.max(0, Math.min(c, t.length));
+  let end = c; while (end > 0 && /\s/.test(t[end - 1])) end--;
+  let a = end, paras = 0;
+  while (a > 0){
+    const k = t.lastIndexOf('\n', a - 1);
+    if (t.slice(k + 1, a).trim()) paras++;
+    if (paras >= 2 || k < 0){ a = k + 1; break; }
+    a = k;
+  }
+  return [Math.max(a, end - 120), end];
+}
+function shiEpisode(w, ep, body){
+  if (shiRoom(w)) return;
+  let t = 0;
+  body.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shi.last = { w:w.id, ep:ep.id, c:body.selectionStart, at:now() }; shiSave(); }, 500); });
+  const LL = shiLastOk(), L = LL && LL.e.id === ep.id ? (shi.last && shi.last.ep === ep.id ? shi.last : { c:null }) : null;
+  if (!L) return;
+  const [a, z] = shiRange(body.value, L.c != null ? L.c : body.selectionStart);
+  if (z - a > 0) requestAnimationFrame(() => shiMarkRange(body, a, z));
+  if (w.fusen && w.fusen.text && shi.fuShown !== w.fusen.at){ shi.fuShown = w.fusen.at; shiSave(); setTimeout(() => shiToast('🗒 付箋：' + w.fusen.text), 500); }
+}
+function shiMarkRange(ta, a, z){   // textarea の上に、同じ形の見えない写しを重ねて、その範囲だけ色を付ける
+  if (!ta.isConnected) return;
+  const st = getComputedStyle(ta), box = document.createElement('div'), inner = document.createElement('div');
+  box.id = 'shihl'; box.setAttribute('aria-hidden', 'true');
+  ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','wordSpacing','textIndent','tabSize','paddingTop','paddingLeft','paddingRight','paddingBottom','boxSizing','wordBreak','lineBreak','overflowWrap','fontFeatureSettings','fontKerning','textAlign'].forEach(k => { inner.style[k] = st[k]; });
+  Object.assign(inner.style, { whiteSpace:'pre-wrap', color:'transparent', border:'0', margin:'0' });
+  inner.append(document.createTextNode(ta.value.slice(0, a)));
+  const mk = document.createElement('mark'); mk.textContent = ta.value.slice(a, z); inner.append(mk, document.createTextNode(ta.value.slice(z) + '​'));
+  box.append(inner); document.body.append(box);
+  const place = () => {
+    if (!ta.isConnected || !box.isConnected){ off(); return; }
+    const r = ta.getBoundingClientRect();
+    Object.assign(box.style, { top:(r.top + ta.clientTop) + 'px', left:(r.left + ta.clientLeft) + 'px', width:ta.clientWidth + 'px', height:ta.clientHeight + 'px' });
+    inner.style.width = ta.clientWidth + 'px';
+    inner.style.transform = `translateY(${-ta.scrollTop}px)`;
+  };
+  const ro = new ResizeObserver(place);
+  const off = () => { box.remove(); ta.removeEventListener('scroll', place); window.removeEventListener('scroll', place); window.removeEventListener('resize', place); ta.removeEventListener('input', off); window.removeEventListener('hashchange', off); ro.disconnect(); };
+  ta.addEventListener('scroll', place, { passive:true }); window.addEventListener('scroll', place, { passive:true }); window.addEventListener('resize', place);
+  ta.addEventListener('input', off); window.addEventListener('hashchange', off); ro.observe(ta);
+  place();
+}
+
 /* v37 部品「朝のリセット」（ジヘッドさん 2026-12-03）：毎朝5時半を「日の変わり目」にする。
    日が変わってから初めて開いたとき（閉じていても、後ろに残っていても）は、続きからではなく作品一覧から始め、
    今日の読みものを読み直す。原稿・ネタはそのまま。話の中の位置は「話ごとの続きから」が覚えている。
@@ -4139,7 +4313,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v59';
+const ROOM_VER = 'v60';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -4178,22 +4352,25 @@ async function addCheckRoom(){
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
   ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜④・5分）。
-（話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
+しおりは、この確認部屋には付きません。ジヘッドさんの作品（『勇者になんてなりたくなかった』など）で見てください。
 
-① いつでも選べる一覧
-　人物タブを開くと、行の左にはじめから □ があります（「選ぶ」を押さなくてよくなりました）。
-　アルスの □ を押す → 下の帯が「1件・移動・削除・やめる」に変わります。そのまま行（ベルナ）を押すと、開かずに選ぶ方に入ります。
-　「やめる」→ □ は残ったまま、選んだ物だけはずれて、下の帯が元に戻ります。□ を押していないときは、行を押すと今まで通り開きます。
+① つづきから
+　作品一覧のいちばん上に「つづきから」があります。最後に書いた話の題・作品名・最後の40字が出ます。
+　押すと、その話の書いていた所が開きます。
 
-② 下の帯の「移動」「削除」はいつも同じ所
-　何も選んでいないときも、下の帯の左はしに「移動」、2つ目に「削除」が薄く出ています（押すと「左の □ を押して選ぶと使えます」）。
-　本文タブ（章へ移動・削除）・世界観・ネタ帳・作品一覧（書き出す・削除）も同じ形です。
+② 最後の数行の色
+　①で開いた話では、最後に書いていた所の直前（2段落・120字まで）が薄い黄色になっています。
+　1文字打つと色は消えます（話を開き直すと、また新しい「最後」に色が付きます）。
 
-③ 長押しの並べ替えはそのまま
-　人物タブで行を長押しして動かすと、今まで通り並べ替えられます（□ を長押ししても動きません）。
+③ 🔴と色の帯
+　作品一覧の作品の題・作品のタブ・話や人物の行の頭に、小さな🔴があります。前回（朝5時半の区切りより前に、最後に書いた日）に触った物です。開くと消えます。
+　初めての今日は、いちばん最近書いた日の「話」だけに付いています（人物・世界観・ネタは、明日から付きます）。
+　本文タブでは、最後に書いていた話の行がピンクの帯になっています。
 
-④ 見出しの ✎ で名前を変える
-　本文タブ → 章の見出し「第1章」の右の ✎ → 名前を打つ。人物タブのフォルダ「主人公陣営」の右の ✎ も同じです（↶ で戻せます）。
+④ 付箋
+　話を開いて ⋮ →「🗒 付箋（次の自分へ一言）」→ 一言を書いて OK。
+　作品一覧に戻ると「つづきから」の下に黄色い付箋が出ます。押すと 書き直す・はがす。
+　次にその話を開いたとき、下に付箋が6秒出ます（押すと消えます）。書かなくても何も言われません。
 
 この作品は確かめ用です。作品一覧で □ を押して → 下の「削除」で消してかまいません（ゴミ箱に入ります）。
 
@@ -4210,6 +4387,7 @@ async function addCheckRoom(){
   data = migrate(data);
   if (wasOld) await save();
   await addCheckRoom();
+  try { shiRoll(); } catch {}   // v60 部品「しおり」
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const sp = loadSpot(), bare = !location.hash || location.hash === '#' || location.hash === '#/';
   const newDay = newDayCome();   // v37 部品「朝のリセット」
