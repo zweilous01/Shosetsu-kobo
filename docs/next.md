@@ -2,7 +2,7 @@
 
 ## いまの状態（2026-12-03 昼）
 - 公開アドレス：https://zweilous01.github.io/Shosetsu-kobo/ （Androidスマホのホーム画面に追加して使用中）
-- 最新：v60（オフライン控えの番号 kobo-v91・確認部屋 v60）。改良は「まね改良ループ」で（.claude/skills/kaizen-loop/SKILL.md）
+- 最新：v61（オフライン控えの番号 kobo-v92・確認部屋 v61）。改良は「まね改良ループ」で（.claude/skills/kaizen-loop/SKILL.md）
 
 ## できている機能
 - 作品一覧 → 作品（タブ：本文／あらすじ／人物／世界観／ネタ帳）→ 各書く画面
@@ -39,7 +39,8 @@
 
 ## 次の一歩
 ### 次回やること（2026-12-06 昼 v60 のあと〜）
-- 報告 docs/kaizen/report-2026-12-06-2.md の確認事項①〜③の返事を反映
+- 報告 docs/kaizen/report-2026-12-06-3.md の確認事項の返事を反映
+- v61：「前回」は5:30か1時間以上閉じたら区切り（shi.act）。しおりは話・人物・世界観・ネタで1か所（shi.last = { w, k, id, c, at }）。部品「書いた日」data.wdays = { n, last, est }（合計だけ・カレンダーなし）。付箋は1作品1枚のまま
 - v60：部品「しおり」（shiRoll・shiPaint・shiCard・shiEpisode・fusenSheet）。端末に 'kobo-shiori'（day・base＝中身の印・marks・seen・last）。保存の形：作品に w.fusen = { text, at }（無くてよい）
 - 保留のアイディア（2026-12-06）：足あとカレンダー（連続日数・罰なし）・眠ってるネタ・1万字ごとの印。再開支援アシスタント（Claudeと話す段2）は今はなし
 

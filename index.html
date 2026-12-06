@@ -323,7 +323,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .sheet .wfgo button.armed{background:var(--danger)}.wfnote{padding-top:6px}
 #shihl{position:fixed;z-index:4;pointer-events:none;overflow:hidden}#shihl mark{background:rgba(232,160,40,.32);color:transparent;border-radius:3px;box-shadow:0 0 0 1px rgba(232,160,40,.25)}
 .shidot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin:0 6px 2px 0;vertical-align:middle;flex:none}nav.tabs .shidot{margin:0 0 8px 2px;width:7px;height:7px}
-.row.shi-last{background:rgba(233,96,140,.13)}.shicard .t{font-weight:600}.shiw{font-size:13px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shicard .shitail{margin-top:4px}.shifu{background:rgba(240,200,60,.16);min-height:44px}.shifu .pv{color:var(--ink);-webkit-line-clamp:3}
+.row.shi-last{background:rgba(233,96,140,.13)}.shicard .t{font-weight:600}.shik{font-size:12px;font-weight:500;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}.shicnt{font-size:13px;color:var(--sub);margin-left:auto;font-weight:400}.shicnt b{color:var(--accent);font-size:15px}.shiw{font-size:13px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shicard .shitail{margin-top:4px}.shifu{background:rgba(240,200,60,.16);min-height:44px}.shifu .pv{color:var(--ink);-webkit-line-clamp:3}
 #fhl{position:fixed;z-index:4;pointer-events:none;background:rgba(224,160,40,.35);border-bottom:2px solid var(--accent);border-radius:2px}
 /* v6：部品「縦書きで見る」 */
 .vview{position:fixed;inset:0;z-index:25;background:var(--paper);display:flex;flex-direction:column}
@@ -707,7 +707,7 @@ function allEpisodes(w){ return w.chapters.flatMap(c => c.episodes.map(e => ({ c
 function findEp(w, id){ return allEpisodes(w).find(x => x.e.id === id); }
 function workChars(w){ return allEpisodes(w).reduce((a, x) => a + count(x.e.body), 0); }
 function findWork(id){ return data.works.find(w => w.id === id); }
-function touch(w){ w.updatedAt = now(); }
+function touch(w){ w.updatedAt = now(); try { shiTouch(w); } catch {} }
 function setStatus(t){ const el = document.getElementById('status'); if (el) el.textContent = t; }
 function toast(t, undoable){
   document.querySelectorAll('.toast').forEach(x => x.remove());
@@ -1382,7 +1382,8 @@ function helpSheet(){
     <br><b>話の ⋮（v51）</b>：📋 本文をコピー（投稿サイトに貼る）／✂ 分ける（カーソルの所で）・次の話とつなげる・没にする<br>
     <br><b>プロフィールの欄（v52）</b>：「＋ 欄を足す」の札は、1回押す＝全員に出る欄（札に「全員」）、2回＝この人だけ（点線の「この人だけ」）、3回＝しまう。新しく作った欄は全員に出ます。世界観の「くわしい設定」も同じ形（全部の項目／この項目だけ）<br>
     <br><b>没にする（v52）</b>：話の本文で文を長押しして選び、⋮ →「✂ 分ける・つなげる・没にする」→「💡 選んだ文をネタ帳へ移す」。ネタ帳に「（没・第◯話より）」で入り、その話に結びつきます<br>
-    <br><b>しおり（v60）</b>：前回（朝5時半の区切りより前に、最後に書いた日）に触った話・人物・世界観・ネタに🔴。作品一覧の行と作品のタブにも出ます。開くと消えます。最後に書いていた話は本文タブで色の帯。作品一覧の上の「つづきから」で、その話の書いていた所へ。開くと最後の数行に薄い色（打ち始めると消える）<br>
+    <br><b>しおり（v60）</b>：前回（朝5時半の区切りより前に、最後に書いた日）に触った話・人物・世界観・ネタに🔴。作品一覧の行と作品のタブにも出ます。開くと消えます。最後に書いた所（話・人物・世界観・ネタのどれか1つ）は一覧で色の帯。作品一覧の上の「つづきから」でそこへ。「前回」は朝5時半の区切りか、1時間以上閉じていたら区切り（v61）。開くと最後の数行に薄い色（打ち始めると消える）<br>
+    <br><b>書いた日（v61）</b>：1文字でも書いた日を数えて、合計の日数を「つづきから」の右に出します（朝5時半で日が変わる）。カレンダーや連続日数は出しません。初めは、これまでの記録から数えた目安（少なめ）から始まります<br>
     <br><b>付箋（v60）</b>：書く画面の ⋮ →「🗒 付箋」で次の自分へ一言。「つづきから」の下と、その話を開いたときに出ます。押すと書き直す・はがす<br>
     <br><b>作品の数字（v51）</b>：本文タブの「合計…字 ▾」を押すと、原稿用紙の枚数（目安）・1話の字数・日ごとに書いた字数。今日書いた分は「今日+◯」<br>
     <br><b>名前を作品全体で変える（v49）</b>：作品の画面の右上の 🔍 →「置きかえる」。当たった所が場所ごとに並ぶので、☑を外した所は変わりません。場所を押すと1か所ずつ選べます。置きかえる前に控えを自動で取ります（作品一覧の ⋮ →「控えに戻す」）。↶ でも全部戻ります。話の中の 🔍 からは「作品全体で置きかえる →」<br>
@@ -4121,7 +4122,9 @@ function restoreSpot(sp){
    ・部品「最後の数行」：その話を開くと、最後に書いていた所の直前（2段落・120字まで）に薄い色。打ち始めると消える
    ・部品「付箋」：書く画面の ⋮ →「🗒 付箋」で次の自分へ一言。つづきからの下と、その話を開いたときに出る（任意。書かなくても何も言われない）
    何を触ったかは、日の変わり目ごとに中身の印（ハッシュ）をくらべて見つける。この端末に覚える（localStorage 'kobo-shiori'）。
-   付箋だけはデータ w.fusen = { text, at }（バックアップに入る。古いデータは無し）。確認部屋の作品には付けない */
+   付箋だけはデータ w.fusen = { text, at }（バックアップに入る。古いデータは無し）。確認部屋の作品には付けない
+   v61（ジヘッドさん 2026-12-06）：「前回」は 5:30 の区切りか、1時間以上閉じていたら区切る。しおり（色の帯・つづきから）は 話・人物・世界観・ネタの全部で1か所（最後に書いた物）。
+   部品「書いた日」：1文字でも書いた日を数えるだけ（5:30 で日が変わる）。カレンダー・連続日数は出さない（穴や途切れが見えると下がる）。データ data.wdays = { n, last }（バックアップに入る） */
 const SHI_KEY = 'kobo-shiori';
 let shi = (() => { try { return JSON.parse(localStorage.getItem(SHI_KEY) || 'null') || {}; } catch { return {}; } })();
 const shiSave = () => { try { localStorage.setItem(SHI_KEY, JSON.stringify(shi)); } catch {} };
@@ -4147,15 +4150,15 @@ function shiRoll(){   // 日が変わっていたら、前の日の印とくら�
     if (eps.length){
       const top = eps.reduce((a, b) => b[1].updatedAt > a[1].updatedAt ? b : a), d0 = shiDayOf(top[1].updatedAt);
       eps.filter(([, e]) => shiDayOf(e.updatedAt) === d0).forEach(([w, e]) => { m[e.id] = [w.id, 'body']; });
-      if (!shi.last) shi.last = { w:top[0].id, ep:top[1].id, c:null, at:top[1].updatedAt };
+      if (!shi.last) shi.last = { w:top[0].id, k:'e', id:top[1].id, c:null, at:top[1].updatedAt };
     }
-    Object.assign(shi, { day:d, base:sig, marks:m, seen:{} }); shiSave(); return;
+    Object.assign(shi, { day:d, base:sig, marks:m, seen:{}, act:now() }); shiSave(); return;
   }
-  if (shi.day === d) return;
+  if (shi.day === d && !(shi.act && now() - shi.act >= 3600e3)) return;   // 同じ日で、1時間以上閉じていなければ区切らない
   const m = {};
   Object.keys(sig).forEach(id => { const b = shi.base[id]; if (!b || b[2] !== sig[id][2]) m[id] = [sig[id][0], sig[id][1]]; });
   if (Object.keys(m).length){ shi.marks = m; shi.seen = {}; }   // 何も書かなかった日は、前の印をそのまま（「前回」は最後に書いた日）
-  shi.base = sig; shi.day = d; shiSave();
+  shi.base = sig; shi.day = d; shi.act = now(); shiSave();
 }
 function shiSeen(id){ if (shi.marks && shi.marks[id] && !(shi.seen || {})[id]){ (shi.seen || (shi.seen = {}))[id] = 1; shiSave(); } }
 function shiUnseen(){   // まだ開いていない印（消した物は数えない）
@@ -4170,9 +4173,17 @@ function shiDot(el, on, first){
   if (on && !d){ const s = document.createElement('span'); s.className = 'shidot'; s.setAttribute('aria-label', '前回さわった'); first ? el.prepend(s) : el.append(s); }
   else if (!on && d) d.remove();
 }
-function shiLastOk(){   // 最後に書いた話（覚えていなければ、いちばん最近書き換えた話）
-  const w = shi.last && findWork(shi.last.w), x = w && findEp(w, shi.last.ep); if (x) return { w, e:x.e };
-  let best = null; data.works.filter(v => !shiRoom(v)).forEach(v => allEpisodes(v).forEach(({ e }) => { if (e.updatedAt && (!best || e.updatedAt > best.e.updatedAt)) best = { w:v, e }; }));
+function shiItem(w, k, id){
+  if (!w) return null;
+  if (k === 'e'){ const x = findEp(w, id); return x ? x.e : null; }
+  return (k === 'c' ? w.characters : k === 'x' ? w.worldItems : k === 'i' ? w.ideas : []).find(v => v.id === id) || null;
+}
+function shiLastOk(){   // 最後に書いた所（話・人物・世界観・ネタのどれか1つ。覚えていなければ、いちばん最近書き換えた話）
+  const L = shi.last;
+  if (L && L.ep && !L.id){ L.k = 'e'; L.id = L.ep; delete L.ep; }   /* v60 の形から */
+  const w = L && findWork(L.w), x = w && shiItem(w, L.k || 'e', L.id);
+  if (x) return { w, k:L.k || 'e', x, e:x };
+  let best = null; data.works.filter(v => !shiRoom(v)).forEach(v => allEpisodes(v).forEach(({ e }) => { if (e.updatedAt && (!best || e.updatedAt > best.e.updatedAt)) best = { w:v, k:'e', x:e, e }; }));
   return best;
 }
 function shiPaint(){
@@ -4183,7 +4194,7 @@ function shiPaint(){
   if (p[1] === 'w') $app.querySelectorAll('nav.tabs [data-tab]').forEach(b => shiDot(b, vs.some(v => v[0] === p[2] && v[1] === b.dataset.tab)));
   $app.querySelectorAll('#pane .row[data-id]').forEach(r => {
     shiDot(r.querySelector('.t'), un.has(r.dataset.id), true);
-    const on = !!last && r.dataset.id === last.e.id; if (r.classList.contains('shi-last') !== on) r.classList.toggle('shi-last', on);
+    const on = !!last && r.dataset.id === last.x.id; if (r.classList.contains('shi-last') !== on) r.classList.toggle('shi-last', on);
   });
   $app.querySelectorAll('#pane .fhd').forEach(h => {   // たたんだ章・フォルダの見出しにも（中に🔴があれば）
     const box = h.closest('.chap, .fsec'); if (!box) return;
@@ -4192,20 +4203,58 @@ function shiPaint(){
 }
 let shiRaf = 0;
 new MutationObserver(() => { if (!shiRaf) shiRaf = requestAnimationFrame(() => { shiRaf = 0; try { shiPaint(); } catch {} }); }).observe($app, { childList:true, subtree:true });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && data && !loadFailed){ shiRoll(); shiPaint(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ shi.act = now(); shiSave(); return; }
+  if (data && !loadFailed){ shiRoll(); shiPaint(); }
+});
+/* 書いた所を覚える：1文字打ったら（さがす欄は除く）。touch(w) から呼ばれる */
+let shiTyped = 0;
+document.addEventListener('input', e => { const t = e.target; if (t && t.matches && t.matches('textarea, input') && !t.matches('[type=search], [enterkeyhint=search], [type=checkbox], [type=color], [type=file]')) shiTyped = now(); }, true);
+const SHI_K = { e:'body', c:'chars', x:'world', i:'ideas' };
+let shiT = 0;
+function shiTouch(w){
+  if (!data || !w || shiRoom(w) || now() - shiTyped > 1500) return;
+  const p = location.hash.replace(/\?.*$/, '').slice(2).split('/');
+  if (SHI_K[p[0]] && p[1] === w.id && p[2]){ const b = document.getElementById('body'); shi.last = { w:w.id, k:p[0], id:p[2], c:p[0] === 'e' && b ? b.selectionStart : null, at:now() }; }
+  shi.act = now(); clearTimeout(shiT); shiT = setTimeout(shiSave, 500);
+  const d = dayNow(), wd = wdays();
+  if (wd.last !== d){ wd.last = d; wd.n++; save(); toast(`✍ 書いた日 合計${wd.n}日`); }
+}
+/* 部品「書いた日」：合計の日数だけ。初めては、これまでの記録（ここ2週間の数字・話の更新日）から数えた目安から */
+function wdays(){
+  if (data.wdays) return data.wdays;
+  const ds = new Set(), t = dayNow();
+  Object.values(dayMap || {}).forEach(m => Object.entries(m).forEach(([k, v]) => { if (v[1] !== v[0]) ds.add(k); }));
+  data.works.filter(w => !shiRoom(w)).forEach(w => allEpisodes(w).forEach(({ e }) => { if (e.updatedAt) ds.add(shiDayOf(e.updatedAt)); }));
+  ds.delete(t);   /* 今日は1文字書いたときに数える */
+  return (data.wdays = { n:ds.size, last:'', est:true });
+}
 function shiRoute(p){   // 開いたら🔴を消す
-  if ((p[0] === 'e' || p[0] === 'c' || p[0] === 'x' || p[0] === 'i') && p[2]) shiSeen(p[2]);
+  if (!SHI_K[p[0]] || !p[2]) return;
+  shiSeen(p[2]);
+  const L = shiLastOk(), w = L && L.w;   /* 最後に書いた所を開いたら、付箋を1回だけ出す */
+  if (L && L.x.id === p[2] && w.fusen && w.fusen.text && shi.fuShown !== w.fusen.at){ shi.fuShown = w.fusen.at; shiSave(); setTimeout(() => shiToast('🗒 付箋：' + w.fusen.text), 500); }
 }
 /* 作品一覧の「つづきから」 */
+const SHI_NAME = { e:'話', c:'人物', x:'世界観', i:'ネタ' };
+function shiLabel(k, x){
+  const one = t => (t || '').split('\n').map(v => v.trim()).find(Boolean) || '';
+  return k === 'e' ? (x.title || '無題') : k === 'c' ? (x.name || one(x.body) || '名前なし') : k === 'x' ? (x.title || one(x.body) || '名前なし') : (one(x.text) || '（空のネタ）');
+}
 function shiCard(){
-  const L = shiLastOk(); if (!L || shiRoom(L.w)) return '';
-  const tail = L.e.body.replace(/\s+$/, '').slice(-40).replace(/\s+/g, ' ');
+  const wd = data.wdays || (data.works.some(w => !shiRoom(w)) ? wdays() : null);
+  const cnt = wd && wd.n ? `<span class="shicnt">✍ 書いた日 合計 <b>${wd.n}</b>日</span>` : '';
+  const L = shiLastOk();
+  if (!L || shiRoom(L.w)) return cnt ? `<div class="sec-title sec-gear"><span></span>${cnt}</div>` : '';
+  const src = L.k === 'e' ? L.x.body : L.k === 'i' ? '' : (L.x.body || '');
+  const tail = src.replace(/\s+$/, '').slice(-40).replace(/\s+/g, ' ');
   const fu = L.w.fusen && L.w.fusen.text ? L.w.fusen.text : '';
-  return `<div class="sec-title"><span>つづきから</span></div>
+  const at = (shi.last && shi.last.id === L.x.id && shi.last.at) || L.x.updatedAt || L.w.updatedAt;
+  return `<div class="sec-title sec-gear"><span>つづきから</span>${cnt}</div>
     <div class="card shicard">
       <div class="row"><button class="main" id="shiGo">
-        <div class="t">${esc(L.e.title)}</div>
-        <div class="shiw">${fmtDate((shi.last && shi.last.ep === L.e.id && shi.last.at) || L.e.updatedAt)} ・ ${esc(L.w.title)}</div>
+        <div class="t">${L.k !== 'e' ? `<span class="shik">${SHI_NAME[L.k]}</span>` : ''}${esc(shiLabel(L.k, L.x))}</div>
+        <div class="shiw">${fmtDate(at)} ・ ${esc(L.w.title)}</div>
         ${tail ? `<div class="pv shitail">…${esc(tail)}</div>` : ''}
       </button></div>
       ${fu ? `<div class="row shifu"><button class="main" id="shiFu"><div class="pv">🗒 ${esc(fu)}</div></button></div>` : ''}
@@ -4213,7 +4262,7 @@ function shiCard(){
 }
 function shiBindCard(){
   const L = shiLastOk(); if (!L) return;
-  const g = document.getElementById('shiGo'); if (g) g.onclick = () => go(`#/e/${L.w.id}/${L.e.id}`);
+  const g = document.getElementById('shiGo'); if (g) g.onclick = () => go(`#/${L.k}/${L.w.id}/${L.x.id}`);
   const f = document.getElementById('shiFu'); if (f) f.onclick = () => fusenSheet(L.w, renderHome);
 }
 /* 部品「付箋」：次の自分へ一言。作品ごとに1枚 */
@@ -4246,15 +4295,12 @@ function shiRange(t, c){   // 最後に書いた所の直前：2段落まで・1
   }
   return [Math.max(a, end - 120), end];
 }
-function shiEpisode(w, ep, body){
+function shiEpisode(w, ep, body){   // 最後に書いた話なら、書いた所の直前に色
   if (shiRoom(w)) return;
-  let t = 0;
-  body.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shi.last = { w:w.id, ep:ep.id, c:body.selectionStart, at:now() }; shiSave(); }, 500); });
-  const LL = shiLastOk(), L = LL && LL.e.id === ep.id ? (shi.last && shi.last.ep === ep.id ? shi.last : { c:null }) : null;
-  if (!L) return;
-  const [a, z] = shiRange(body.value, L.c != null ? L.c : body.selectionStart);
+  const L = shiLastOk(); if (!L || L.k !== 'e' || L.x.id !== ep.id) return;
+  const c = shi.last && shi.last.id === ep.id && shi.last.c != null ? shi.last.c : body.selectionStart;
+  const [a, z] = shiRange(body.value, c);
   if (z - a > 0) requestAnimationFrame(() => shiMarkRange(body, a, z));
-  if (w.fusen && w.fusen.text && shi.fuShown !== w.fusen.at){ shi.fuShown = w.fusen.at; shiSave(); setTimeout(() => shiToast('🗒 付箋：' + w.fusen.text), 500); }
 }
 function shiMarkRange(ta, a, z){   // textarea の上に、同じ形の見えない写しを重ねて、その範囲だけ色を付ける
   if (!ta.isConnected) return;
@@ -4313,7 +4359,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v60';
+const ROOM_VER = 'v61';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -4351,26 +4397,21 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜④・5分）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜③・5分）。
 しおりは、この確認部屋には付きません。ジヘッドさんの作品（『勇者になんてなりたくなかった』など）で見てください。
 
-① つづきから
-　作品一覧のいちばん上に「つづきから」があります。最後に書いた話の題・作品名・最後の40字が出ます。
-　押すと、その話の書いていた所が開きます。
+① 書いた日
+　作品一覧の「つづきから」の右に「✍ 書いた日 合計 ○日」があります。
+　初めは、これまでの記録（ここ2週間の数字と話の更新日）から数えた目安です。少なめに出ます。
+　今日まだ書いていなければ、どこかで1文字打つと「✍ 書いた日 合計○日」と出て、1つ増えます。同じ日は何文字書いても増えません。朝5時半で次の日になります。
+　カレンダーや連続日数は出しません。
 
-② 最後の数行の色
-　①で開いた話では、最後に書いていた所の直前（2段落・120字まで）が薄い黄色になっています。
-　1文字打つと色は消えます（話を開き直すと、また新しい「最後」に色が付きます）。
+② しおりは1か所
+　人物（または世界観・ネタ）を開いて1文字打ちます → 作品一覧に戻ると「つづきから」がその人物になっています（題の前に「人物」の札）。
+　人物タブを開くと、その人物の行がピンクの帯です。本文タブの帯は消えています（帯は全部で1か所）。
 
-③ 🔴と色の帯
-　作品一覧の作品の題・作品のタブ・話や人物の行の頭に、小さな🔴があります。前回（朝5時半の区切りより前に、最後に書いた日）に触った物です。開くと消えます。
-　初めての今日は、いちばん最近書いた日の「話」だけに付いています（人物・世界観・ネタは、明日から付きます）。
-　本文タブでは、最後に書いていた話の行がピンクの帯になっています。
-
-④ 付箋
-　話を開いて ⋮ →「🗒 付箋（次の自分へ一言）」→ 一言を書いて OK。
-　作品一覧に戻ると「つづきから」の下に黄色い付箋が出ます。押すと 書き直す・はがす。
-　次にその話を開いたとき、下に付箋が6秒出ます（押すと消えます）。書かなくても何も言われません。
+③ 1時間の区切り
+　🔴は、朝5時半の区切りか、アプリを1時間以上閉じたあとに付け直されます。今すぐは試せないので、次に開いたときに見てください。
 
 この作品は確かめ用です。作品一覧で □ を押して → 下の「削除」で消してかまいません（ゴミ箱に入ります）。
 
