@@ -1394,7 +1394,7 @@ function helpSheet(){
     <br><b>🏷 の窓で作る</b>：上の欄に名前を打つと「＋ 新しい人物として作って付ける」が出ます<br>
     <br><b>話ごとの続きから</b>：話を開くと、前にその話で書いていた所から始まります（この端末に覚えます）<br>
     <br><b>絞り込みの「世界観の分類」</b>：本文・ネタ帳で選ぶと、その分類の項目が付いた話・ネタが出ます<br>
-    <br><b>作品一覧の「今日の読みもの」</b>：毎朝5時半ごろ、Claudeがえらんだ記事が5本届きます。押すと記事が開き、💡でネタ帳に入れられます。▾でたたむ、⋮で隠す<br>
+    <br><b>作品一覧の「今日の読みもの」</b>：毎朝5時半に、Claudeがえらんだ記事が5本出ます（えらぶのは週に1回まとめて・v62）。押すと記事が開き、💡でネタ帳に入れられます。▾でたたむ、⋮で隠す<br>
     <br><b>まとめて消す</b>：一覧の行の左の □ →「削除」を2回（作品一覧も同じ）。↶ 1回か、お知らせの「元に戻す」で全部戻ります<br>
     ・右下の字数を押すと：前の話・次の話へ移る／1話の目標を変える／この話のいちばん最後・最初へ<br>
     ・右下の字数：作品の「本文」タブで「1話の目標」を決めると「◯ / 目標 字」になり、届くと色が変わります<br>
@@ -2053,7 +2053,10 @@ function loadYomi(){
   if (yomi || yomiLoading || prefs.yomi === false) return;
   yomiLoading = true;
   fetch('yomimono.json?t=' + Date.now(), { cache:'no-store' }).then(r => r.json()).then(j => {
-    if (j && Array.isArray(j.days)) yomi = j; else yomi = { days:[] };
+    /* v62（ジヘッドさん 2026-12-09「1週間分まとめて集めて、毎日自動で」）：記事は週に1回まとめて先の日付で届く。
+       今日（朝5:30で変わる）までの日だけ出す。先の日は見せない */
+    const t = new Date(Date.now() - (DAY_START_H * 60 + DAY_START_M) * 60e3).toLocaleDateString('sv-SE');
+    if (j && Array.isArray(j.days)) yomi = { ...j, days: j.days.filter(d => d && d.date && d.date <= t).sort((a, b) => a.date < b.date ? 1 : -1) }; else yomi = { days:[] };
   }).catch(() => { yomi = { days:[], failed:true }; }).finally(() => { yomiLoading = false; refreshYomi(); });
 }
 function fmtDay(d){ const m = /^(\d+)-(\d+)-(\d+)$/.exec(d || ''); return m ? `${+m[2]}月${+m[3]}日` : (d || ''); }
@@ -2065,7 +2068,7 @@ function yomiCard(){
   if (fold) return `<div id="yomi">${head}</div>`;
   let body;
   if (!yomi) body = '<div class="note">読み込み中…</div>';
-  else if (!day) body = `<div class="note">${yomi.failed ? '読み込めませんでした（電波を確かめてください）。' : 'まだ届いていません。毎朝5時半ごろに届きます。'}</div>`;
+  else if (!day) body = `<div class="note">${yomi.failed ? '読み込めませんでした（電波を確かめてください）。' : 'まだ届いていません。毎朝5時半に出ます。'}</div>`;
   else {
     const read = yomiRead();
     body = `<div class="card">${day.items.map((it, i) => `
