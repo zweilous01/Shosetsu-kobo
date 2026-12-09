@@ -1424,7 +1424,7 @@ function helpSheet(){
     <br><b>プロフィールの欄（v52）</b>：「＋ 欄を足す」の札は、1回押す＝全員に出る欄（札に「全員」）、2回＝この人だけ（点線の「この人だけ」）、3回＝しまう。新しく作った欄は全員に出ます。世界観の「くわしい設定」も同じ形（全部の項目／この項目だけ）<br>
     <br><b>没にする（v52）</b>：話の本文で文を長押しして選び、⋮ →「✂ 分ける・つなげる・没にする」→「💡 選んだ文をネタ帳へ移す」。ネタ帳に「（没・第◯話より）」で入り、その話に結びつきます<br>
     <br><b>しおり（v60）</b>：前回（朝5時半の区切りより前に、最後に書いた日）に触った話・人物・世界観・ネタに🔴。作品一覧の行と作品のタブにも出ます。開くと消えます。最後に書いた所（話・人物・世界観・ネタのどれか1つ）は一覧で色の帯。作品一覧の上の「つづきから」でそこへ。「前回」は朝5時半の区切りか、1時間以上閉じていたら区切り（v61）。開くと最後の数行に薄い色（打ち始めると消える）<br>
-    <br><b>画像（v64）</b>：ネタと世界観の項目の「🖼 画像」で、ギャラリーから何枚でも入れられます（入れるときに軽く縮めます）。押すと大きく見られます（2本指で広げる・2回たたくと拡大・左右にはらうと次）。🗑 で外せます（↶ で戻せる）。バックアップは「画像も入れる／原稿だけ」を選べます<br>
+    <br><b>画像（v64）</b>：ネタと世界観の項目の下の帯の「🖼 画像」で、ギャラリーから何枚でも入れられます（入れるときに軽く縮めます）。押すと大きく見られます（2本指で広げる・2回たたくと拡大・左右にはらうと次）。🗑 で外せます（↶ で戻せる）。バックアップは「画像も入れる／原稿だけ」を選べます<br>
     <br><b>表の見た目（v64）</b>：ChatGPT の表を文字のまま貼ると、上に「▦ 表」が出て、押すと表の形で見られます。タブ区切りで貼ったときは「|」の形に直します。人物・世界観・ネタで使えます<br>
     <br><b>フォルダの色（v63）</b>：フォルダの名前の下に色の線。フォルダの編集の窓で、左のフォルダの印を押すと色を選べます。人物・世界観・ネタの画面の札は頭2文字（ほかのフォルダと頭が同じときは、違う所まで）<br>
     <br><b>書いた日（v61）</b>：1文字でも書いた日を数えて、合計の日数を「つづきから」の右に出します（朝5時半で日が変わる）。カレンダーや連続日数は出しません。初めは、これまでの記録から数えた目安（少なめ）から始まります<br>
@@ -3987,6 +3987,7 @@ function imgStrip(w, it, el){
   if (!el) return;
   const L = imgsOf(it);
   el.hidden = !L.length;
+  const n = document.getElementById('imgN'); if (n) n.textContent = n.closest('#imgBtn[aria-label]') ? (L.length || '') : L.length;
   el.innerHTML = L.map((id, i) => `<button class="ithumb" data-i="${i}" aria-label="画像${i + 1}を大きく見る"><img alt=""></button>`).join('');
   L.forEach(async (id, i) => { const u = await imgUrl(id), b = el.querySelector(`[data-i="${i}"]`); if (!b) return; if (u) b.firstChild.src = u; else b.innerHTML = '<span class="inone">画像<br>なし</span>'; });
   el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => imgView(w, it, +b.dataset.i, () => imgStrip(w, it, el)); });
@@ -4123,16 +4124,16 @@ function renderTagItem(wid, id, kind){
       <label class="shortl">短縮名<input id="short" value="${esc(it.short || autoShort(it[isChar ? 'name' : 'title']))}" placeholder="札・表・相関図で使う短い名前（頭の名前の4文字までが自動で入ります）" maxlength="12"></label>
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
-      <div class="frow"><button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, isChar ? 'chars' : 'world', fOf(w, isChar ? 'chars' : 'world', it), true)}</span> ▾</button>${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button><button class="pill" id="imgBtn">${I.img}画像</button>`}<button class="pill" id="tblBtn" hidden>${I.tbl}表<b></b></button>
+      <div class="frow"><button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, isChar ? 'chars' : 'world', fOf(w, isChar ? 'chars' : 'world', it), true)}</span> ▾</button>${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}<button class="pill" id="tblBtn" hidden>${I.tbl}表<b></b></button>
 </div>
       ${isChar ? '' : '<div class="istrip" id="istrip" hidden></div>'}
       <div class="prof" id="prof"></div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? 'メモ（自由に）：ほかの人物との関係、場面での動き、決めかねていることなど' : 'メモ（自由に）：設定の中身',
     menuExtra:isChar ? [] : [{ label:'💡 ネタ帳へ移す（場面のかけら・テーマなど）', fn:() => moveToIdeas(w, it) }],
-    foot:`<button class="fbtn" id="seeEps">${I.page}登場話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeRel">${I.rel}関係 ${relsOf(w).filter(r => r.a === id || r.b === id).length}</button>` : ''}${isChar && w.tline && (w.tline.cols || []).some(c => c.char === id) ? `<button class="fbtn" id="seeTl">${I.cmp}年表 ${(w.tline.rows || []).filter(r => !blank((r.cells || {})[w.tline.cols.find(c => c.char === id).id])).length}</button>` : ''}${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
+    foot:`<button class="fbtn" id="seeEps">${I.page}登場話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? '' : `<button class="fbtn" id="imgBtn">${I.img}画像 <span id="imgN">${imgsOf(it).length}</span></button>`}${isChar ? `<button class="fbtn" id="seeRel">${I.rel}関係 ${relsOf(w).filter(r => r.a === id || r.b === id).length}</button>` : ''}${isChar && w.tline && (w.tline.cols || []).some(c => c.char === id) ? `<button class="fbtn" id="seeTl">${I.cmp}年表 ${(w.tline.rows || []).filter(r => !blank((r.cells || {})[w.tline.cols.find(c => c.char === id).id])).length}</button>` : ''}${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
   bindSymbar(body);
-  { const st = document.getElementById('istrip'), add = fs => imgAdd(w, it, fs, () => imgStrip(w, it, st));   // v64 部品「画像」「表の見た目」
+  { const st = document.getElementById('istrip'), add = fs => imgAdd(w, it, fs, () => imgStrip(w, it, st));   // v64 部品「画像」「表の見た目」（画像の札は下の帯：上の札の並びを動かさない）
     richFields(body, () => (isChar ? cName(it) : xName(it)), isChar ? null : add);
     if (!isChar){ imgStrip(w, it, st); document.getElementById('imgBtn').onclick = () => imgPick(add); } }
   profBlock(w, it, isChar ? 'chars' : 'world', document.getElementById('prof'));
@@ -4196,25 +4197,27 @@ function renderTagItem(wid, id, kind){
 }
 
 /* 画面「ネタ」 */
+let ideaImgBind = null;
 function renderIdea(wid, iid, caret){
   const w = findWork(wid); if (!w){ go('#/'); return; }
   const it = w.ideas.find(i => i.id === iid); if (!it){ go(`#/w/${wid}/ideas`); return; }
   const footHtml = () => `<button class="fbtn" id="tagBtn">${I.tag}${it.tags.length || ''}</button>
-    <button class="fbtn" id="epBtn" style="max-width:40%;overflow:hidden;text-overflow:ellipsis">${I.page}${esc(epLabel(w, it.epIds) || '話')}</button>
+    <button class="fbtn" id="epBtn" style="max-width:40%;overflow:hidden;text-overflow:ellipsis">${I.page}${esc(epLabel(w, it.epIds) || '話')}</button><button class="fbtn" id="imgBtn" aria-label="画像">${I.img}<span id="imgN">${imgsOf(it).length || ''}</span></button>
     <div class="grow">${tagsHtml(w, it.tags)}</div><button class="fbtn ${it.used ? 'on' : ''}" id="usedBtn">${it.used ? '✓ 使った' : '使った'}</button>`;
   const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'1行目が題になります。会話の下書き・場面のかけら・テーマなど、長くてもOK',
-    fields:`<div class="fields"><div class="frow"><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, 'ideas', fOf(w, 'ideas', it), true)}</span> ▾</button><button class="pill" id="imgBtn">${I.img}画像</button><button class="pill" id="tblBtn" hidden>${I.tbl}表<b></b></button></div><div class="istrip" id="istrip" hidden></div></div>`,
+    fields:`<div class="fields"><div class="frow"><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, 'ideas', fOf(w, 'ideas', it), true)}</span> ▾</button><button class="pill" id="tblBtn" hidden>${I.tbl}表<b></b></button></div><div class="istrip" id="istrip" hidden></div></div>`,
     menuExtra:[{ label:'◇ 世界観へ移す（設定だったとき）', fn:() => moveToWorld(w, it) }],
     foot:footHtml(), sym:true, delLabel:'このネタを削除' });
   document.getElementById('fldBtn').onclick = () => folderSheet(w, 'ideas', it, () => { const el = document.getElementById('fldName'); if (el) el.innerHTML = fName(w, 'ideas', fOf(w, 'ideas', it), true); });
   bindSymbar(body);
   { const st = document.getElementById('istrip'), add = fs => imgAdd(w, it, fs, () => imgStrip(w, it, st));   // v64 部品「画像」「表の見た目」
-    richFields(body, () => ideaHead(it.text).h || 'ネタ', add); imgStrip(w, it, st); document.getElementById('imgBtn').onclick = () => imgPick(add); }
+    richFields(body, () => ideaHead(it.text).h || 'ネタ', add); imgStrip(w, it, st); ideaImgBind = () => { document.getElementById('imgBtn').onclick = () => imgPick(add); }; ideaImgBind(); }
   const foot = document.querySelector('.foot');
   const bindFoot = () => {
     document.getElementById('tagBtn').onclick = () => tagSheet(w, it, () => { touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); });
     document.getElementById('usedBtn').onclick = () => { rec(); it.used = !it.used; touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); };
     document.getElementById('epBtn').onclick = () => epSheet(w, it, () => { touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); });
+    if (ideaImgBind) ideaImgBind();
   };
   bindFoot();
   body.addEventListener('input', () => { rec('id:' + it.id); it.text = body.value; touch(w); saveSoon(); });
@@ -4663,7 +4666,7 @@ async function addCheckRoom(){
 　2本指で広げる・2回たたくと拡大・もう1回2回たたくと戻る。✕ か戻るボタンで閉じます。
 
 ② 画像を入れる
-　どのネタか世界観の項目で「🖼 画像」→ ギャラリーから選ぶ（何枚でも）。ChatGPT のスクショで試してください。
+　どのネタか世界観の項目で、下の帯の「🖼」→ ギャラリーから選ぶ（何枚でも）。ChatGPT のスクショで試してください。
 　一覧の行に「🖼1」のように枚数が出ます。大きく見る画面の 🗑 を2回押すと外せます（↶ で戻せます）。
 
 ③ 表
