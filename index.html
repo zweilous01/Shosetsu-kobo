@@ -330,6 +330,20 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 #shihl{position:fixed;z-index:4;pointer-events:none;overflow:hidden}#shihl mark{background:rgba(232,160,40,.32);color:transparent;border-radius:3px;box-shadow:0 0 0 1px rgba(232,160,40,.25)}
 .shidot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin:0 6px 2px 0;vertical-align:middle;flex:none}nav.tabs .shidot{margin:0 0 8px 2px;width:7px;height:7px}
 .row.shi-last{background:rgba(233,96,140,.13)}.shicard .t{font-weight:600}.shik{font-size:12px;font-weight:500;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px;vertical-align:2px}.shicnt{font-size:13px;color:var(--sub);margin-left:auto;font-weight:400}.shicnt b{color:var(--accent);font-size:15px}.shiw{font-size:13px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shicard .shitail{margin-top:4px}.shifu{background:rgba(240,200,60,.16);min-height:44px}.shifu .pv{color:var(--ink);-webkit-line-clamp:3}
+/* v64 画像・表 */
+.istrip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.istrip::-webkit-scrollbar{display:none}
+.ithumb{flex:none;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--card)}.ithumb img{width:100%;height:100%;object-fit:cover;display:block}
+.inone{font-size:11px;color:var(--sub);line-height:1.3}
+.vview.iview{background:#111}.iview .vhead{background:rgba(0,0,0,.6);color:#fff;position:relative;z-index:2}
+.ivbox{flex:1;overflow:hidden;touch-action:none;position:relative}.ivbox img{width:100%;height:100%;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-select:none;color:#ccc;font-size:14px;display:block}
+.ivnav{position:absolute;top:50%;width:44px;height:64px;margin-top:-32px;border:0;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font-size:32px;left:4px;z-index:2}.ivnav.r{left:auto;right:4px}.ivnav[hidden]{display:none}
+.ivhint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);left:0;right:0;text-align:center;color:#aaa;font-size:12px;pointer-events:none}
+.tvbody{flex:1;overflow:auto;padding:12px 12px 40px}.tscroll{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tscroll table{border-collapse:collapse;font-size:15px;line-height:1.5;min-width:100%}.tscroll th,.tscroll td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:5.5em}
+.tscroll th{position:sticky;top:0;background:var(--paper);font-weight:700;white-space:nowrap}.tscroll tr:last-child td{border-bottom:0}.tscroll td:first-child,.tscroll th:first-child{font-weight:600;position:sticky;left:0;background:var(--card);min-width:4em}
+.tscroll th:first-child{background:var(--paper);z-index:1}.tvnote{font-size:13px;color:var(--sub)}
+.imk{font-size:12px;color:var(--sub)}
+.pill[hidden],.istrip[hidden]{display:none}
 #fhl{position:fixed;z-index:4;pointer-events:none;background:rgba(224,160,40,.35);border-bottom:2px solid var(--accent);border-radius:2px}
 /* v6：部品「縦書きで見る」 */
 .vview{position:fixed;inset:0;z-index:25;background:var(--paper);display:flex;flex-direction:column}
@@ -523,6 +537,8 @@ const I = {
   person:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   tag:'<svg class="i" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
   x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  img:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg>',
+  tbl:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 10h18M3 14.5h18M9 5v14"/></svg>',
   copy:'<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
   dl:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
   page:'<svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>',
@@ -1255,9 +1271,24 @@ function download(name, text, type){
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function exportBackup(){
+  const ids = imgAllIds(data);
+  if (!ids.length){ exportBackupGo(false); return; }
+  sheet('バックアップを書き出す', [
+    { label:`画像も入れる（${ids.length}枚・ファイルが大きくなります）`, fn:() => exportBackupGo(true) },
+    { label:'原稿だけ（軽い・画像は入らない）', fn:() => exportBackupGo(false) },
+  ], '原稿だけのバックアップを読み込むと、画像のあった所は「画像なし」になります（このスマホに画像が残っていれば、そのまま見られます）。');
+}
+async function exportBackupGo(withImg){
   data.lastBackupAt = now();
-  download(`小説工房バックアップ_${stamp()}.json`, JSON.stringify(data, null, 1), 'application/json');
-  save(); toast('バックアップを書き出しました（ダウンロードフォルダ）'); route(true);
+  let txt = JSON.stringify(data, null, 1), n = 0;
+  if (withImg){
+    toast('画像をまとめています…');
+    const m = {};
+    for (const id of imgAllIds(data)){ const b = await dbGet('img:' + id).catch(() => null); if (b){ m[id] = await blobToUrl(b); n++; } }
+    txt = txt.replace(/\n}\s*$/, `,\n "__imgs": ${JSON.stringify(m)}\n}`);
+  }
+  download(`小説工房バックアップ_${stamp()}${withImg ? '_画像つき' : ''}.json`, txt, 'application/json');
+  save(); toast(withImg ? `バックアップを書き出しました（画像${n}枚つき・ダウンロードフォルダ）` : 'バックアップを書き出しました（ダウンロードフォルダ）'); route(true);
 }
 function importBackup(){ document.getElementById('importFile').click(); }
 document.getElementById('importFile').addEventListener('change', async e => {
@@ -1271,6 +1302,10 @@ document.getElementById('importFile').addEventListener('change', async e => {
   const n = incoming.works.length;
   if (!confirm(`バックアップ（作品 ${n} 件）を読み込みます。\n今アプリにあるデータは、このバックアップの内容に置き換わります。\n\n（念のため、置き換える前のデータはアプリ内に1つだけ控えておきます）\n\n読み込みますか？`)) return;
   await dbSet('beforeImport', { savedAt: now(), data });
+  if (incoming.__imgs && typeof incoming.__imgs === 'object'){   // v64：画像つきのバックアップ
+    for (const [id, u] of Object.entries(incoming.__imgs)){ try { if (/^im_[0-9a-z]+$/.test(id) && /^data:image\//.test(u)){ await dbSet('img:' + id, await urlToBlob(u)); imgUrls.delete(id); } } catch {} }
+  }
+  delete incoming.__imgs;
   rec(); data = migrate(incoming); await save();
   toast('読み込みました'); go('#/'); route(true);
 });
@@ -1389,6 +1424,8 @@ function helpSheet(){
     <br><b>プロフィールの欄（v52）</b>：「＋ 欄を足す」の札は、1回押す＝全員に出る欄（札に「全員」）、2回＝この人だけ（点線の「この人だけ」）、3回＝しまう。新しく作った欄は全員に出ます。世界観の「くわしい設定」も同じ形（全部の項目／この項目だけ）<br>
     <br><b>没にする（v52）</b>：話の本文で文を長押しして選び、⋮ →「✂ 分ける・つなげる・没にする」→「💡 選んだ文をネタ帳へ移す」。ネタ帳に「（没・第◯話より）」で入り、その話に結びつきます<br>
     <br><b>しおり（v60）</b>：前回（朝5時半の区切りより前に、最後に書いた日）に触った話・人物・世界観・ネタに🔴。作品一覧の行と作品のタブにも出ます。開くと消えます。最後に書いた所（話・人物・世界観・ネタのどれか1つ）は一覧で色の帯。作品一覧の上の「つづきから」でそこへ。「前回」は朝5時半の区切りか、1時間以上閉じていたら区切り（v61）。開くと最後の数行に薄い色（打ち始めると消える）<br>
+    <br><b>画像（v64）</b>：ネタと世界観の項目の「🖼 画像」で、ギャラリーから何枚でも入れられます（入れるときに軽く縮めます）。押すと大きく見られます（2本指で広げる・2回たたくと拡大・左右にはらうと次）。🗑 で外せます（↶ で戻せる）。バックアップは「画像も入れる／原稿だけ」を選べます<br>
+    <br><b>表の見た目（v64）</b>：ChatGPT の表を文字のまま貼ると、上に「▦ 表」が出て、押すと表の形で見られます。タブ区切りで貼ったときは「|」の形に直します。人物・世界観・ネタで使えます<br>
     <br><b>フォルダの色（v63）</b>：フォルダの名前の下に色の線。フォルダの編集の窓で、左のフォルダの印を押すと色を選べます。人物・世界観・ネタの画面の札は頭2文字（ほかのフォルダと頭が同じときは、違う所まで）<br>
     <br><b>書いた日（v61）</b>：1文字でも書いた日を数えて、合計の日数を「つづきから」の右に出します（朝5時半で日が変わる）。カレンダーや連続日数は出しません。初めは、これまでの記録から数えた目安（少なめ）から始まります<br>
     <br><b>付箋（v60）</b>：書く画面の ⋮ →「🗒 付箋」で次の自分へ一言。「つづきから」の下と、その話を開いたときに出ます。押すと書き直す・はがす<br>
@@ -2758,7 +2795,7 @@ function paneWorld(w, pane){
   const row = x => `<div class="row" data-id="${x.id}" data-q="${esc(hay(x))}">
       <button class="main" data-x="${x.id}">
         <div class="t">${esc(xName(x))}</div>
-        ${catsOf(x).length || pplOf(x).length ? `<div class="m">${catsHtml(w, x)}${sortTags(w, pplOf(x)).map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(shortOf(c))}</span>`).join('')}</div>` : ''}
+        ${catsOf(x).length || pplOf(x).length || imgsOf(x).length ? `<div class="m">${imgsOf(x).length ? `<span class="imk">🖼${imgsOf(x).length}</span>` : ''}${catsHtml(w, x)}${sortTags(w, pplOf(x)).map(id => charOf(w, id)).filter(Boolean).map(c => `<span class="tag"><span class="dot" style="${dotStyle(c.color)}"></span>${esc(shortOf(c))}</span>`).join('')}</div>` : ''}
       </button>
       <span hidden data-delx="${x.id}"></span>
     </div>`;
@@ -2847,7 +2884,7 @@ function paneIdeas(w, pane){
         <button class="main" data-i="${i.id}">
           <div class="t">${esc(h) || '（空のメモ）'}</div>
           ${rest ? `<div class="pv">${esc(rest)}</div>` : ''}
-          <div class="m">${i.used ? '<span class="usedmk">✓ 使った</span>' : ''}${tagsHtml(w, i.tags)}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span></div>
+          <div class="m">${i.used ? '<span class="usedmk">✓ 使った</span>' : ''}${imgsOf(i).length ? `<span class="imk">🖼${imgsOf(i).length}</span>` : ''}${tagsHtml(w, i.tags)}${epLabel(w, i.epIds) ? `<span>📄 ${esc(epLabel(w, i.epIds))}</span>` : ''}<span>${fmtDate(i.createdAt)}</span></div>
         </button>
         <span hidden data-deli="${i.id}"></span>
       </div>`; };
@@ -3893,6 +3930,182 @@ function relMenu(w){
   ], '丸の色は人物の色です。「✎ 編集」で：丸を2つ押すと関係ができます。丸を囲みの中へ動かすと入り、外へ動かすと出ます。囲みの名前を押すと、形を変えられます（L字・凹も）。', null, '閉じる');
 }
 
+/* ===== v64 部品「画像」（ジヘッドさん 2026-12-10「ChatGPT とネタ出しをしていて、参考画像や表を取り込みたい」「重くならない方向で」）
+   ・ネタと世界観の項目に画像を何枚でも。札「🖼 画像」→ ギャラリーから選ぶ（何枚でも）。書く欄に画像を貼り付けても入る（できるスマホなら）
+   ・重くならないように：画像は原稿とは別の置き場（保存庫の 'img:番号'）にしまい、原稿には番号だけ（it.imgs = ['im_…']）。
+     取り込むときに縮める（長い辺2000・画素220万まで・WebP 82%。表のスクショの字が読める大きさは残す）。1枚およそ100〜400KB
+   ・押すと大きく見る（2本指で広げる・2回たたくと拡大・左右にはらうと次の画像）。🗑 で外す（↶ で戻せる）
+   ・使われなくなった画像は、次にアプリを開いたとき片付ける（ゴミ箱・控えに残っている物は消さない）
+   ・バックアップ：書き出すときに「画像も入れる／原稿だけ」を選ぶ。画像は data.__imgs に入る（古い版のアプリでも読める）
+   部品「表の見た目」：ChatGPT の表（「| 家畜 | 資源 |」の形や、タブ区切り）を文字のまま貼ると、札「▦ 表」で表の見た目で見られる。
+     タブ区切りで貼ったときは「|」の形に直して入れる。検索にも当たり、あとで書き直せる。人物・世界観・ネタで使える */
+const IMG_SIDE = 2000, IMG_PX = 2.2e6;
+const imgsOf = it => Array.isArray(it && it.imgs) ? it.imgs : [];
+const imgUrls = new Map();
+async function dbDel(key){
+  const db = await openDB();
+  return new Promise((res, rej) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).delete(key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+}
+async function dbKeys(){
+  const db = await openDB();
+  return new Promise((res, rej) => { const r = db.transaction(STORE).objectStore(STORE).getAllKeys(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+}
+async function imgShrink(file){
+  let src, url = '';
+  try { src = await createImageBitmap(file); }
+  catch { url = URL.createObjectURL(file); src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; }); }
+  const W = src.width, H = src.height, k = Math.min(1, IMG_SIDE / Math.max(W, H), Math.sqrt(IMG_PX / (W * H)));
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * k)); cv.height = Math.max(1, Math.round(H * k));
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, cv.width, cv.height);
+  if (src.close) src.close(); if (url) URL.revokeObjectURL(url);
+  const tb = t => new Promise(r => cv.toBlob(r, t, 0.82));
+  let b = await tb('image/webp'); if (!b || b.type !== 'image/webp') b = await tb('image/jpeg');
+  if (k === 1 && file.size && b && file.size <= b.size && /^image\/(jpeg|webp|png|gif)$/.test(file.type)) b = file;   // 元の方が軽ければ元のまま
+  return b;
+}
+async function imgAdd(w, it, files, after){
+  const L = [...(files || [])].filter(f => /^image\//.test(f.type)); if (!L.length) return;
+  toast(`画像を取り込んでいます（${L.length}枚）…`);
+  const ids = [];
+  for (const f of L){ try { const b = await imgShrink(f); if (!b) continue; const id = 'im_' + uid(); await dbSet('img:' + id, b); ids.push(id); } catch {} }
+  if (!ids.length){ toast('画像を読み込めませんでした'); return; }
+  rec(); it.imgs = [...imgsOf(it), ...ids]; touch(w); save();
+  toast(ids.length < L.length ? `画像を${ids.length}枚入れました（${L.length - ids.length}枚は読み込めませんでした）` : `画像を${ids.length}枚入れました`, true);
+  if (after) after();
+}
+async function imgUrl(id){
+  if (imgUrls.has(id)) return imgUrls.get(id);
+  const b = await dbGet('img:' + id).catch(() => null), u = b ? URL.createObjectURL(b) : '';
+  if (u) imgUrls.set(id, u); return u;
+}
+function imgPick(cb){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.style.display = 'none';
+  inp.onchange = () => { cb(inp.files); inp.remove(); }; document.body.append(inp); inp.click();
+}
+/* 書く画面の画像の帯（小さく横に並べる） */
+function imgStrip(w, it, el){
+  if (!el) return;
+  const L = imgsOf(it);
+  el.hidden = !L.length;
+  el.innerHTML = L.map((id, i) => `<button class="ithumb" data-i="${i}" aria-label="画像${i + 1}を大きく見る"><img alt=""></button>`).join('');
+  L.forEach(async (id, i) => { const u = await imgUrl(id), b = el.querySelector(`[data-i="${i}"]`); if (!b) return; if (u) b.firstChild.src = u; else b.innerHTML = '<span class="inone">画像<br>なし</span>'; });
+  el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => imgView(w, it, +b.dataset.i, () => imgStrip(w, it, el)); });
+}
+/* 大きく見る：2本指で広げる・2回たたくと拡大・はらうと次 */
+function imgView(w, it, start, after){
+  let i = start;
+  const v = document.createElement('div'); v.className = 'vview iview';
+  v.innerHTML = `<div class="vhead"><b id="ivc" style="flex:1"></b><button class="ibtn" id="ivdel" aria-label="この画像を外す">${I.trash}</button><button class="ibtn" id="ivx" aria-label="閉じる">${I.x}</button></div>
+    <div class="ivbox" id="ivbox"><img id="ivimg" alt="" draggable="false"></div>
+    <button class="ivnav" id="ivp" aria-label="前の画像">‹</button><button class="ivnav r" id="ivn" aria-label="次の画像">›</button>
+    <div class="ivhint">2本指で広げる・2回たたくと拡大</div>`;
+  document.body.appendChild(v);
+  const box = v.querySelector('#ivbox'), img = v.querySelector('#ivimg'), del = v.querySelector('#ivdel');
+  let s = 1, tx = 0, ty = 0;
+  const put = () => { img.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; };
+  const reset = () => { s = 1; tx = ty = 0; put(); };
+  const zoomAt = (px, py, ns) => { ns = Math.max(1, Math.min(6, ns)); tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns; if (s === 1){ tx = ty = 0; } put(); };
+  const show = async () => {
+    const L = imgsOf(it); if (!L.length){ history.back(); return; }
+    i = Math.max(0, Math.min(i, L.length - 1)); reset();
+    v.querySelector('#ivc').textContent = `画像 ${i + 1} / ${L.length}`;
+    v.querySelector('#ivp').hidden = i === 0; v.querySelector('#ivn').hidden = i === L.length - 1;
+    const u = await imgUrl(L[i]); img.src = u || ''; img.alt = u ? '' : '画像がありません（原稿だけのバックアップから読み込んだときなど）';
+  };
+  const P = new Map(); let g0 = null, last = 0, moved = false;
+  const pt = e => { const r = box.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
+  box.addEventListener('pointerdown', e => { box.setPointerCapture(e.pointerId); P.set(e.pointerId, pt(e)); moved = false; g0 = null; });
+  box.addEventListener('pointermove', e => {
+    if (!P.has(e.pointerId)) return; const p = pt(e), q = P.get(e.pointerId);
+    if (P.size === 2){
+      const [a, b] = [...P.values()], other = a === q ? b : a, d = Math.hypot(p.x - other.x, p.y - other.y), m = { x:(p.x + other.x) / 2, y:(p.y + other.y) / 2 };
+      if (!g0) g0 = { d, s, m }; else { zoomAt(m.x, m.y, g0.s * d / g0.d); tx += m.x - g0.m.x; ty += m.y - g0.m.y; g0.m = m; put(); }
+      moved = true;
+    } else if (P.size === 1){
+      const dx = p.x - q.x, dy = p.y - q.y;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      if (s > 1){ tx += dx; ty += dy; put(); }
+      else { q.sx = (q.sx || 0) + dx; }
+    }
+    P.set(e.pointerId, Object.assign(p, { sx:q.sx }));
+  });
+  const up = e => {
+    const q = P.get(e.pointerId); P.delete(e.pointerId); if (P.size < 2) g0 = null;
+    if (!q || P.size) return;
+    if (s === 1 && Math.abs(q.sx || 0) > 60){ i += q.sx < 0 ? 1 : -1; show(); return; }
+    if (!moved){ const t = now(); if (t - last < 300){ s > 1 ? reset() : zoomAt(q.x, q.y, 2.5); last = 0; } else last = t; }
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  v.querySelector('#ivp').onclick = () => { i--; show(); };
+  v.querySelector('#ivn').onclick = () => { i++; show(); };
+  twoTap(del, () => { rec(); const L = [...imgsOf(it)]; L.splice(i, 1); it.imgs = L; touch(w); save(); toast('画像を外しました', true); if (after) after(); show(); });
+  history.pushState({ iview:1 }, '', location.hash);
+  const close = () => { v.remove(); window.removeEventListener('popstate', close); window.removeEventListener('hashchange', close); };
+  window.addEventListener('popstate', close); window.addEventListener('hashchange', close);
+  v.querySelector('#ivx').onclick = () => history.back();
+  show();
+}
+/* 使われなくなった画像を片付ける（アプリを開いて少したってから。↶ の履歴は閉じると消えるので、そのあとなら安全） */
+async function imgGc(){
+  try {
+    const keys = (await dbKeys()).filter(k => typeof k === 'string' && k.startsWith('img:')); if (!keys.length) return;
+    let hay = JSON.stringify(data);
+    for (const k of ['beforeImport', 'beforeReplace']){ const b = await dbGet(k).catch(() => null); if (b) hay += JSON.stringify(b); }
+    const used = new Set(hay.match(/im_[0-9a-z]+/g) || []);
+    for (const k of keys) if (!used.has(k.slice(4))) await dbDel(k);
+  } catch {}
+}
+function imgAllIds(d){ return [...new Set(JSON.stringify(d).match(/"im_[0-9a-z]+"/g) || [])].map(x => x.slice(1, -1)); }
+const blobToUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+async function urlToBlob(u){ return (await fetch(u)).blob(); }
+
+/* 部品「表の見た目」 */
+function tablesIn(text){
+  const out = []; let cur = null, kind = '';
+  const flush = () => { if (cur && cur.length >= 2) out.push(cur); cur = null; };
+  (text || '').split('\n').forEach(raw => {
+    const t = raw.trim(), md = /^\|.*\|/.test(t), tsv = !md && raw.includes('\t'), k = md ? 'md' : tsv ? 'tsv' : '';
+    if (k !== kind){ flush(); kind = k; }
+    if (!k) return;
+    if (md){ if (/^\|[\s:|-]*$/.test(t) && t.includes('-')) return; (cur || (cur = [])).push(t.replace(/^\||\|$/g, '').split('|').map(c => c.trim())); }
+    else (cur || (cur = [])).push(raw.split('\t').map(c => c.trim()));
+  });
+  flush(); return out;
+}
+function tableView(title, text){
+  const T = tablesIn(text); if (!T.length) return;
+  const v = document.createElement('div'); v.className = 'vview tview';
+  v.innerHTML = `<div class="vhead"><b style="flex:1">${esc(title)}（表・見るだけ）</b><button class="ibtn" id="tvx" aria-label="閉じる">${I.x}</button></div>
+    <div class="tvbody">${T.map(rows => { const n = Math.max(...rows.map(r => r.length)), pad = r => [...r, ...Array(n - r.length).fill('')];
+      return `<div class="tscroll"><table><thead><tr>${pad(rows[0]).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${pad(r).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }).join('')}
+    <p class="tvnote">直すときは、書く欄の「|」の行を書きかえます。</p></div>`;
+  document.body.appendChild(v);
+  history.pushState({ tview:1 }, '', location.hash);
+  const close = () => { v.remove(); window.removeEventListener('popstate', close); window.removeEventListener('hashchange', close); };
+  window.addEventListener('popstate', close); window.addEventListener('hashchange', close);
+  v.querySelector('#tvx').onclick = () => history.back();
+}
+/* 書く画面に付ける：▦ 表 の札（表があるときだけ出る）・貼り付け（画像／タブ区切りの表） */
+function richFields(body, titleOf, onImg){
+  const tb = document.getElementById('tblBtn');
+  const upd = () => { if (!tb) return; const n = tablesIn(body.value).length; tb.hidden = !n; tb.querySelector('b').textContent = n > 1 ? n : ''; };
+  let t = 0; body.addEventListener('input', () => { clearTimeout(t); t = setTimeout(upd, 400); });
+  if (tb) tb.onclick = () => tableView(titleOf(), body.value);
+  upd();
+  body.addEventListener('paste', e => {
+    const cd = e.clipboardData; if (!cd) return;
+    const files = [...(cd.files || [])].filter(f => /^image\//.test(f.type));
+    if (files.length){ if (onImg){ e.preventDefault(); onImg(files); } return; }
+    const txt = cd.getData('text/plain') || '', ls = txt.replace(/\r/g, '').split('\n');
+    if (ls.filter(l => l.includes('\t')).length < 2) return;
+    e.preventDefault();
+    const md = []; let head = true;
+    ls.forEach(l => { if (l.includes('\t')){ const c = l.split('\t').map(x => x.trim()); md.push(`| ${c.join(' | ')} |`); if (head){ md.push(`|${c.map(() => '---').join('|')}|`); head = false; } } else { md.push(l); head = true; } });
+    body.setRangeText(md.join('\n'), body.selectionStart, body.selectionEnd, 'end'); body.dispatchEvent(new Event('input'));
+    toast('表を「|」の形で貼りました（上の ▦ 表 で表の見た目）');
+  });
+}
+
 /* 画面「人物」と「世界観の項目」（ほぼ同じ形） */
 function renderTagItem(wid, id, kind){
   const w = findWork(wid); if (!w){ go('#/'); return; }
@@ -3910,14 +4123,18 @@ function renderTagItem(wid, id, kind){
       <label class="shortl">短縮名<input id="short" value="${esc(it.short || autoShort(it[isChar ? 'name' : 'title']))}" placeholder="札・表・相関図で使う短い名前（頭の名前の4文字までが自動で入ります）" maxlength="12"></label>
       ${isChar ? `<label>役割など<input id="sub" value="${esc(it.role)}" placeholder="例：主人公／探索者／敵の幹部"></label>`
                : ''}
-      <div class="frow"><button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, isChar ? 'chars' : 'world', fOf(w, isChar ? 'chars' : 'world', it), true)}</span> ▾</button>${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button>`}
+      <div class="frow"><button class="pill" id="colBtn"><span class="dot ${isChar ? '' : 'sq'}" id="colDot" style="${dotStyle(it.color)}"></span>色</button><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, isChar ? 'chars' : 'world', fOf(w, isChar ? 'chars' : 'world', it), true)}</span> ▾</button>${isChar ? '' : `<button class="pill" id="catBtn">${catsOf(it).length ? '' : I.tag}<span id="catName">${catsHtml(w, it) || '分類なし'}</span> ▾</button><button class="pill" id="pplBtn">${I.person}<span id="pplName">${esc(pplLabel(w, it))}</span> ▾</button><button class="pill" id="imgBtn">${I.img}画像</button>`}<button class="pill" id="tblBtn" hidden>${I.tbl}表<b></b></button>
 </div>
+      ${isChar ? '' : '<div class="istrip" id="istrip" hidden></div>'}
       <div class="prof" id="prof"></div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? 'メモ（自由に）：ほかの人物との関係、場面での動き、決めかねていることなど' : 'メモ（自由に）：設定の中身',
     menuExtra:isChar ? [] : [{ label:'💡 ネタ帳へ移す（場面のかけら・テーマなど）', fn:() => moveToIdeas(w, it) }],
     foot:`<button class="fbtn" id="seeEps">${I.page}登場話 ${eps.length}</button><button class="fbtn" id="seeIdeas">${I.idea}ネタ ${nIdeas}</button>${isChar ? `<button class="fbtn" id="seeRel">${I.rel}関係 ${relsOf(w).filter(r => r.a === id || r.b === id).length}</button>` : ''}${isChar && w.tline && (w.tline.cols || []).some(c => c.char === id) ? `<button class="fbtn" id="seeTl">${I.cmp}年表 ${(w.tline.rows || []).filter(r => !blank((r.cells || {})[w.tline.cols.find(c => c.char === id).id])).length}</button>` : ''}${isChar ? `<button class="fbtn" id="seeWorld"><span class="dot sq" style="${dotStyle('')};width:10px;height:10px"></span>世界観 ${w.worldItems.filter(x => pplOf(x).includes(id)).length}</button>` : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
   bindSymbar(body);
+  { const st = document.getElementById('istrip'), add = fs => imgAdd(w, it, fs, () => imgStrip(w, it, st));   // v64 部品「画像」「表の見た目」
+    richFields(body, () => (isChar ? cName(it) : xName(it)), isChar ? null : add);
+    if (!isChar){ imgStrip(w, it, st); document.getElementById('imgBtn').onclick = () => imgPick(add); } }
   profBlock(w, it, isChar ? 'chars' : 'world', document.getElementById('prof'));
   selectAllIfNew(isChar ? ttl : body);
   setTimeout(() => openPendingFind(body, () => { it.body = body.value; touch(w); saveSoon(); }));
@@ -3986,11 +4203,13 @@ function renderIdea(wid, iid, caret){
     <button class="fbtn" id="epBtn" style="max-width:40%;overflow:hidden;text-overflow:ellipsis">${I.page}${esc(epLabel(w, it.epIds) || '話')}</button>
     <div class="grow">${tagsHtml(w, it.tags)}</div><button class="fbtn ${it.used ? 'on' : ''}" id="usedBtn">${it.used ? '✓ 使った' : '使った'}</button>`;
   const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'1行目が題になります。会話の下書き・場面のかけら・テーマなど、長くてもOK',
-    fields:`<div class="fields"><div class="frow"><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, 'ideas', fOf(w, 'ideas', it), true)}</span> ▾</button></div></div>`,
+    fields:`<div class="fields"><div class="frow"><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, 'ideas', fOf(w, 'ideas', it), true)}</span> ▾</button><button class="pill" id="imgBtn">${I.img}画像</button><button class="pill" id="tblBtn" hidden>${I.tbl}表<b></b></button></div><div class="istrip" id="istrip" hidden></div></div>`,
     menuExtra:[{ label:'◇ 世界観へ移す（設定だったとき）', fn:() => moveToWorld(w, it) }],
     foot:footHtml(), sym:true, delLabel:'このネタを削除' });
   document.getElementById('fldBtn').onclick = () => folderSheet(w, 'ideas', it, () => { const el = document.getElementById('fldName'); if (el) el.innerHTML = fName(w, 'ideas', fOf(w, 'ideas', it), true); });
   bindSymbar(body);
+  { const st = document.getElementById('istrip'), add = fs => imgAdd(w, it, fs, () => imgStrip(w, it, st));   // v64 部品「画像」「表の見た目」
+    richFields(body, () => ideaHead(it.text).h || 'ネタ', add); imgStrip(w, it, st); document.getElementById('imgBtn').onclick = () => imgPick(add); }
   const foot = document.querySelector('.foot');
   const bindFoot = () => {
     document.getElementById('tagBtn').onclick = () => tagSheet(w, it, () => { touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); });
@@ -4009,7 +4228,7 @@ function moveToIdeas(w, x){
   const nEp = allEpisodes(w).filter(e => e.e.tags.includes(x.id)).length, nI = w.ideas.filter(i => i.tags.includes(x.id)).length;
   const go2 = f => {
     rec(); const ttl = (x.title || '').trim();
-    const it = { id:uid(), text:(ttl && !X_DEFAULT.includes(ttl) ? ttl + '\n' : '') + (x.body || ''), tags:[...pplOf(x)].filter(id => charOf(w, id)), used:false, epIds:[], createdAt:now(), folder:f };
+    const it = { id:uid(), text:(ttl && !X_DEFAULT.includes(ttl) ? ttl + '\n' : '') + (x.body || ''), tags:[...pplOf(x)].filter(id => charOf(w, id)), used:false, epIds:[], createdAt:now(), folder:f, imgs:[...imgsOf(x)] };
     w.ideas.unshift(it); removeTag(w, x.id); save(); go(`#/i/${w.id}/${it.id}`); setTimeout(() => toast('ネタ帳へ移しました', true), 50);
   };
   sheet(`ネタ帳へ移す：${xName(x)}`, [
@@ -4019,7 +4238,7 @@ function moveToIdeas(w, x){
 function moveToWorld(w, it){
   const go2 = f => {
     rec(); const { h, rest } = ideaHead(it.text);
-    const x = { id:uid(), title:h.slice(0, 40), cat:'', color:'', body:rest || '', tags:it.tags.filter(id => charOf(w, id)), folder:f };
+    const x = { id:uid(), title:h.slice(0, 40), cat:'', color:'', body:rest || '', tags:it.tags.filter(id => charOf(w, id)), folder:f, imgs:[...imgsOf(it)] };
     if (!rest){ x.title = ''; x.body = it.text; }
     w.worldItems.unshift(x); w.ideas = w.ideas.filter(i => i !== it); touch(w); save(); go(`#/x/${w.id}/${x.id}`); setTimeout(() => toast('世界観へ移しました', true), 50);
   };
@@ -4385,7 +4604,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v63';
+const ROOM_VER = 'v64';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -4424,22 +4643,35 @@ async function addCheckRoom(){
   w.ideas.push({ id:uid(), text:'1行だけの長いネタ：魔女は昔、勇者の仲間だった。だから悠真を見て、昔の勇者を思い出して少しだけ優しくする', tags:[], used:false, epIds:[], createdAt:now(), folder:'場面のかけら' });
   w.ideas.push({ id:uid(), text:'使ったネタ：王都の門で雨宿り\n第2話で使った', tags:[], used:true, epIds:[], createdAt:now(), folder:'場面のかけら' });
   w.ideas.push({ id:uid(), text:'', tags:[], used:false, epIds:[], createdAt:now(), folder:'テーマ' });
+  /* v64 の確かめ用：表のネタ・画像つきのネタ */
+  w.ideas.unshift({ id:uid(), text:'家畜ごとの資源（表の確かめ）\n| 家畜 | 主に利用する資源 | 得られる利益 | 最大の制約 |\n|---|---|---|---|\n| 牛 | 草・藁 | 労働力・乳・肉 | 冬用飼料・購入費 |\n| 羊 | 草・刈り株 | 毛・肉・乳・肥料 | 放牧地・冬越し |\n| ヤギ | 葉・低木・草 | 乳・肉 | 植生への被害 |\n| 豚 | 木の実・食品副産物 | 肉・脂 | 飼料不足時の食料競合 |\n| 鶏 | 虫・穀物くず | 卵・肉 | 捕食・補助飼料 |\n\n下に文章を続けても大丈夫です。', tags:[], used:false, epIds:[], createdAt:now(), folder:'' });
+  try {
+    const cv = document.createElement('canvas'); cv.width = 800; cv.height = 500; const g = cv.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 500); gr.addColorStop(0, '#9cc7e8'); gr.addColorStop(.55, '#e8f0f4'); gr.addColorStop(.56, '#7fa35a'); gr.addColorStop(1, '#4f7d3a'); g.fillStyle = gr; g.fillRect(0, 0, 800, 500);
+    g.fillStyle = '#fff'; for (let k = 0; k < 40; k++){ g.beginPath(); g.ellipse(80 + (k * 97) % 640, 330 + (k * 53) % 140, 14, 9, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#333'; g.font = 'bold 44px sans-serif'; g.fillText('確かめ用の画像（草原の村）', 40, 80);
+    const b = await new Promise(r => cv.toBlob(r, 'image/webp', .8)), id = 'im_' + uid(); if (b){ await dbSet('img:' + id, b);
+      w.ideas.unshift({ id:uid(), text:'画像つきのネタ（確かめ）\n広大な草原のある村：牛や羊が有利', tags:[], used:false, epIds:[], createdAt:now(), folder:'', imgs:[id] }); }
+  } catch {}
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜③・3分）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜④・5分）。
 
-① フォルダに色を付ける
-　この作品の「世界観」タブ → 下の帯の「フォルダ」→ 窓の左のフォルダの印を押す → 色を選ぶ。
-　一覧のフォルダの見出しの名前の下に、色の線が出ます。
+① 画像を見る
+　この作品の「ネタ帳」→「画像つきのネタ」を開く。上に小さな画像が並んでいます。押すと大きく見られます。
+　2本指で広げる・2回たたくと拡大・もう1回2回たたくと戻る。✕ か戻るボタンで閉じます。
 
-② 項目の画面の札
-　「表層（暮らし・文化）」に入っている項目を開くと、フォルダの札が「表層」（頭2文字）と色の線になっています。
-　「表層の村」のように頭2文字が同じフォルダがあるときは、違う所まで伸びます（「表層（」「表層の」）。
+② 画像を入れる
+　どのネタか世界観の項目で「🖼 画像」→ ギャラリーから選ぶ（何枚でも）。ChatGPT のスクショで試してください。
+　一覧の行に「🖼1」のように枚数が出ます。大きく見る画面の 🗑 を2回押すと外せます（↶ で戻せます）。
 
-③ フォルダを選ぶ窓
-　札を押すと、フォルダの一覧も色の線つきです。窓の題は項目の短縮名だけになりました（前は長い書き出し）。
-　人物・ネタのフォルダも同じです。
+③ 表
+　「家畜ごとの資源（表の確かめ）」を開く → 上の「▦ 表」→ 表の形で見られます（横にはみ出す表は横にずらせます）。
+　ChatGPT の表をコピーして、新しいネタに貼ってみてください。「▦ 表」が出れば成功です。出なかったら、どんな形で貼られたか教えてください。
+
+④ バックアップ
+　作品一覧の「バックアップ」で「画像も入れる／原稿だけ」を選べます。
 
 この作品は確かめ用です。作品一覧で □ を押して → 下の「削除」で消してかまいません（ゴミ箱に入ります）。
 
@@ -4457,6 +4689,7 @@ async function addCheckRoom(){
   if (wasOld) await save();
   await addCheckRoom();
   try { shiRoll(); } catch {}   // v60 部品「しおり」
+  setTimeout(imgGc, 8000);   // v64：使われなくなった画像を片付ける
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const sp = loadSpot(), bare = !location.hash || location.hash === '#' || location.hash === '#/';
   const newDay = newDayCome();   // v37 部品「朝のリセット」
