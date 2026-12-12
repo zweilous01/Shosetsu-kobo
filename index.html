@@ -401,6 +401,35 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .pcards{display:flex;flex-direction:column;gap:6px;padding:8px 8px 8px;min-height:8px}.pcards[hidden]{display:none}   /* v58：たたんでも中が出ていた（display が hidden に勝っていた） */
 .pempty{color:var(--sub);font-size:14px;padding:6px 4px;text-align:left}
 .pcard{display:block;width:100%;background:var(--bg,var(--paper));border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.6;white-space:pre-wrap;color:var(--ink);text-align:left;font-family:inherit;outline:none;resize:none;box-sizing:border-box}
+/* v65：プロットのページ（本文と同じ明朝・行間） */
+.ptext{display:block;width:calc(100% - 16px);margin:6px 8px 10px;min-height:160px;resize:none;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.9;padding:12px 14px}
+.ptext[hidden]{display:none}.ptext:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+/* v65 部品「参照窓」（アイビスペイントの参照ウィンドウ・漫画工房の参照ウィンドウの形を、文に置きかえた）：浮かせる（つかんで動かす・角で大きさ）／上に固定（本文と上下に分ける）／小さくする */
+#refWin:not(.min){container-type:inline-size}#refWin{position:fixed;z-index:20;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px rgb(0 0 0 / .22);overflow:hidden;color:var(--ink)}
+#refWin.dock{position:relative;z-index:1;inset:auto;width:auto!important;left:auto!important;top:auto!important;border-radius:0;border-width:0 0 1px;box-shadow:none;flex:none}
+#refWin .rwh{display:flex;align-items:center;gap:0;min-height:44px;padding:0 2px 0 4px;background:var(--accent-soft);border-bottom:1px solid var(--line);touch-action:none;cursor:grab;flex:none}
+#refWin .rwh button{flex:none;width:40px;height:44px;display:grid;place-items:center;font-size:18px;color:var(--ink)}
+#refWin .rwh button:disabled{opacity:.3}
+#refWin #rwSel{flex:1 1 auto;width:auto;min-width:0;justify-content:flex-start;display:flex;gap:4px;padding:0 6px;font-size:14px;font-weight:700;text-align:left}
+#refWin #rwSel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#refWin #rwSel small{font-weight:400;color:var(--sub);font-size:12px}#refWin .rwg{width:14px;flex:none;align-self:stretch;background:radial-gradient(circle,var(--sub) 1.3px,transparent 1.6px) 0 0/7px 7px;opacity:.55;margin:12px 0 12px 4px}
+#refWin .rwbody{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 14px 40px;font-family:var(--serif);line-height:1.85;-webkit-user-select:text;user-select:text}
+#refWin .rwbody h4{margin:6px 0 0;padding:2px 0 1px;font-family:var(--sans);font-size:12px;color:var(--accent);border-bottom:1px dashed var(--line);z-index:1}
+#refWin .rwt{white-space:pre-wrap;margin:6px 0 14px}
+#refWin .rwt.empty{color:var(--sub);font-family:var(--sans);font-size:13px}
+#refWin .rwc{margin:0 0 14px;padding-left:1.2em;font-size:.94em}
+#refWin .rwc li{margin:2px 0}
+#refWin .rwsz{position:absolute;right:0;bottom:0;width:34px;height:34px;touch-action:none;cursor:nwse-resize;background:linear-gradient(135deg,transparent 55%,var(--sub) 55%,var(--sub) 61%,transparent 61%,transparent 72%,var(--sub) 72%,var(--sub) 78%,transparent 78%)}
+#refWin .rwszL{left:0;right:auto;cursor:nesw-resize;transform:scaleX(-1)}
+#refWin.dock .rwsz{display:none}
+#refWin .rwdk{display:none;height:22px;flex:none;touch-action:none;place-items:center;background:var(--bg);border-top:1px solid var(--line);cursor:ns-resize}
+#refWin .rwdk span{width:44px;height:5px;border-radius:3px;background:var(--sub);opacity:.6}
+#refWin.dock .rwdk{display:grid}
+#refWin.min{width:auto!important;height:auto!important;border-radius:999px}
+#refWin.min .rwbody,#refWin.min .rwsz,#refWin.min .rwdk,#refWin.min .rwfull{display:none!important}
+#refWin.min .rwh{border:0;padding-right:6px}
+#refWin.min #rwSel{max-width:52vw}
+@container (max-width:300px){#refWin .rwh button{width:32px}#refWin #rwSel small{display:none}}
+@container (max-width:240px){#refWin #rwMore{display:none}}
 textarea.pedit{min-height:64px;overflow:hidden}
 .tlwrap{overflow-x:auto;padding:0 0 8px;overscroll-behavior-x:contain}
 /* v54：部品「くらべ表」 */
@@ -995,7 +1024,7 @@ function dropSheet(bg){
   if (!pressEl || Date.now() - pressAt > 1500) return;
   let anchor = null, loc = null;
   if (inl && pressEl.closest('.sheet.inl')){ loc = inl.loc; anchor = loc && document.querySelector(loc); }   // 窓の中から開いた次の窓：同じ所
-  else if (pressEl.isConnected && !pressEl.closest('.sheet,.lbar,.fab,.symbar,.bulkbar,.row,.kbar,.rbar,.findbar,.foot')){ anchor = pressEl; loc = locOf(pressEl); }
+  else if (pressEl.isConnected && !pressEl.closest('.sheet,.lbar,.fab,.symbar,.bulkbar,.row,.kbar,.rbar,.findbar,.foot,#refWin')){ anchor = pressEl; loc = locOf(pressEl); }
   if (inl && inl.bg !== bg){ const same = inl.loc && inl.loc === loc && !pressEl.closest('.sheet.inl'); inlClose(); if (same){ bg.remove(); return; } }   // 同じ ▾ をもう一度：閉じる
   if (!anchor) return;
   bg.classList.add('inlbg'); sh.classList.add('inl');
@@ -1402,6 +1431,8 @@ function helpSheet(){
   bg.innerHTML = `<div class="sheet"><h3>便利な操作と試し中の機能（v44）</h3><div class="help">
     <b>相関図（人物タブの下の「相関図」）</b><br>丸は指でつかんで動かす・押すとその人の窓。線の真ん中の名前を押すと 名前・向き・色・消す。⋮ で 人物を置く・外す・並べ直す・色の見本<br><br>
     <b>人物をくらべる</b><br>人物タブの下の「くらべる」。上の ▾ で並べる欄（身長・年齢…いくつでも）・並び・フォルダ。列の名前を押すと 大きい順 → 小さい順 → もとの順。マスはその場で書ける。⋮ →「この表をコピー」でChatGPTやメモに貼れる<br><br>
+    <b>プロットを見ながら書く（参照窓）</b><br>書く画面の下の「資料」→ いちばん上の「📄 プロット」。本文の上に小さな窓で出ます。上の帯をつかんで動かす・下の角で大きさ・‹ › で段（序・破・急）を替える・－ で小さく。⋮ →「上に固定」で本文と上下に分けられます（キーボードが出ているときに見やすい）。窓を押してもキーボードは閉じません<br>
+    <b>プロットのページ</b><br>あらすじタブ →「プロット」。段ごとに1枚のページに文章で書けます。カードで並べたいときは ▾ →「書き方：カード」<br>
     <b>作品の複製・ほかの作品へ写す</b><br>作品の画面の ⋮ →「この作品を複製」（別ルート・書き直し用）。人物・世界観は行の左の □ →「移動」→ いちばん下「ほかの作品へ写す」（もとは残る）<br><br>
     <b>プロット・年表（あらすじタブの上）</b><br>上の「プロットの名前 ▾」で、プロットを選ぶ・足す・段の型（起承転結など）・名前・消すを1つの窓から。カードは長押しでつかんで動かす（書いているときは下の「⇅ ほかの段へ移す」でも）。年表の「＋ 列を足す」で人物を選ぶと、場面ごとに「その人が何をするか」を横に並べられる（人物の列は細め）。列の名前を押すと 名前・左右・消す、行の ⋮ で 上下・消す<br><br>
     <b>話の右上の ⋮</b><br>🕘 前の版を見る・戻す／✓ 見直し（字下げ・かっこ・！？）<br><br>
@@ -1827,6 +1858,8 @@ function refSheet(w, firstTags, ep){
   const cIt = c => ({ html:`${dotHtml(tagOf(w, c.id))}<span>${esc(cName(c) + (c.role ? `（${c.role}）` : ''))}</span>`, fn:() => refOne(w, c, true) });
   const xIt = x => ({ html:`${dotHtml(tagOf(w, x.id))}<span>${esc(xName(x))}</span>`, fn:() => refOne(w, x, false) });
   const items = [];
+  /* v65：プロットは「参照窓」で開く（書きながら見る） */
+  if (ep && (w.plots || []).length){ const S = rwLoad(); items.push({ head:'プロット（参照窓で見ながら書く）' }, ...w.plots.map(x => ({ html:`<span style="flex:1;min-width:0">📄 ${esc(x.title)}</span><small style="color:var(--sub)">${S.open[w.id] === x.id ? '開いています' : x.secs.map(s => s.name.replace(/（.*）/, '')).join('・')}</small>`, fn:() => rwOpen(w, x.id) }))); }
   if (w.synopsis.trim()) items.push({ label:'あらすじ', fn:() => refOne(w, { name:'あらすじ', body:w.synopsis }, true) });
   const tc = w.characters.filter(c => on(c.id)), tx = w.worldItems.filter(x => on(x.id));
   if (tc.length || tx.length) items.push({ head:'この話に出る（タグ）' }, ...tc.map(cIt), ...tx.map(xIt));
@@ -1852,6 +1885,92 @@ function refOne(w, it, isChar){
   bg.firstChild.append(back, c);
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
   document.body.appendChild(bg);
+}
+/* ===== v65 部品「参照窓」（ジヘッドさん 2026-12-12「プロットを見ながら本文を書きたい・漫画工房のような参照ウインドウをプロットから選んで」）
+   アイビスペイントの参照ウィンドウ（調べた：tateyomi の docs/kaizen/shiryou/ibispaint.md「参照ウィンドウ」）の形を、文に置きかえた：
+   ・上の帯をつかんで動かす・下の角で大きさ・✕ で閉じる・‹ › で段を切り替え（アイビスは資料を切り替え）
+   ・文なので、窓の中は指でなぞって読む（段の見出しは上に残る）。段は続けて並べ、‹ › でその段の頭へ
+   ・スマホでキーボードが出ると、浮いた窓が本文を隠しやすい → 「上に固定」（本文と上下に分ける・Scrivener の画面分割の形）も選べる
+   ・窓を「小さく」すると丸い札だけになる（押すと戻る）
+   覚えておく物（このスマホの中だけ）：開いているプロット（作品ごと）・位置・大きさ・文字の大きさ・固定かどうか・読んでいた所 */
+const RW_KEY = 'kobo-refwin';
+let rwS = null, rwBack = null;   /* rwBack：参照窓の「開いて直す」で来たとき、プロットの画面に「← 書く画面へ戻る」を出す */
+function rwLoad(){ if (rwS) return rwS; try { rwS = JSON.parse(localStorage.getItem(RW_KEY) || '{}'); } catch { rwS = {}; } rwS.open = rwS.open || {}; rwS.top = rwS.top || {}; return rwS; }
+function rwSave(){ try { localStorage.setItem(RW_KEY, JSON.stringify(rwS)); } catch {} }
+function rwOpen(w, plotId){ const S = rwLoad(); S.open[w.id] = plotId; S.min = false; rwSave(); rwMount(w, true); }
+function rwClose(w){ const S = rwLoad(); delete S.open[w.id]; rwSave(); const el = document.getElementById('refWin'); if (el) el.remove(); }
+function rwMount(w, fresh){
+  const old = document.getElementById('refWin'); if (old) old.remove();
+  const S = rwLoad(), P = (w.plots || []), p = P.find(x => x.id === S.open[w.id]); if (!p) return;
+  const ed = document.querySelector('.editor'); if (!ed) return;
+  const el = document.createElement('div'); el.id = 'refWin';
+  const fs = S.fs || 15, dock = !!S.dock;
+  el.innerHTML = `<div class="rwh"><i class="rwg" aria-hidden="true"></i><button id="rwSel" aria-label="見るプロットを選ぶ"><span></span>▾</button><button id="rwPrev" class="rwfull" aria-label="前の段">‹</button><button id="rwNext" class="rwfull" aria-label="次の段">›</button><button id="rwMore" class="rwfull" aria-label="参照窓のメニュー">${I.menu}</button><button id="rwMin" aria-label="小さくする">${S.min ? '⤢' : '－'}</button><button id="rwX" aria-label="参照窓を閉じる">✕</button></div>
+    <div class="rwbody" style="font-size:${fs}px">${p.secs.map(x => {
+      const t = (x.text || '').trim(), cs = x.cards.filter(c => !blank(c.text));
+      return `<h4 data-sid="${x.id}">${esc(x.name)}</h4>${t || !cs.length ? `<div class="rwt ${t ? '' : 'empty'}">${t ? esc(x.text.replace(/\s+$/, '')) : '（まだ書いていません）'}</div>` : ''}${cs.length ? `<ul class="rwc">${cs.map(c => `<li>${esc(c.text)}</li>`).join('')}</ul>` : ''}`; }).join('')}</div>
+    <div class="rwsz rwszL" data-c="L" aria-label="角（大きさを変える）"></div><div class="rwsz" data-c="R" aria-label="角（大きさを変える）"></div><div class="rwdk" aria-label="境め（つかんで高さを変える）"><span></span></div>`;
+  el.classList.toggle('dock', dock && !S.min); el.classList.toggle('min', !!S.min);
+  const body = el.querySelector('.rwbody'), sel = el.querySelector('#rwSel span');
+  const dockH = () => { el.style.height = Math.round(Math.max(96, Math.min(innerHeight * .62, innerHeight * (S.dr || .4)))) + 'px'; };   /* 高さは画面の割合で覚える（キーボードが出ても同じ割合） */
+  if (dock && !S.min){ ed.querySelector('.bar').after(el); dockH(); }
+  else document.body.appendChild(el);
+  const W0 = innerWidth, H0 = innerHeight;
+  const place = () => { if (el.classList.contains('dock')) return;
+    const vw = innerWidth, vh = innerHeight, hb = (ed.querySelector('.bar') || {}).offsetHeight || 52;
+    if (S.min){ el.style.width = ''; el.style.height = ''; }
+    else { const ww = Math.round(Math.max(200, Math.min(vw - 8, S.w || vw - 24))), hh = Math.round(Math.max(120, Math.min(vh - hb - 8, S.h || vh * .36))); el.style.width = ww + 'px'; el.style.height = hh + 'px'; }
+    const r = el.getBoundingClientRect();
+    const x = Math.max(4, Math.min(vw - r.width - 4, S.x != null ? S.x : (vw - r.width) / 2)), y = Math.max(hb + 2, Math.min(vh - r.height - 4, S.y != null ? S.y : hb + 6));
+    el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; };
+  place();
+  /* 今の段：上に出ている見出し */
+  const heads = [...body.querySelectorAll('h4')];
+  const curIdx = () => { let k = 0; const top = body.scrollTop + 10; heads.forEach((h, i) => { if (h.offsetTop - body.offsetTop <= top) k = i; }); return k; };
+  const show = () => { const k = S.min ? Math.min(p.secs.length - 1, (S.cur || {})[p.id] || 0) : curIdx(), sc = p.secs[k];
+    if (!S.min){ S.cur = S.cur || {}; S.cur[p.id] = k; }
+    sel.innerHTML = S.min ? `📄 ${esc(sc ? sc.name : p.title)}` : `${esc(sc ? sc.name : '')} <small>${esc(p.title)}</small>`;
+    el.querySelector('#rwPrev').disabled = k <= 0 && body.scrollTop < 4; el.querySelector('#rwNext').disabled = k >= heads.length - 1; };
+  const go2 = k => { const h = heads[Math.max(0, Math.min(heads.length - 1, k))]; if (h) body.scrollTop = k <= 0 ? 0 : h.offsetTop - body.offsetTop + h.offsetHeight - 2; show(); };   /* 段の名前は帯に出るので、見出しの下から見せる */
+  body.scrollTop = S.top[p.id] || 0; show();
+  let st = 0; body.addEventListener('scroll', () => { show(); clearTimeout(st); st = setTimeout(() => { S.top[p.id] = Math.round(body.scrollTop); rwSave(); }, 200); }, { passive:true });
+  el.querySelector('#rwPrev').onclick = () => { const k = curIdx(), h = heads[k]; go2(h && body.scrollTop > h.offsetTop - body.offsetTop + 8 ? k : k - 1); };
+  el.querySelector('#rwNext').onclick = () => go2(curIdx() + 1);
+  el.querySelector('#rwX').onclick = () => rwClose(w);
+  el.querySelector('#rwMin').onclick = () => { S.min = !S.min; rwSave(); rwMount(w); };
+  const pickSheet = () => sheet('参照窓に出すプロット', [
+    ...P.map(x => ({ radio:true, get:() => ({ label:`${x.title}（${PLOT_TYPES[x.type] ? PLOT_TYPES[x.type][0].replace(/（.*$/, '') : '自由'}）`, on:x === p }), fn:() => { S.open[w.id] = x.id; rwSave(); rwMount(w); } })),
+    { head:`「${p.title}」の段へ` },
+    ...p.secs.map((x, i) => ({ label:`${x.name}　${plotMode(p) === 'page' ? fmtN(count(x.text || '')) + '字' : x.cards.length + '枚'}`, fn:() => go2(i) })),
+  ], null, null, '閉じる');
+  el.querySelector('#rwSel').onclick = () => { if (S.min){ S.min = false; rwSave(); rwMount(w); return; } pickSheet(); };
+  el.querySelector('#rwMore').onclick = () => sheet('参照窓', [
+    { keep:true, label:'あ＋ 文字を大きく', fn:() => { S.fs = Math.min(22, (S.fs || 15) + 1); rwSave(); body.style.fontSize = S.fs + 'px'; } },
+    { keep:true, label:'あ－ 文字を小さく', fn:() => { S.fs = Math.max(12, (S.fs || 15) - 1); rwSave(); body.style.fontSize = S.fs + 'px'; } },
+    { label:S.dock ? '浮かせる（つかんで好きな所へ）' : '上に固定（本文と上下に分ける）', fn:() => { S.dock = !S.dock; rwSave(); rwMount(w); } },
+    { label:'✎ このプロットを開いて直す', fn:() => { flushSave(); const m = (() => { try { return JSON.parse(localStorage.getItem(SYN_KEY) || '{}'); } catch { return {}; } })(); m[w.id] = 'plot'; try { localStorage.setItem(SYN_KEY, JSON.stringify(m)); } catch {} curPlot[w.id] = p.id; editFrom = null; rwBack = { wid:w.id, h:location.hash.replace(/\?.*$/, ''), t:(document.getElementById('ttl') || {}).value || '書く画面' }; go(`#/w/${w.id}/synopsis`); } },
+    { label:'位置と大きさを元に戻す', fn:() => { delete S.x; delete S.y; delete S.w; delete S.h; delete S.dr; rwSave(); rwMount(w); } },
+  ], '上の帯をつかむと動かせます。下の角で大きさ。読んでいた所は覚えています。', null, '閉じる');
+  el.addEventListener('mousedown', e => e.preventDefault());   /* 窓を押しても本文からカーソルが外れない（キーボードが閉じない）。‹ › で段を替えながら書ける */
+  /* つかんで動かす（帯のボタン以外。ボタンの上から動かしても動く・少し動いたら押したことにしない） */
+  let moved = false;
+  const drag = (e, kind) => {
+    if (el.classList.contains('dock') && kind !== 'dk') return;
+    const sx = e.clientX, sy = e.clientY, r = el.getBoundingClientRect(), id = e.pointerId; moved = false;
+    const mv = ev => { if (ev.pointerId !== id) return; const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!moved && Math.hypot(dx, dy) < 8) return; moved = true; ev.preventDefault();
+      if (kind === 'mv'){ S.x = r.left + dx; S.y = r.top + dy; place(); }
+      else if (kind === 'R'){ S.w = r.width + dx; S.h = r.height + dy; S.x = r.left; S.y = r.top; place(); }
+      else if (kind === 'L'){ S.w = r.width - dx; S.h = r.height + dy; S.x = r.right - Math.max(200, Math.min(innerWidth - 8, S.w)); S.y = r.top; place(); }
+      else if (kind === 'dk'){ S.dr = Math.max(.15, Math.min(.62, (r.height + dy) / innerHeight)); dockH(); } };
+    const up = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (moved){ rwSave(); setTimeout(() => moved = false, 50); } };
+    addEventListener('pointermove', mv, { passive:false }); addEventListener('pointerup', up); addEventListener('pointercancel', up); };
+  el.querySelector('.rwh').addEventListener('pointerdown', e => drag(e, 'mv'));   /* 帯のどこをつかんでも動く（ボタンの上でも。動かしたときは押したことにしない） */
+  el.querySelectorAll('.rwh button').forEach(b => b.addEventListener('click', e => { if (moved){ e.stopImmediatePropagation(); e.preventDefault(); } }, true));
+  el.querySelectorAll('.rwsz').forEach(c => c.addEventListener('pointerdown', e => { e.preventDefault(); drag(e, c.dataset.c); }));
+  el.querySelector('.rwdk').addEventListener('pointerdown', e => { e.preventDefault(); drag(e, 'dk'); });
+  /* キーボードが出て画面が縮んでも、窓が画面の外へ出ないように（位置は覚えたまま、見せる所だけ詰める） */
+  const onRs = () => { if (!el.isConnected){ removeEventListener('resize', onRs); return; } if (el.classList.contains('dock')) dockH(); else place(); }; addEventListener('resize', onRs);
+  if (fresh && !S.min && !S.seen){ S.seen = 1; rwSave(); toast('参照窓：上の帯をつかんで動かす・角で大きさ・⋮ で上に固定'); }   /* 初めての1回だけ（本文の下の行を隠すので） */
 }
 let curRefTags = [];
 
@@ -1896,7 +2015,7 @@ function textSlots(w){
   relsOf(w).forEach(r => { const A = charOf(w, r.a), B = charOf(w, r.b); if (A && B) add('相関図', `${cName(A)} と ${cName(B)} の札`, r, 'label', `#/r/${w.id}`); });
   (w.relGroups || []).forEach(g => add('相関図', '囲みの名前', g, 'name', `#/r/${w.id}`));
   if (w.plan) profOf(w.plan).forEach(p => add('企画', `企画・${p[0]}`, p, 1, `${W}/synopsis`));
-  (w.plots || []).forEach(p => { add('プロット', 'プロットの題', p, 'title', `${W}/synopsis`); p.secs.forEach(sc => { add('プロット', `${p.title}・段の名前`, sc, 'name', `${W}/synopsis`); sc.cards.forEach(c => add('プロット', `${p.title}・${sc.name}`, c, 'text', `${W}/synopsis`)); }); });
+  (w.plots || []).forEach(p => { add('プロット', 'プロットの題', p, 'title', `${W}/synopsis`); p.secs.forEach(sc => { add('プロット', `${p.title}・段の名前`, sc, 'name', `${W}/synopsis`); add('プロット', `${p.title}・${sc.name}（ページ）`, sc, 'text', `${W}/synopsis`, 1); sc.cards.forEach(c => add('プロット', `${p.title}・${sc.name}`, c, 'text', `${W}/synopsis`)); }); });
   if (w.tline){ (w.tline.cols || []).forEach(c => add('年表', '年表の列の名前', c, 'name', `${W}/synopsis`));
     (w.tline.rows || []).forEach(r => { add('年表', `${r.when || '（いつ未定）'}・いつ`, r, 'when', `${W}/synopsis`); Object.keys(r.cells || {}).forEach(k => add('年表', r.when || '（いつ未定）', r.cells, k, `${W}/synopsis`)); }); }
   return S;
@@ -1926,6 +2045,7 @@ function workFind(w, opt = {}){
     if (w.synopsis.includes(k)) out.push({ g:'あらすじ', l:'あらすじ', s:snip(w.synopsis, w.synopsis.indexOf(k), k.length), go:`#/w/${w.id}/synopsis` });
     relsOf(w).forEach(r => { const A = charOf(w, r.a), B = charOf(w, r.b); if (A && B && (r.label || '').includes(k)) out.push({ g:'相関図', l:`${cName(A)} ${relArrow(r)} ${r.label} ${relArrow(r)} ${cName(B)}`, s:'', go:`#/r/${w.id}` }); });   // v43
     if (w.plan){ const t = profText(w.plan); if (t.includes(k)) out.push({ g:'企画', l:'企画', s:snip(t, t.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'syn' }); }
+    (w.plots || []).forEach(p => p.secs.forEach(sc => { const t = sc.text || ''; if (t.includes(k)) out.push({ g:'プロット', l:`${p.title}・${sc.name}`, s:snip(t, t.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'plot' }); }));   /* v65：プロットのページの文も */
     (w.plots || []).forEach(p => p.secs.forEach(sc => sc.cards.forEach(c => { if (c.text.includes(k)) out.push({ g:'プロット', l:`${p.title}・${sc.name}`, s:snip(c.text, c.text.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'plot' }); })));   // v41
     if (w.tline) w.tline.rows.forEach(r => { const t = [r.when, ...Object.values(r.cells || {})].join(' '); if (t.includes(k)) out.push({ g:'年表', l:r.when || '（いつ未定）', s:snip(t, t.indexOf(k), k.length), go:`#/w/${w.id}/synopsis`, syn:'tl' }); });
     if (!out.length){ res.innerHTML = '<div class="note">見つかりません</div>'; return; }
@@ -2388,7 +2508,10 @@ const PLOT_TYPES = { kishou:['起承転結', ['起', '承', '転', '結']], joha
 const TL_COLS = ['ストーリー', 'イベント', '伏線', '伏線回収', '登場人物', '場所', '感情', '巻数', '話数', 'タイトル', '備考'];
 const SYN_KEY = 'kobo-synview';
 const plotsOf = w => Array.isArray(w.plots) && w.plots.length ? w.plots : (w.plots = [newPlot('全体プロット', 'kishou')]);
-function newPlot(title, type){ return { id:uid(), title, type, secs:PLOT_TYPES[type][1].map(n => ({ id:uid(), name:n, cards:[] })) }; }
+/* v65 部品「プロットのページ」（ジヘッドさん 2026-12-12「プロットを見ながら本文を書きたい・プロットページの作成」）：段ごとに1枚のページ（s.text）に文章で書く。
+   p.mode：'page'（文章で書く）／'card'（場面のカードを並べる）。前からあるプロット（mode 無し）はカードのまま。新しいプロットはページ（仮） */
+const plotMode = p => p.mode === 'page' ? 'page' : 'card';
+function newPlot(title, type, mode){ return { id:uid(), title, type, mode:mode || 'page', secs:PLOT_TYPES[type][1].map(n => ({ id:uid(), name:n, text:'', cards:[] })) }; }
 /* v55：部品「人物の列」（ジヘッドさん「この場面どうする？ 悠真はA・詩織はB・青葉はC、みたいに並べたい。年表みたいなのがいいかな」2026-12-05）。
    年表の列に人物をそのまま足せる（Plottr の「人物ごとの筋（プロットライン）」・Excel で人物を列に並べる形）。列 { id, name, char:人物id }。名前は人物の今の名前で出す（人物を消したら、残した名前で） */
 const tlColName = (w, c) => { const ch = c.char && charOf(w, c.char); return ch ? shortOf(ch) : c.name; };
@@ -2416,14 +2539,17 @@ function paneSynopsis(w, pane){
 function plotView(w, box){
   const P = plotsOf(w); let p = P.find(x => x.id === curPlot[w.id]) || P[0]; curPlot[w.id] = p.id;
   const re = () => plotView(w, box);
-  const nCards = p.secs.reduce((n, s) => n + s.cards.length, 0);
+  const nCards = p.secs.reduce((n, s) => n + s.cards.length, 0), pg = plotMode(p) === 'page';
   /* v53：プロットの選び・型・名前・消すを、1つの ▾ に全部（ジヘッドさん「切り替えがやりづらい・▼で候補全出し・ボタンを減らして」2026-12-05）。上の説明の1行もなくした（カードが無いときだけ出す） */
-  box.innerHTML = `<div class="phead"><button class="pill" id="pSel" style="max-width:100%;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}<small style="color:var(--sub);font-size:13px">・${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0].replace(/（.*$/, '') : '自由'}${P.length > 1 ? `（${P.indexOf(p) + 1}/${P.length}）` : ''}</small></span> ▾</button></div>
-    ${nCards ? '' : '<div class="phint">＋で場面のカードを足す・押して書く・長押しで動かす</div>'}
+  const bk = rwBack && rwBack.wid === w.id ? rwBack : null;
+  box.innerHTML = `${bk ? `<button class="pill" id="pBack" style="margin:8px 16px 0;max-width:calc(100% - 32px);color:var(--accent);border-color:var(--accent)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">← 「${esc(bk.t)}」へ戻って書く</span></button>` : ''}<div class="phead"><button class="pill" id="pSel" style="max-width:100%;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}<small style="color:var(--sub);font-size:13px">・${PLOT_TYPES[p.type] ? PLOT_TYPES[p.type][0].replace(/（.*$/, '') : '自由'}${P.length > 1 ? `（${P.indexOf(p) + 1}/${P.length}）` : ''}</small></span> ▾</button></div>
+    ${nCards || pg ? '' : '<div class="phint">＋で場面のカードを足す・押して書く・長押しで動かす</div>'}
     <div id="psecs">${p.secs.map(s => { const fold = !foldOpen(w, 'plot', s.id);
-      return `<section class="psec" data-sid="${s.id}"><div class="psh fhw ${fold ? 'cl' : ''}"><button class="fhd pfold ${fold ? 'cl' : ''}" data-fold="${s.id}"><span class="tw">${fold ? '▸' : '▾'}</span><b class="psn">${esc(s.name)}</b><small>${s.cards.length}枚</small></button><button class="fadd" data-add="${s.id}" aria-label="${esc(s.name)}にカードを足す">${I.plus}</button></div>
-        <div class="pcards" data-sid="${s.id}" ${fold ? 'hidden' : ''}>${s.cards.map(c => `<div class="pcard" data-id="${c.id}">${esc(c.text) || '<span style="color:var(--sub)">（空）</span>'}</div>`).join('')}${s.cards.length ? '' : `<button class="pempty" data-add="${s.id}">（空）右の ＋ でカードを足す</button>`}</div></section>`; }).join('')}</div>
+      return `<section class="psec" data-sid="${s.id}"><div class="psh fhw ${fold ? 'cl' : ''}"><button class="fhd pfold ${fold ? 'cl' : ''}" data-fold="${s.id}"><span class="tw">${fold ? '▸' : '▾'}</span><b class="psn">${esc(s.name)}</b><small>${pg ? `${fmtN(count(s.text || ''))}字${s.cards.length ? `・${s.cards.length}枚` : ''}` : `${s.cards.length}枚`}</small></button>${pg ? '' : `<button class="fadd" data-add="${s.id}" aria-label="${esc(s.name)}にカードを足す">${I.plus}</button>`}</div>
+        ${pg ? `<textarea class="ptext" data-sid="${s.id}" ${fold ? 'hidden' : ''} placeholder="「${esc(s.name)}」の流れを、文章で自由に書きます" spellcheck="false">${esc(s.text || '')}</textarea>` : ''}
+        <div class="pcards" data-sid="${s.id}" ${fold || (pg && !s.cards.length) ? 'hidden' : ''}>${s.cards.map(c => `<div class="pcard" data-id="${c.id}">${esc(c.text) || '<span style="color:var(--sub)">（空）</span>'}</div>`).join('')}${s.cards.length || pg ? '' : `<button class="pempty" data-add="${s.id}">（空）右の ＋ でカードを足す</button>`}</div></section>`; }).join('')}</div>
     ${p.type === 'free' ? '<button class="pill" id="pAddSec" style="margin:8px 16px 120px">＋ 段を足す</button>' : '<div style="height:120px"></div>'}`;
+  const pb = box.querySelector('#pBack'); if (pb) pb.onclick = () => { const h = bk.h; rwBack = null; flushSave(); go(h); };
   const card = id => { for (const s of p.secs){ const c = s.cards.find(x => x.id === id); if (c) return [s, c]; } return []; };
   const edit = (el, focusEnd) => {
     const [s, c] = card(el.dataset.id); if (!c) return;
@@ -2443,6 +2569,10 @@ function plotView(w, box){
       setTimeout(() => { if (!document.querySelector('textarea.pedit:focus') && !document.querySelector('.sheet-bg')) re(); }, 250); });   // v43.1：すぐ描き直すと、続けて押した ＋ の位置がずれた（使う人役）
   };
   box.querySelectorAll('.pcard').forEach(el => el.onclick = () => edit(el, true));
+  box.querySelectorAll('.ptext').forEach(t => { const s = p.secs.find(x => x.id === t.dataset.sid);
+    const grow = () => { const y = window.scrollY; t.style.height = 'auto'; t.style.height = Math.max(160, t.scrollHeight + 2) + 'px'; window.scrollTo(0, y); }; requestAnimationFrame(grow);
+    t.addEventListener('input', () => { rec('ps:' + s.id); s.text = t.value; touch(w); saveSoon(); grow();
+      const sm = t.closest('.psec').querySelector('.pfold small'); if (sm) sm.textContent = `${fmtN(count(t.value))}字${s.cards.length ? `・${s.cards.length}枚` : ''}`; }); });
   box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const s = p.secs.find(x => x.id === b.dataset.add); rec(); const c = { id:uid(), text:'' }; s.cards.push(c); foldSet(w, 'plot', s.id, false); touch(w); re();
     const el = box.querySelector(`.pcard[data-id="${c.id}"]`); if (el){ el.scrollIntoView({ block:'center' }); edit(el); } });
   box.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { const id = b.dataset.fold; foldSet(w, 'plot', id, foldOpen(w, 'plot', id)); re(); });
@@ -2452,25 +2582,30 @@ function plotView(w, box){
       { label:'名前を変える', fn:() => { const n = (prompt('段の名前', s.name) || '').trim(); if (n){ rec(); s.name = n.slice(0, 20); touch(w); save(); re(); } } },
       { label:'上へ', fn:() => { const i = p.secs.indexOf(s); if (i > 0){ rec(); p.secs.splice(i, 1); p.secs.splice(i - 1, 0, s); touch(w); save(); re(); } } },
       { label:'↓ 下へ', fn:() => { const i = p.secs.indexOf(s); if (i < p.secs.length - 1){ rec(); p.secs.splice(i, 1); p.secs.splice(i + 1, 0, s); touch(w); save(); re(); } } },
-      { label:'🗑 この段を消す（カードは1つ上の段へ）', fn:() => { if (p.secs.length < 2){ toast('段は1つ残します'); return; } rec(); const i = p.secs.indexOf(s), to = p.secs[i ? i - 1 : 1]; to.cards.push(...s.cards); p.secs.splice(i, 1); touch(w); save(); re(); toast('段を消しました', true); } },
+      { label:'🗑 この段を消す（中身は1つ上の段へ）', fn:() => { if (p.secs.length < 2){ toast('段は1つ残します'); return; } rec(); const i = p.secs.indexOf(s), to = p.secs[i ? i - 1 : 1]; to.cards.push(...s.cards); if ((s.text || '').trim()) to.text = [to.text || '', s.text].filter(Boolean).join('\n\n'); p.secs.splice(i, 1); touch(w); save(); re(); toast('段を消しました', true); } },
     ], null, null, '閉じる'); };
-  const as = box.querySelector('#pAddSec'); if (as) as.onclick = () => { rec(); p.secs.push({ id:uid(), name:String(p.secs.length + 1), cards:[] }); touch(w); save(); re(); };
+  const as = box.querySelector('#pAddSec'); if (as) as.onclick = () => { rec(); p.secs.push({ id:uid(), name:String(p.secs.length + 1), text:'', cards:[] }); touch(w); save(); re(); };
   sortable(box.querySelector('#psecs'), { item:'.pcard', box:'.pcards', onEnd:() => {
     const all = new Map(p.secs.flatMap(s => s.cards).map(c => [c.id, c]));
     box.querySelectorAll('.pcards').forEach(el => { const s = p.secs.find(x => x.id === el.dataset.sid); s.cards = idsIn(el, '.pcard').map(id => all.get(id)).filter(Boolean); });
     touch(w); save(); re(); } });
   const setType = k => { if (p.type === k) return; rec(); const cards = p.secs.map(s => s.cards), names = PLOT_TYPES[k][1];
-    p.secs = names.map((n, i) => ({ id:(p.secs[i] && p.secs[i].id) || uid(), name:n, cards:cards[i] || [] }));
-    cards.slice(names.length).forEach(cs => p.secs[p.secs.length - 1].cards.push(...cs)); p.type = k; touch(w); save(); re(); toast('型を変えました（カードはそのまま）', true); };
+    const texts = p.secs.map(s => s.text || '');
+    p.secs = names.map((n, i) => ({ id:(p.secs[i] && p.secs[i].id) || uid(), name:n, text:texts[i] || '', cards:cards[i] || [] }));
+    cards.slice(names.length).forEach(cs => p.secs[p.secs.length - 1].cards.push(...cs));
+    { const extra = texts.slice(names.length).filter(t => t.trim()); if (extra.length){ const L = p.secs[p.secs.length - 1]; L.text = [L.text, ...extra].filter(Boolean).join('\n\n'); } }   /* v65：段が減ってもページの文は最後の段へ */ p.type = k; touch(w); save(); re(); toast('型を変えました（カードはそのまま）', true); };
   box.querySelector('#pSel').onclick = () => sheet(`プロット「${p.title}」`, [
     { head:'プロットを選ぶ' },
-    ...P.map(x => ({ radio:true, get:() => ({ label:`${x.title}（${x.secs.reduce((n, s) => n + s.cards.length, 0)}）`, on:x === p }), fn:() => { curPlot[w.id] = x.id; re(); } })),
-    { keep:true, label:'＋ 新しいプロット（例：第1章・裏の流れ）', fn:() => { const t = (prompt('プロットの名前', `プロット${P.length + 1}`) || '').trim(); if (!t) return; rec(); const n = newPlot(t.slice(0, 30), p.type in PLOT_TYPES ? p.type : 'kishou'); P.push(n); curPlot[w.id] = n.id; touch(w); save(); re(); } },
+    ...P.map(x => ({ radio:true, get:() => ({ label:`${x.title}（${plotMode(x) === 'page' ? fmtN(x.secs.reduce((n, s) => n + count(s.text || ''), 0)) + '字' : x.secs.reduce((n, s) => n + s.cards.length, 0) + '枚'}）`, on:x === p }), fn:() => { curPlot[w.id] = x.id; re(); } })),
+    { keep:true, label:'＋ 新しいプロット（例：第1章・裏の流れ）', fn:() => { const t = (prompt('プロットの名前', `プロット${P.length + 1}`) || '').trim(); if (!t) return; rec(); const n = newPlot(t.slice(0, 30), p.type in PLOT_TYPES ? p.type : 'kishou', plotMode(p)); P.push(n); curPlot[w.id] = n.id; touch(w); save(); re(); } },
     { head:'段（押すと 名前・順番・消す）' },
-    ...p.secs.map(x => ({ html:`<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><small style="color:var(--sub)">${x.cards.length}枚 ›</small>`, fn:() => secEdit(x) })),
+    ...p.secs.map(x => ({ html:`<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><small style="color:var(--sub)">${plotMode(p) === 'page' ? `${fmtN(count(x.text || ''))}字` : `${x.cards.length}枚`} ›</small>`, fn:() => secEdit(x) })),
     { keep:true, label:'すべての段を広げる', fn:() => { p.secs.forEach(x => foldSet(w, 'plot', x.id, false)); re(); } },
     { keep:true, label:'すべての段をたたむ', fn:() => { p.secs.forEach(x => foldSet(w, 'plot', x.id, true)); re(); } },
-    { head:'段の型（変えてもカードは消えません）', closed:true },
+    { head:'書き方' },
+    { radio:true, get:() => ({ label:'ページ（段ごとに文章で書く）', on:plotMode(p) === 'page' }), fn:() => { if (plotMode(p) === 'page') return; rec(); p.mode = 'page'; touch(w); save(); re(); } },
+    { radio:true, get:() => ({ label:'カード（場面を1枚ずつ並べる）', on:plotMode(p) === 'card' }), fn:() => { if (plotMode(p) === 'card') return; rec(); p.mode = 'card'; touch(w); save(); re(); toast('カードにしました（ページの文は残っています）', true); } },
+    { head:'段の型（変えても中身は消えません）', closed:true },
     ...Object.entries(PLOT_TYPES).map(([k, [nm, secs]]) => ({ radio:true, get:() => ({ label:`${nm.replace(/（.*$/, '')}（${k === 'free' ? '段を自分で足す' : secs.map(x => x.replace(/（.*）/, '')).join('・')}）`, on:p.type === k }), fn:() => setType(k) })),
     { head:'このプロット' },
     { keep:true, label:'名前を変える', fn:() => { const t = (prompt('プロットの名前', p.title) || '').trim(); if (t){ rec(); p.title = t.slice(0, 30); touch(w); save(); re(); } } },
@@ -3117,6 +3252,7 @@ function renderEpisode(wid, eid, caret){
     };
   };
   bindFoot(); upd();
+  rwMount(w);   /* v65：参照窓を開いたままなら、話を移っても・戻ってきても出す */
   let lastLen = body.value.length;
   body.addEventListener('input', e => {
     // v6：部品「自動字下げ」（試し中・初めはオフ）。改行したら全角の空白を入れ、すぐ「や『を打ったら空白を消す
@@ -4280,7 +4416,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-clea
 function route(keep){
   flushSave();
   const ta = document.getElementById('body'), caret = keep && ta ? ta.selectionStart : null, sy = window.scrollY, taTop = keep && ta ? ta.scrollTop : null;
-  endAll(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,.toast:not(.snack)').forEach(x => x.remove()); document.body.classList.remove('printing');   // v28：お知らせは画面を移ったら消す
+  endAll(); document.querySelectorAll('.sheet-bg,.ghost,.vview,#fhl,#refWin,.toast:not(.snack)').forEach(x => x.remove()); document.body.classList.remove('printing');   // v28：お知らせは画面を移ったら消す
   const h = location.hash.replace(/\?.*$/, ''), p = h.replace(/^#\/?/, '').split('/');
   const prevH = lastHash;
   try { shiRoute(p); } catch {}
@@ -4288,6 +4424,7 @@ function route(keep){
   if (editFrom && editFrom.id !== p[2]) editFrom = null;   // 「← で元の画面へ」は、その画面にいるあいだだけ
   if (prevH && !same) dropIfEmpty(prevH);
   if (prevH && !same && prevH.startsWith('#/e/')){ const q = prevH.split('/'), w0 = findWork(q[2]), x0 = w0 && findEp(w0, q[3]); if (x0) histSnap(x0.e); }   // v42：話から離れたら控える   // v28：「← で元の画面へ」は、その画面にいるあいだだけ
+  if (p[0] !== 'w') rwBack = null;   /* v65：プロットの画面を離れたら「← 書く画面へ」は消す */
   if (p[0] === 'w' && p[1]) renderWork(p[1], p[2]);
   else if (p[0] === 'e' && p[2]) renderEpisode(p[1], p[2], caret);
   else if (p[0] === 'c' && p[2]) renderTagItem(p[1], p[2], 'c');
@@ -4607,7 +4744,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v64';
+const ROOM_VER = 'v65';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -4620,8 +4757,10 @@ async function addCheckRoom(){
   /* v54：くらべ表の確かめ用（身長・年齢） */
   [['172cm', '16'], ['158cm', '16'], ['181センチ', '19'], ['232cm', '???'], ['165', '24'], ['', '45']].forEach(([h, y], k) => { const P = w.characters[k + 1].prof; if (h) P.push(['身長', h]); P.push(['年齢', y]); });
   /* v53：プロット（起承転結・カード）とプロットをもう1つ。v55：年表に人物の列 */
-  w.plots = [newPlot('第1章プロット', 'kishou'), newPlot('全体プロット', 'sanmaku')];
-  ['召喚', '目標の確定', '恐怖との戦い', '冒険の始まり'].forEach((t, k) => w.plots[0].secs[k].cards.push({ id:uid(), text:t }));
+  w.plots = [newPlot('序破急プロット', 'johakyu'), newPlot('第1章プロット', 'kishou', 'card'), newPlot('全体プロット', 'sanmaku', 'card')];
+  /* v65：参照窓・プロットのページの確かめ用（各約900字） */
+  ["【序のねらい】召喚された悠真が「勇者なんてやりたくない」と言いながら、王都で最初の居場所を見つけるまで。読者に、この世界の重さと悠真の逃げ癖を見せる。\n\n・召喚の間。白い床、焦げたにおい。悠真は最初に「帰してください」と言う。神官長は答えず、剣を差し出す。\n・剣を握った瞬間、勝手に光る。周りは歓声。悠真だけが青ざめる（ここで「選ばれた」ことが罰に見えるように書く）。\n・詩織も一緒に召喚されていた。彼女は治癒の才がある、と言われ、教会に連れて行かれる。二人が引き離される場面は短く、悠真が何も言えないことを強調。\n・王都の宿。騎士のアルスが見張りにつく。表向きは護衛、実は逃亡防止。悠真は窓から城壁を数えて夜を過ごす。\n・翌朝の訓練。悠真は剣が振れない。アルスは怒らず「怖いなら、怖いと言っていい」と言う。ここが序の小さな転機。\n・市場でパンを買う。黒くて固い。銀貨の数え方が分からず、店の娘ミナに笑われる。王都の人々にとって勇者は「また来た兵隊」でしかない、と知る。\n・夜、教会の鐘。詩織からの短い手紙が届く。「こっちは大丈夫。そっちは？」。悠真は返事を書けず、紙を折ったまま眠る。\n\n【序の終わり】アルスが「三日後に北の森へ行く」と告げる。悠真は断ろうとして、詩織の手紙を思い出し、黙ってうなずく。逃げたい気持ちは残したまま、最初の一歩だけ踏み出す形で切る。\n\nメモ：序では魔王の話はほとんど出さない。世界の怖さは、人の態度と、物の手触り（黒いパン・冷たい剣・鐘の音）で見せる。悠真の心の声は短く、言い訳っぽく。地の文は三人称寄りの一人称。\n\n【場面の順番（仮）】\n1. 召喚の間（約1500字）：光る剣・歓声・悠真の青ざめた顔。神官長の目が笑っていないことを一度だけ書く。\n2. 引き離し（約500字）：詩織が教会へ。振り返る彼女に、悠真は手を上げかけて下ろす。\n3. 宿の夜（約1000字）：アルスとの最初の会話。城壁を数える。数が毎回ちがうのは、眠れていないから。\n4. 訓練（約1500字）：剣が振れない。アルスの一言。ここだけ少し温かく。\n5. 市場（約1500字）：黒いパン、銀貨、ミナの笑い。勇者は珍しくない、という事実。\n6. 手紙（約1000字）：返事が書けない。森へ行く話。うなずく。\n合計で約7000字。序だけで1話にする。", "【破のねらい】北の森で、悠真が「逃げる」ことと「守る」ことのどちらも選べずに失敗する。仲間の傷と、教会の裏を同時に知る。\n\n・北の森に入る。方角が分からなくなる森。アルス、ベルナ（弓）、カイル（荷物持ちの少年）と四人。悠真は最後尾。\n・一日目の夜、焚き火。カイルが「勇者さまは何人目なんですか」と無邪気に聞く。悠真は答えられない。ベルナが「七人目」と代わりに答える。前の六人はどうなったのか、誰も言わない。\n・二日目、魔物の群れ。悠真は剣を抜けず、木の陰に隠れる。アルスが一人で受け止め、肩を深く裂かれる。ここは長めに書く（音、匂い、悠真の足が動かない感じ）。\n・カイルが悠真の手を引いて走る。小さな手。悠真は、守られているのが自分の方だと気づく。\n・逃げ込んだ洞窟で、古い鎧と手記を見つける。前の勇者のもの。「教会は勇者を帰さない。帰す方法など、はじめから無い」と書いてある。\n・アルスの傷が悪化。ベルナは「教会の治癒師を呼ぶしかない」と言う。悠真は詩織の顔を思い浮かべる。\n・森を出る途中、悠真は一度だけ剣を抜く。光らない。振っただけで、魔物は逃げていく。勝ったのではなく、相手が気まぐれだっただけ、と悠真は思う。\n\n【破の終わり】王都に戻ると、詩織が治癒師として待っている。彼女は悠真を見て笑うが、手首に教会の印が刻まれているのが見える。悠真は手記のことを言えないまま、アルスを預ける。\n\nメモ：破の山場は「剣を抜けない」場面。悠真を嫌な奴にしすぎない。読者が「自分でも抜けない」と思える怖さに。手記は全部見せず、一文だけ。\n\n【場面の順番（仮）】\n1. 森の入口（約800字）：方角が狂う感じを、太陽の位置で見せる。\n2. 焚き火（約1200字）：「七人目」。ベルナの横顔。カイルの眠そうな声。\n3. 魔物（約2000字）：抜けない剣。アルスの肩。音と匂い。悠真の足。\n4. 走る（約800字）：カイルの小さな手。\n5. 洞窟（約1200字）：古い鎧と手記。一文だけ読む。\n6. 帰り道〜王都（約1000字）：光らない剣。詩織の手首の印。\n読み返すときは、アルスの傷の場所（右肩）をそろえる。", "【急のねらい】悠真が、勇者としてではなく「詩織の友だち」として一つだけ選ぶ。帰れないと知ったうえで、それでも逃げない理由を自分で決める。\n\n・アルスは助かるが、剣を握れなくなる。病室で、アルスは「お前のせいじゃない」と言う。悠真はそれが一番つらい。\n・詩織と二人きりで話す場面。教会の中庭。詩織は手首の印を隠さない。「治すたびに、少しずつ眠くなるの」。教会は治癒師の命を削って使っている。\n・悠真は手記のことを話す。詩織は驚かない。「知ってた。帰れないなら、ここで何をするかだよ」。悠真は、彼女の方がずっと先にいると知る。\n・その夜、神官長が悠真を呼ぶ。「次は魔王領の手前まで行ってもらう。治癒師も一人つける」。名前を聞かなくても、誰のことか分かる。\n・悠真は初めて「嫌です」と言う。自分のためではなく、詩織を連れて行かせないために。神官長は笑い、「では勇者らしく、代わりの役目を」と、条件を出す（中身は次の章へ持ち越し）。\n・宿に戻ると、ミナが黒いパンを置いていっている。カイルの書いた下手な字のメモつき。「勇者さま、また市場に来てね」。\n・悠真は詩織への返事を、やっと書く。「こっちは大丈夫じゃない。でも、ここにいる」。\n\n【急の終わり】朝。悠真は剣を背負い、訓練場へ向かう。勇者になりたいわけではない。ただ、誰かの代わりに逃げるのはもうやめる、と決めて。題名の「なりたくなかった」が、まだ過去形になりきっていないところで終わる。\n\nメモ：急は会話を多めに、地の文は短く。最後の一文は朝の光で。\n\n【場面の順番（仮）】\n1. 病室（約1200字）：「お前のせいじゃない」。握れない右手。\n2. 中庭（約1800字）：詩織の印・眠くなる話・「知ってた」。ここが急の中心。\n3. 神官長（約1200字）：「嫌です」。条件は次の章へ。\n4. 宿（約800字）：ミナのパンとカイルのメモ。\n5. 返事（約600字）：「こっちは大丈夫じゃない。でも、ここにいる」。\n6. 朝（約400字）：訓練場へ。最後の一文。\n伏線：神官長の条件／詩織の眠気／前の勇者の手記の残り。"].forEach((t, k) => { w.plots[0].secs[k].text = t; });
+  ['召喚', '目標の確定', '恐怖との戦い', '冒険の始まり'].forEach((t, k) => w.plots[1].secs[k].cards.push({ id:uid(), text:t }));
   w.tline = { cols:[{ id:uid(), name:'ストーリー' }], rows:[{ id:uid(), when:'1年 春・召喚の場面', cells:{} }, { id:uid(), when:'1年 夏・森で迷う', cells:{} }] };
   const C = w.characters; w.rels = [{ id:uid(), a:C[0].id, b:C[1].id, label:'幼なじみ', dir:'both', color:relAuto('幼なじみ') },
     { id:uid(), a:C[2].id, b:C[1].id, label:'片思い', dir:'one', color:relAuto('片思い') }, { id:uid(), a:C[0].id, b:C[3].id, label:'ライバル', dir:'both', color:'' },
@@ -4659,22 +4798,28 @@ async function addCheckRoom(){
   w.epGoal = 3000;
   const ep2 = newEpisode('第2話　王都に着く'); ep2.tags = [w.characters[0].id, w.worldItems[0].id]; ep2.body = '王都の門が見えた。\n'.repeat(60);
   const ep = newEpisode('第1話　ここで確かめる'); ep.tags = [w.characters[2].id];
-  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜④・5分）。
+  ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑤・5分）。
+（話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
-① 画像を見る
-　この作品の「ネタ帳」→「画像つきのネタ」を開く。上に小さな画像が並んでいます。押すと大きく見られます。
-　2本指で広げる・2回たたくと拡大・もう1回2回たたくと戻る。✕ か戻るボタンで閉じます。
+① 参照窓を開く
+　この画面の下の「資料」→ いちばん上の「📄 序破急プロット」。本文の上に、プロットの小さな窓が出ます。
+　上の帯（左の点々のあたり・どこでも）をつかんで下へ動かす。右下の角で大きさを変える。
 
-② 画像を入れる
-　どのネタか世界観の項目で、下の帯の「🖼」→ ギャラリーから選ぶ（何枚でも）。ChatGPT のスクショで試してください。
-　一覧の行に「🖼1」のように枚数が出ます。大きく見る画面の 🗑 を2回押すと外せます（↶ で戻せます）。
+② 段を替えながら書く
+　本文を押してキーボードを出したまま、窓の › を押す →「破」へ。もう一度 ›「急」。‹ で戻る。
+　窓を押してもキーボードは閉じないので、そのまま続きを打てます。窓の中は指でなぞって読めます。
 
-③ 表
-　「家畜ごとの資源（表の確かめ）」を開く → 上の「▦ 表」→ 表の形で見られます（横にはみ出す表は横にずらせます）。
-　ChatGPT の表をコピーして、新しいネタに貼ってみてください。「▦ 表」が出れば成功です。出なかったら、どんな形で貼られたか教えてください。
+③ 上に固定（キーボードが出ているとき向け）
+　窓の ⋮ →「上に固定（本文と上下に分ける）」。窓の下の境め（横棒）をつかんで高さを変えられます。
+　⋮ →「浮かせる」で元の窓に。－ を押すと小さな札だけになり、札を押すと戻ります。
 
-④ バックアップ
-　作品一覧の「バックアップ」で「画像も入れる／原稿だけ」を選べます。
+④ 開いたまま話を移る
+　右下の字数 ▾ →「次の話」。窓は開いたまま、読んでいた所も覚えています。✕ で閉じます。
+
+⑤ プロットのページ
+　窓の ⋮ →「✎ このプロットを開いて直す」。段ごとのページに文章で書けます（↶ で戻せます）。
+　上の「←「第1話　ここで確かめる」へ戻って書く」で書く画面へ戻ります。
+　▾ →「書き方」で「カード」にも替えられます（ページの文は残ります）。
 
 この作品は確かめ用です。作品一覧で □ を押して → 下の「削除」で消してかまいません（ゴミ箱に入ります）。
 
