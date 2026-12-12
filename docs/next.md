@@ -2,7 +2,7 @@
 
 ## いまの状態（2026-12-03 昼）
 - 公開アドレス：https://zweilous01.github.io/Shosetsu-kobo/ （Androidスマホのホーム画面に追加して使用中）
-- 最新：v65（オフライン控えの番号 kobo-v96・確認部屋 v65）。改良は「まね改良ループ」で（.claude/skills/kaizen-loop/SKILL.md）
+- 最新：v66（オフライン控えの番号 kobo-v97・確認部屋 v66）。改良は「まね改良ループ」で（.claude/skills/kaizen-loop/SKILL.md）
 
 ## できている機能
 - 作品一覧 → 作品（タブ：本文／あらすじ／人物／世界観／ネタ帳）→ 各書く画面
@@ -40,8 +40,9 @@
 ## 次の一歩
 - v64（2026-12-10）：部品「画像」ネタ・世界観に it.imgs = ['im_…']。画像の中身は保存庫の 'img:im_…'（Blob・WebP 長い辺2000・220万画素まで）。開いて8秒後に imgGc（data・beforeImport・beforeReplace に無い物を消す）。バックアップは「画像も入れる」で data.__imgs = { id: dataURL }。部品「表の見た目」tablesIn（| の表・タブ区切り）→ ▦ 表 で tableView。タブ区切りの貼り付けは | に直す。保留：ChatGPT の「共有」から送る（share_target）
 - v63（2026-12-09）：部品「フォルダの色」w.folderColors = { chars|world|ideas: { 名前: 色 } }（名前の下の線・CAT_COLORS）。名前を変えると色もついていく・消すと色も消える。部品「フォルダの短い名前」fShort：項目の画面の札は頭2文字（ほかと同じ頭なら伸ばす・かっこで終わらない）。フォルダを選ぶ窓の題は短縮名に
-### 次回やること（2026-12-12 夜 v65 のあと〜）
-- 報告 docs/kaizen/report-2026-12-12.md の確認事項①〜⑤の返事を反映
+### 次回やること（2026-12-12 夜 v66 のあと〜）
+- v66：v65 の返事（①前のプロットもページ ②窓で直すのは無し・2回たたくと直す画面へ ③人物・世界観・あらすじも参照窓 ④⑤OK）と、型を選んで新しいプロット（1枚を足した）を反映済み。返事待ちなし
+- 参照窓の出す物：rwSrc（プロット id／c:id／x:id／syn）・rwEdit（開いて直す）
 - v65：部品「プロットのページ」（段の text・p.mode 'page'/'card'・plotMode）・部品「参照窓」（rwMount／rwOpen・localStorage 'kobo-refwin'・浮かせる／上に固定／小さく）
 
 ### 前の次回やること（2026-12-06 昼 v60 のあと〜）
