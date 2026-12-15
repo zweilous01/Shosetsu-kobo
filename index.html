@@ -595,6 +595,8 @@ body.sheet-open .fab{display:none}
 .toast{width:max-content;max-width:calc(100vw - 32px)}
 .sheet .sfind input:focus{outline:none;border-color:var(--accent)}
 /* 部品「使い方」 */
+.pill .fu{margin-top:4px}.row .t>.pdot{margin-left:1px}   /* フォルダの札の字が上にずれていた・丸の左が欠けていた */
+main .note{font-size:13px;color:var(--sub);line-height:1.6;padding:4px 4px 10px}   /* 一覧の中の知らせ（「まだ届いていません」など）だけ、字が大きかった */
 .empty{text-wrap:balance;word-break:auto-phrase}#yomi .row .m{display:block;text-overflow:ellipsis;overflow:hidden}.sheet h4.sfh.cl small{color:var(--ink)}
 /* キーボードが出ているあいだ、作品の画面（あらすじ・プロット・年表）はタブの段をしまって、書く所を広く */
 body.kbw .top nav.tabs{display:none}
@@ -1089,6 +1091,9 @@ function dropSheet(bg){
   if (inl && inl.bg !== bg){ const same = inl.loc && inl.loc === loc && !pressEl.closest('.sheet.inl'); inlClose(); if (same){ bg.remove(); return; } }   // 同じ ▾ をもう一度：閉じる
   if (!anchor) return;
   bg.classList.add('inlbg'); sh.classList.add('inl');
+  /* v67.1：窓の中身はページの中へ移るので、bg から中をさがす・描き直すコードが空振りしていた（「置きかえる」に切り替わらない・🐞の一覧が増えない）。bg への操作を、移した先の窓へつなぐ */
+  bg.querySelector = q => sh.querySelector(q); bg.querySelectorAll = q => sh.querySelectorAll(q);
+  Object.defineProperties(bg, { firstElementChild:{ get:() => sh }, firstChild:{ get:() => sh }, innerHTML:{ get:() => sh.outerHTML, set:v => { const t = document.createElement('div'); t.innerHTML = v; sh.replaceChildren(...(t.firstElementChild || t).childNodes); } } });
   const it = { bg, sh, loc, wrap:inlPlace(anchor, sh) };
   const rm = bg.remove.bind(bg); bg.remove = () => { it.wrap.remove(); sh.remove(); rm(); if (inl === it) inl = null; inlLast = { loc:it.loc, at:Date.now() }; document.querySelectorAll('.inlopen').forEach(x => x.classList.remove('inlopen')); document.querySelectorAll('[data-inlh]').forEach(x => { x.style.minHeight = ''; delete x.dataset.inlh; }); };
   inl = it;
