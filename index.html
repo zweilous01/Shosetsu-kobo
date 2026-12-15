@@ -12,7 +12,7 @@
 :root{
   --bg:#f6f3ec; --paper:#fffdf8; --ink:#2b2a27; --sub:#6c685e; --line:#e3ddd0;
   --accent:#8a3b2e; --accent-soft:#f1e3dc; --warn:#94500f; --warn-soft:#fbeedd; --danger:#c0392b;
-  --head:#3b3a36; --head-ink:#f6f3ec; --snack:#f2b6a2;
+  --on:#fff; --head:#3b3a36; --head-ink:#f6f3ec; --snack:#f2b6a2;
   --card:var(--paper);   /* v67：決めていなかった（表の見た目で、左の列が透けて字が重なっていた） */
   --serif:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;
   --sans:system-ui,-apple-system,"Noto Sans JP","Hiragino Sans",sans-serif;
@@ -21,18 +21,18 @@
   :root:not([data-theme="light"]):not([data-theme="sepia"]){
     --bg:#1c1b19; --paper:#24231f; --ink:#e8e4da; --sub:#9b968a; --line:#36342f;
     --accent:#e08a74; --accent-soft:#3a2924; --warn:#e3a35e; --warn-soft:#3a2e20; --danger:#ff7b6b;
-    --head:#141311; --head-ink:#e8e4da; --snack:#8a3b2e;
+    --on:#1c1b19; --head:#141311; --head-ink:#e8e4da; --snack:#8a3b2e;
   }
 }
 :root[data-theme="sepia"]{   /* v44：セピア（Nola の表示モード・目が疲れにくい紙の色） */
     --bg:#ece0c6; --paper:#f5ead3; --ink:#3a2e20; --sub:#64543c; --line:#d8c6a2;
     --accent:#8a3b2e; --accent-soft:#ead3c2; --warn:#9a5418; --warn-soft:#f1dcbd; --danger:#b03020;
-    --head:#5a4630; --head-ink:#f5ead3; --snack:#f2b6a2;
+    --on:#fff; --head:#5a4630; --head-ink:#f5ead3; --snack:#f2b6a2;
 }
 :root[data-theme="dark"]{
     --bg:#1c1b19; --paper:#24231f; --ink:#e8e4da; --sub:#9b968a; --line:#36342f;
     --accent:#e08a74; --accent-soft:#3a2924; --warn:#e3a35e; --warn-soft:#3a2e20; --danger:#ff7b6b;
-    --head:#141311; --head-ink:#e8e4da; --snack:#8a3b2e;
+    --on:#1c1b19; --head:#141311; --head-ink:#e8e4da; --snack:#8a3b2e;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overscroll-behavior-x:none}
@@ -105,7 +105,7 @@ header .del.armed{background:var(--danger)}
 .add{display:block;width:100%;text-align:left;padding:12px 14px;color:var(--accent);font-size:14px;border-top:1px dashed var(--line)}
 .empty{text-align:center;color:var(--sub);padding:40px 16px;font-size:14px;line-height:1.8}
 .fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
-  background:var(--accent);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
+  background:var(--accent);color:var(--on);font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
 .wide-btn{display:block;width:100%;padding:14px;border-radius:12px;border:1px dashed var(--accent);color:var(--accent);font-size:15px;margin-top:4px}
 .grp{font-size:13px;color:var(--sub);padding:8px 14px;background:var(--bg);border-top:1px solid var(--line);letter-spacing:.05em}
 .card>.grp:first-child{border-top:0}
@@ -120,19 +120,19 @@ header .del.armed{background:var(--danger)}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 8px 2px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;border:1px solid var(--line);background:var(--paper);font-size:13px}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .chip.on .dot{box-shadow:0 0 0 2px #fff}
 .chip.clear{color:var(--accent);border-style:dashed}
 .avatar{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:600;font-size:16px}
 .avatar.sq{border-radius:8px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{padding:5px 10px;font-size:13px;color:var(--sub)}
-.seg button.on{background:var(--accent);color:#fff}
+.seg button.on{background:var(--accent);color:var(--on)}
 
 /* ネタ帳 */
 .quick{display:flex;gap:8px;align-items:flex-end;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:12px}
 .quick textarea{flex:1;border:0;outline:none;resize:none;background:transparent;font-size:15px;line-height:1.6;min-height:48px;padding:4px 6px}
-.quick button{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;white-space:nowrap}
+.quick button{background:var(--accent);color:var(--on);padding:10px 14px;border-radius:10px;font-size:14px;white-space:nowrap}
 .used .pv,.used .t{opacity:.72}   /* v38：「使った」ネタの取り消し線をやめた（使う人役2人とも「消した物に見える・読めない」）。薄くして、下に「✓ 使った」 */
 
 /* 書く画面 */
@@ -152,7 +152,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .foot .grow{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .fbtn{display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap;flex:none}
 .fbtn svg.i{width:15px;height:15px}
-.fbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.fbtn.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
 
 /* 下から出るメニュー */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:28;display:flex;align-items:flex-end;justify-content:center}
@@ -217,7 +217,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .fhd.cl{background:var(--bg);color:var(--sub)}
 .cdot.mv{color:var(--sub)}.hint>span{white-space:nowrap}.emptyhint{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:6px 12px;margin:6px 0}.row .t .pdot{width:12px;height:12px;margin-right:8px;vertical-align:1px}.cdot.mv .i{width:19px;height:19px}
 .fbox:empty::before{content:'（空）長押しした行をここへ動かすと入ります';display:block;padding:10px 14px;font-size:13px;color:var(--sub)}.fbox{min-height:8px}.fbox>.row:first-child{border-top:0}
-.ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:13px;margin-left:2px}.ichips .chip.on small{color:#fff}.ichips .chip .i{display:inline}
+.ichips{margin:2px 0 4px}.ichips .chip{gap:4px}.ichips .chip small{color:var(--sub);font-size:13px;margin-left:2px}.ichips .chip.on small{color:var(--on)}.ichips .chip .i{display:inline}
 .icard .t{font-weight:600}.icard .pv{-webkit-line-clamp:2;margin-top:3px;font-family:var(--serif);color:var(--ink);opacity:.8;min-height:3.1em;line-height:1.55}   /* カードの高さはそろえる（題1行＋書き出し2行） */
 /* v38：1行だけのネタ（2行目が無い）は、題を3行まで折り返して下の空きに入れる（高さは同じ。前は題が … で切れて下が空いていた） */
 .icard.solo .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.36;min-height:4.08em}
@@ -228,7 +228,7 @@ textarea.body{flex:1;width:100%;border:0;outline:none;resize:none;background:var
 .sheet.chipmode button:not(.keep) .chk{display:none}
 .sheet.chipmode button[hidden],.sheet.chipmode h4[hidden]{display:none!important}   /* v38.4：札の窓で「さがす」に打っても札が隠れなかった（札の display が hidden に勝っていた）。使う人役：見つからないのに一覧が全部出て、作るボタンが7回なぞった先 */
 .sheet.chipmode button:not(.keep) .chk ~ span:last-child{max-width:6.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sheet.chipmode button:not(.keep):has(.chk.on){background:var(--accent);border-color:var(--accent);color:#fff;font-weight:400}
+.sheet.chipmode button:not(.keep):has(.chk.on){background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:400}
 .sheet.chipmode button:not(.keep):has(.chk.on) .dot{box-shadow:0 0 0 2px #fff}
 .sheet.chipmode button:not(.keep):has(.chk.on) .cmark svg{stroke:#fff}
 .sheet.chipmode button.keep{width:calc(100% + 20px);margin:0 -10px}
@@ -255,6 +255,7 @@ main:has(.lbar){padding-bottom:170px}main:has(.lbar) .fab{bottom:calc(76px + env
 .selecting .row .cdot{display:none}
 .sheet button .chk ~ span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* v28：窓の長い名前は1行（行の高さがそろう） */
 .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--sub);flex:none;display:grid;place-items:center}.radio.on{border-color:var(--accent)}.radio.on::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.sheet.chipmode button:not(.keep):has(.chk.on) .cmark svg{stroke:var(--on)}
 :root[data-theme="dark"] .dot[style*="#"]{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 :root[data-theme="dark"] .cmark[style*="--c"] svg{filter:drop-shadow(0 0 .6px rgba(255,255,255,.8))}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sepia"]) .cmark[style*="--c"] svg{filter:drop-shadow(0 0 .6px rgba(255,255,255,.8))}}
@@ -310,14 +311,14 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .findbar .n{font-size:13px;color:var(--sub);min-width:44px;text-align:center;white-space:nowrap}
 .findbar button{flex:none;height:40px;min-width:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:14px}
 .findbar .fwork{align-self:flex-end;height:34px;border:0;background:none;color:var(--accent);font-size:13px;padding:0 4px}.findbar .fwork[hidden]{display:none}
-.findbar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.findbar button.pri{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .findbar button.pri.armed{background:var(--danger);border-color:var(--danger)}
 /* v49：部品「作品の中を置きかえる」 */
 .wfsheet{padding-top:0}.wfhead{position:sticky;top:0;z-index:2;background:var(--paper);padding-top:8px}
 .wfhead .findbar{background:none;border:0;padding:0 16px 8px}
 .seg{display:flex;margin:4px 16px 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .sheet .seg button{flex:1;justify-content:center;padding:10px 0;font-size:15px;color:var(--sub);border-radius:0;min-height:42px}
-.sheet .seg button.on{background:var(--accent);color:#fff;font-weight:700}
+.sheet .seg button.on{background:var(--accent);color:var(--on);font-weight:700}
 .wfall{display:flex;gap:0;border-bottom:1px solid var(--line)}.sheet .wfall button{flex:1;font-size:14px;padding:10px 16px;color:var(--sub)}
 .sheet .wfslot{padding:10px 16px;gap:10px}.wfslot .wl{flex:1;min-width:0;display:flex;flex-direction:column}.wfslot .wl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wfslot small{font-size:13px;color:var(--sub)}.wfslot .tw{width:16px;color:var(--sub);font-size:14px}
@@ -326,7 +327,7 @@ body.sheet-open .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}
 .wfsheet mark{background:var(--warn-soft);color:var(--ink);font-weight:700;padding:0 1px;border-radius:2px}
 .sheet .wfopen{font-size:13px;color:var(--accent);padding:6px 16px 10px 48px}
 .wfgo{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
-.sheet .wfgo button{justify-content:center;background:var(--accent);color:#fff;border-radius:12px;font-weight:700;font-size:15px;padding:12px}
+.sheet .wfgo button{justify-content:center;background:var(--accent);color:var(--on);border-radius:12px;font-weight:700;font-size:15px;padding:12px}
 .sheet .wfgo button.armed{background:var(--danger)}.wfnote{padding-top:6px}
 #shihl{position:fixed;z-index:4;pointer-events:none;overflow:hidden}#shihl mark{background:rgba(232,160,40,.32);color:transparent;border-radius:3px;box-shadow:0 0 0 1px rgba(232,160,40,.25)}
 .shidot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin:0 6px 2px 0;vertical-align:middle;flex:none}nav.tabs .shidot{margin:0 0 8px 2px;width:7px;height:7px}
@@ -497,7 +498,7 @@ textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .bugin{margin:0 16px 8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
 .bugscr{font-size:13px;color:var(--sub)}.bugscr b{color:var(--ink);font-weight:600}
 .bugin textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 10px;font-size:16px;line-height:1.5;resize:none;outline:none}
-.sheet .bugin button.pri{width:auto;align-self:flex-end;justify-content:center;background:var(--accent);color:#fff;border-radius:10px;padding:10px 20px;font-size:15px}
+.sheet .bugin button.pri{width:auto;align-self:flex-end;justify-content:center;background:var(--accent);color:var(--on);border-radius:10px;padding:10px 20px;font-size:15px}
 .bugrow{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 20px;border-top:1px solid var(--line)}
 .bugtx{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-all}.bugtx small{display:block;font-size:13px;color:var(--sub)}
 .sheet .bugrow .act{width:40px;padding:0;justify-content:center}.sheet .bugrow .del.armed{width:auto;padding:0 12px}
@@ -512,7 +513,7 @@ textarea.body{font-size:var(--fs,17px);caret-color:var(--accent)}
 .qf{flex:none;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 12px;border:1px solid var(--line);border-radius:22px;background:var(--paper);font-size:14px;color:var(--ink)}
 .qf .i{width:17px;height:17px}
 .qf:active{background:var(--line)}
-.qf.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.qf.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .qf b{background:#fff;color:var(--accent);border-radius:10px;min-width:20px;height:20px;font-size:13px;display:grid;place-items:center;padding:0 6px;margin-left:-2px}
 .qon{display:flex;align-items:center;gap:4px;margin:-2px 0 8px;min-height:36px}
 .qon-s{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
@@ -561,6 +562,7 @@ body.selecting:has(.fab) .toast,body.sheet-open:has(.fab) .toast{bottom:auto}
 .shifu>.main{min-height:44px}.shifu .pv{margin-top:0}
 /* 話の行：題の右に字数（前はタグの後ろに隠れて見えなかった） */
 .row .t.tn{display:flex;align-items:baseline;gap:8px}.tn .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.tn .cn{flex:none;font-family:var(--sans);font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}.tn .cn.ok{color:var(--accent);font-weight:700}.tn .shidot{align-self:center;margin-bottom:0;margin-right:-2px}
+.chk.on{color:var(--on)!important}
 /* 選ぶ □ の線を濃く（明るい画面で見えにくかった） */
 .chk:not(.on),.sheet .chk:not(.on){border-color:color-mix(in srgb,var(--sub) 62%,var(--paper))}
 /* 一覧の上の空きを詰める */
@@ -587,13 +589,14 @@ body.sheet-open .fab{display:none}
 .ask{width:100%;max-width:420px;background:var(--paper);color:var(--ink);border-radius:16px;padding:18px 16px 10px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:8px}
 .ask b{font-size:16px;line-height:1.5}.ask small{font-size:13px;line-height:1.6;color:var(--sub)}
 .ask input,.ask textarea{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1.5px solid var(--accent);border-radius:10px;background:var(--bg);color:var(--ink);outline:none;resize:none}
-.askb{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.askb button{min-height:44px;padding:0 18px;border-radius:22px;font-size:15px;color:var(--sub)}.askb #askOk{background:var(--accent);color:#fff;font-weight:700}
-:root[data-theme="dark"] .askb #askOk{color:#1c1b19}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sepia"]) .askb #askOk{color:#1c1b19}}
+.askb{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.askb button{min-height:44px;padding:0 18px;border-radius:22px;font-size:15px;color:var(--sub)}.askb #askOk{background:var(--accent);color:var(--on);font-weight:700}
 .fields label input{color:var(--ink)}   /* 書いてある字が、例の薄い字と同じ色だった */
 /* お知らせは画面の幅まで使う（半分の幅で4行に折れていた） */
 .toast{width:max-content;max-width:calc(100vw - 32px)}
 .sheet .sfind input:focus{outline:none;border-color:var(--accent)}
 /* 部品「使い方」 */
+.editor>.symbar,.editor>.foot,.editor>.fields,.editor>.sheet{flex:none}.editor:has(.sheet.inl)>.symbar{display:none}   /* 窓を開いたとき、記号の帯と下の帯が重なって切れていた */
+.status:empty{width:0}.row .m .tag,.row .m .ctag{padding-left:1px}   /* 暗い画面で、丸の左のふちが欠けていた */
 .hsec{margin:0 12px 6px;border-radius:10px;overflow:hidden}.hsec>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:15px;border-radius:10px}.hsec>summary::-webkit-details-marker{display:none}.hsec>summary::before{content:'▸';width:14px;font-size:12px}.hsec[open]>summary::before{content:'▾'}
 .hit{padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.75}.hit:last-child{border-bottom:0}.hit b{display:block;font-size:15px;color:var(--ink)}
 .sheet .note.last{padding-top:6px;border-top:1px solid var(--line);margin-top:4px}
@@ -1524,6 +1527,7 @@ const HELP = [
     ['色', '人物・世界観は、開いた画面の「色」。分類は「分類の編集」、フォルダは「フォルダ」の左の印'],
     ['ほかの作品へ写す', '人物・世界観の □ →「移動」→ いちばん下'],
     ['ネタ ⇄ 世界観', '開いた画面の ⋮ から引っ越せます'],
+    ['2人を1人にまとめる', '残す人物を開いて ⋮ →「ほかの人物とまとめる」。タグ・関係も付け替わります。世界観の項目も同じ'],
     ['画像・表', 'ネタと世界観の下の帯の「画像」。ChatGPT の表を貼ると、上の「▦ 表」で表の形に見えます'],
   ]],
   ['人物', [
@@ -1756,6 +1760,29 @@ function trashTag(w, id){   // 人物・世界観の項目：付いていた所�
     pos:relPosOf(w)[id] || null, groups:groupsOf(w).filter(g => g.members.includes(id)).map(g => g.id) };
   toTrash(w, c ? 'char' : 'world', c || x, { idx:c ? w.characters.indexOf(c) : w.worldItems.indexOf(x) }, refs); removeTag(w, id);
 }
+/* v67 部品「2人を1人にまとめる」（出来事テスト #21。世界観の項目どうしも同じ）：now＝残すほう・old＝まとめられるほう（ゴミ箱へ）。
+   話・ネタ・世界観のタグ、関係、囲み、年表の列を付け替え、空の欄だけ埋める。中身はメモの後ろへ足すので、何も消えない。↶ 1回で戻る */
+function mergeItem(w, keep, old, isC){
+  const K = keep.id, O = old.id, nm = isC ? cName(old) : xName(old), sw = L => L.includes(O) ? [...new Set(L.map(t => t === O ? K : t))] : L, map = [];
+  rec();
+  allEpisodes(w).forEach(({ e }) => { if (e.tags.includes(O)) map.push([e, 'tags', sw(e.tags)]); }); w.ideas.forEach(i => { if (i.tags.includes(O)) map.push([i, 'tags', sw(i.tags)]); });
+  w.worldItems.forEach(x => { if (x !== old && (x.tags || []).includes(O)) map.push([x, 'tags', sw(x.tags)]); }); groupsOf(w).forEach(g => { if (g.members.includes(O)) map.push([g, 'members', sw(g.members)]); });
+  const rels = relsOf(w).filter(r => r.a === O || r.b === O).map(r => ({ ...r, a:r.a === O ? K : r.a, b:r.b === O ? K : r.b })).filter(r => r.a !== r.b && !relsOf(w).some(q => q.label === r.label && ((q.a === r.a && q.b === r.b) || (q.a === r.b && q.b === r.a))));
+  trashTag(w, O); map.forEach(([o, k, v]) => { o[k] = v; }); w.rels = [...relsOf(w), ...rels];
+  if (w.tline){ const T = w.tline, co = (T.cols || []).find(c => c.char === O), ck0 = (T.cols || []).find(c => c.char === K);
+    if (co && !ck0) co.char = K; else if (co){ T.rows.forEach(r => { const a = (r.cells || {})[ck0.id], b = (r.cells || {})[co.id]; if (!blank(b)) r.cells[ck0.id] = [a, b].filter(t => !blank(t)).join('\n'); if (r.cells) delete r.cells[co.id]; }); T.cols = T.cols.filter(c => c !== co); } }
+  const more = []; const P = profOf(keep);
+  profOf(old).forEach(([k, v]) => { if (blank(v)) return; const p = P.find(q => q[0] === k); if (!p) P.push([k, v]); else if (blank(p[1])) p[1] = v; else if (p[1].trim() !== v.trim()) more.push(`${k}：${v}`); });
+  if (isC && !blank(old.role)){ if (blank(keep.role)) keep.role = old.role; else if (keep.role !== old.role) more.unshift(`役割：${old.role}`); }
+  if (!isC){ keep.cat = [...new Set([...catsOf(keep), ...catsOf(old)])].join('、'); keep.tags = [...new Set([...pplOf(keep), ...pplOf(old)])]; keep.imgs = [...new Set([...imgsOf(keep), ...imgsOf(old)])]; }
+  const add = [...more, old.body].filter(t => !blank(t)).join('\n'); if (!blank(add)) keep.body = [keep.body, `（まとめた「${nm}」より）\n${add}`].filter(t => !blank(t)).join('\n\n');
+  touch(w); save(); route(true); toast(`「${nm}」をまとめました`, true);
+}
+function mergeSheet(w, it, isC){
+  const nm = x => isC ? cName(x) : xName(x), fk = isC ? 'chars' : 'world';
+  sheet(`「${nm(it)}」にまとめる相手`, folderHeads(w, fk, isC ? '人物' : '世界観').flatMap(([h, xs]) => { const L = xs.filter(x => x !== it); return L.length ? [{ head:h }, ...L.map(x => ({ html:`${dotHtml(tagOf(w, x.id))}<span>${esc(nm(x))}</span>`, fn:async () => {
+    if (await askYes(`「${nm(x)}」を「${nm(it)}」にまとめますか？\n名前は「${nm(it)}」が残ります。タグ・関係・年表は付け替え、書いてある中身はメモの後ろに足します。\n「${nm(x)}」はゴミ箱へ（↶ で全部戻せます）`, 'まとめる')) mergeItem(w, it, x, isC); } }))] : []; }), null, { q:'' }, '閉じる');
+}
 function trashWork(w){ toTrash(null, 'work', w, { idx:data.works.indexOf(w) }); data.works = data.works.filter(x => x !== w); }
 function trashChap(w, c){ toTrash(w, 'chap', c, { idx:w.chapters.indexOf(c) }); w.chapters = w.chapters.filter(x => x !== c); }
 const trashName = t => t.kind === 'work' ? t.item.title : t.kind === 'chap' ? `${t.item.title}（${t.item.episodes.length}話）` : t.kind === 'ep' ? `${t.where.chapTitle ? t.where.chapTitle + '　' : ''}${t.item.title}`
@@ -1790,7 +1817,7 @@ function trashSheet(w){
 
 /* ===== v14：部品「書く画面のメニュー」（右上の ⋮） ===== */
 function editorMenu(delLabel, extra){   /* v67：見出し2つをやめ、説明は下に1行だけ */
-  menuNote(sheet('メニュー', [bugItem(), ...(extra || []), { label:'バックアップを書き出す', fn:exportBackup }], '文字の大きさ・明るさは作品一覧の ⚙️、消すのは一覧の左の □ から'));
+  menuNote(sheet('メニュー', [bugItem(), ...(extra || []).filter(Boolean), { label:'バックアップを書き出す', fn:exportBackup }], '文字の大きさ・明るさは作品一覧の ⚙️、消すのは一覧の左の □ から'));
 }
 /* 説明を、選ぶ物の下へ（メニューを開くたびに読む物ではないので） */
 function menuNote(s){ const n = s.querySelector('.note'), c = s.lastElementChild; if (n && c){ n.classList.add('last'); c.before(n); } return s; }
@@ -3223,7 +3250,7 @@ function histView(w, ep, t, b){
   v.innerHTML = `<div class="vhead"><b style="flex:1;padding-left:8px">${fmtT(t)} の版（${count(b).toLocaleString()}字）</b><button class="ibtn" id="hclose" aria-label="閉じる">${I.x}</button></div>
     <div style="padding:8px 20px;font-size:13px;color:var(--sub);border-bottom:1px solid var(--line)">${b === c0 ? 'いまの本文と同じです' : '色の所が、いまの本文とちがう所です'}</div>
     <div class="hbody" style="flex:1;overflow:auto;padding:16px 20px;white-space:pre-wrap;font-family:var(--serif);font-size:16px;line-height:1.9;color:var(--ink)">${shown || '（空）'}</div>
-    <div style="display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)"><button class="pill" id="hback" style="flex:1;justify-content:center">閉じる</button><button class="pill" id="hput" style="flex:1;justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)">この版に戻す</button></div>`;
+    <div style="display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)"><button class="pill" id="hback" style="flex:1;justify-content:center">閉じる</button><button class="pill" id="hput" style="flex:1;justify-content:center;background:var(--accent);color:var(--on);border-color:var(--accent)">この版に戻す</button></div>`;
   document.body.appendChild(v);
   const mk = v.querySelector('.hdiff'); if (mk) setTimeout(() => mk.scrollIntoView({ block:'center' }), 30);
   v.querySelector('#hclose').onclick = v.querySelector('#hback').onclick = () => v.remove();
@@ -4367,7 +4394,7 @@ function renderTagItem(wid, id, kind){
       <div class="prof" id="prof"></div>
     </div>`,
     bodyText:it.body, bodyPh:isChar ? 'メモ（自由に）：ほかの人物との関係、場面での動き、決めかねていることなど' : 'メモ（自由に）：設定の中身',
-    menuExtra:isChar ? [] : [{ label:'💡 ネタ帳へ移す（場面のかけら・テーマなど）', fn:() => moveToIdeas(w, it) }],
+    menuExtra:[...(isChar ? [] : [{ label:'💡 ネタ帳へ移す', fn:() => moveToIdeas(w, it) }]), w[isChar ? 'characters' : 'worldItems'].length > 1 ? { label:isChar ? '👥 ほかの人物とまとめる' : '◇ ほかの項目とまとめる', fn:() => mergeSheet(w, it, isChar) } : null],
     foot:`${ftBtn('seeEps', I.page, '登場話', eps.length)}${ftBtn('seeIdeas', I.idea, 'ネタ', nIdeas)}${isChar ? ftBtn('seeRel', I.rel, '関係', relsOf(w).filter(r => r.a === id || r.b === id).length) : ftBtn('imgBtn', I.img, '画像', imgsOf(it).length)}${isChar && w.tline && (w.tline.cols || []).some(c => c.char === id) ? ftBtn('seeTl', I.cmp, '年表', (w.tline.rows || []).filter(r => !blank((r.cells || {})[w.tline.cols.find(c => c.char === id).id])).length) : ''}${isChar ? ftBtn('seeWorld', I.world, '世界観', w.worldItems.filter(x => pplOf(x).includes(id)).length) : ''}`, sym:true, delLabel:isChar ? 'この人物を削除' : 'この項目を削除' });
   bindSymbar(body);
   { const st = document.getElementById('istrip'), add = fs => imgAdd(w, it, fs, () => imgStrip(w, it, st));   // v64 部品「画像」「表の見た目」（画像の札は下の帯：上の札の並びを動かさない）
@@ -4846,7 +4873,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* 部品「確認部屋」：新しい版を出すたびに、確かめ方を書いた作品を1つ足す（今ある作品には触れない。消すのはジヘッドさん） */
-const ROOM_VER = 'v66';
+const ROOM_VER = 'v67';
 async function addCheckRoom(){
   if (loadFailed) return;
   try { if (localStorage.getItem('kobo-room') === ROOM_VER) return; } catch { return; }
@@ -4903,22 +4930,20 @@ async function addCheckRoom(){
   ep.body = `確認部屋 ${ROOM_VER}　試す手順です（①〜⑤・5分）。
 （話は「いちばん最後」から開きます。この手順の頭へは、右下の字数 ▾ →「↑ この話のいちばん最初へ」）
 
-① 人物も参照窓で
-　この画面の下の「資料」→「この話に出る」のカイル。下から出る窓ではなく、本文の上の参照窓に出ます。
-　世界観・あらすじも同じです。窓の ▾ からプロットに替えられます。
+① 下の帯
+　この画面の下の帯に、印と名前（タグ・ネタ・さがす・資料・縦書き・字数）が付きました。人物・世界観・ネタの画面も同じ形です。
 
-② 2回たたいて直しに行く
-　窓の中の文を2回たたく → カイルの編集画面へ。← で書く画面に戻ります（窓も開いたまま）。
-　プロットのときは、たたいた段（序・破・急）を開いた所へとびます。上の「← … へ戻って書く」で戻ります。
+② 前の話を見ながら書く
+　第2話を開く → 下の「資料」→「📖 前の話」。第1話の終わりの所が、本文の上の窓に出ます。‹ › でほかの話へ。✕ で閉じます。
 
-③ 前からあるプロットもページに
-　あらすじタブ →「プロット」→ 上の ▾ で「第1章プロット」。前はカードだけでしたが、段ごとのページが付きました（カードは下に残っています）。
+③ 人物のメモを書く（キーボードを出して）
+　人物タブ → アルス → 下の大きな欄を押す。キーボードが出ているあいだは、上のプロフィールの欄がしまわれて、書く所が広くなります。キーボードを閉じると戻ります。
 
-④ 型を選んで新しいプロット
-　上の ▾ →「＋ 新しいプロット」→ 型を選ぶ（起承転結・序破急・三幕構成・1枚・自由）→ 名前。
-　「1枚（段なし）」は、1枚のページに全部書く形です。
+④ 名前を書く窓
+　本文タブ → 章の見出しの ✎。前のスマホの窓（アドレスが出る窓）の代わりに、アプリの窓が上に出ます。「やめる」で何も変わりません。
 
-⑤ 前の版の手順（参照窓を動かす・上に固定・小さく）はそのままです
+⑤ 行の押しやすさと字数
+　本文・人物・世界観・ネタ帳の一覧で、行のすき間（字の上や下）を押しても開きます。本文の行の右に字数がいつも出ます。
 
 この作品は確かめ用です。作品一覧で □ を押して → 下の「削除」で消してかまいません（ゴミ箱に入ります）。
 
