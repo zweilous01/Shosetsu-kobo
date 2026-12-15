@@ -595,13 +595,14 @@ body.sheet-open .fab{display:none}
 .toast{width:max-content;max-width:calc(100vw - 32px)}
 .sheet .sfind input:focus{outline:none;border-color:var(--accent)}
 /* 部品「使い方」 */
+[hidden]{display:none!important}   /* しまったはずの物が出ていた所がいくつもあった（display の指定が hidden に勝つ）ので、全部で */
 .pill .fu{margin-top:4px}.row .t>.pdot{margin-left:1px}   /* フォルダの札の字が上にずれていた・丸の左が欠けていた */
 main .note{font-size:13px;color:var(--sub);line-height:1.6;padding:4px 4px 10px}   /* 一覧の中の知らせ（「まだ届いていません」など）だけ、字が大きかった */
 .empty{text-wrap:balance;word-break:auto-phrase}#yomi .row .m{display:block;text-overflow:ellipsis;overflow:hidden}.sheet h4.sfh.cl small{color:var(--ink)}
 /* キーボードが出ているあいだ、作品の画面（あらすじ・プロット・年表）はタブの段をしまって、書く所を広く */
 body.kbw .top nav.tabs{display:none}
 .editor>.symbar,.editor>.foot,.editor>.fields,.editor>.sheet{flex:none}.editor:has(.sheet.inl)>.symbar{display:none}   /* 窓を開いたとき、記号の帯と下の帯が重なって切れていた */
-.status:empty{width:0}.row .m .tag,.row .m .ctag{padding-left:1px}   /* 暗い画面で、丸の左のふちが欠けていた */
+.status:empty{width:0}.row .m .tag,.row .m .ctag{padding-left:1px}.row .m{column-gap:8px}   /* 暗い画面で、丸の左のふちが欠けていた */
 .hsec{margin:0 12px 6px;border-radius:10px;overflow:hidden}.hsec>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:15px;border-radius:10px}.hsec>summary::-webkit-details-marker{display:none}.hsec>summary::before{content:'▸';width:14px;font-size:12px}.hsec[open]>summary::before{content:'▾'}
 .hit{padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.75}.hit:last-child{border-bottom:0}.hit b{display:block;font-size:15px;color:var(--ink)}
 .sheet .note.last{padding-top:6px;border-top:1px solid var(--line);margin-top:4px}
@@ -609,6 +610,7 @@ body.kbw .top nav.tabs{display:none}
 .editor.kb .fields{display:none}
 .mrow{flex:1;min-width:0}.mval{flex:none;color:var(--sub);font-size:14px}
 @media (min-width:600px){.foot .ft{flex:0 0 96px!important}}
+@media (min-width:820px){.editor textarea.body{padding-left:calc(50% - 21em);padding-right:calc(50% - 21em)}}   /* 広い画面：1行を40字くらいに */
 </style>
 </head>
 <body>
@@ -1015,7 +1017,7 @@ function sheet(title, items, note, find, closeLabel, onClose){
     paint(); b._paint = paint;
     if (it.keep) b.classList.add('keep');
     /* v26：stay の項目は押しても窓を閉じず、その場で ☑ を切り替える（窓の高さ・並びが変わらない） */
-    b.onclick = () => { if (it.stay){ it.fn(); s.querySelectorAll('button,h4').forEach(x => x._paint && x._paint()); s._live && s._live(); } else { bg.remove(); it.fn(); } };
+    b.onclick = () => { if (it.stay){ it.fn(); ['button', 'h4'].forEach(q => s.querySelectorAll(q).forEach(x => x._paint && x._paint()));   /* 見出しの数は、札を描き直したあとに（「全部はずす」のあとも ✓6 が残っていた） */ s._live && s._live(); } else { bg.remove(); it.fn(); } };
     s.appendChild(b);
   });
   /* v28：押してもその場で切り替わる窓（stay）は、下に「完了」をいつも見せる（なぞらなくても見える・「やめる」だと付けた物が取り消されそうで怖い、と使う人役3人） */
@@ -1124,7 +1126,7 @@ function ask(msg, val = '', opt = {}){
   return new Promise(res => {
     const [h, ...rest] = String(msg).split('\n'), v0 = String(val == null ? '' : val), bg = document.createElement('div'); bg.className = 'askbg';
     const ex = /^(.*?)（例：(.*)）$/.exec(h), ttl = ex ? ex[1] : h, ph = ex ? '例：' + ex[2] : '';
-    bg.innerHTML = `<form class="ask" role="dialog" aria-modal="true"><b>${esc(ttl)}</b>${rest.filter(Boolean).map(x => `<small>${esc(x)}</small>`).join('')}${'yes' in opt ? '' : opt.long ? `<textarea id="askIn" rows="3" placeholder="${esc(ph)}"></textarea>` : `<input id="askIn" placeholder="${esc(ph)}" autocomplete="off" enterkeyhint="done">`}<div class="askb"><button type="button" id="askNo">${esc(opt.no || 'やめる')}</button>${opt.yes === '' ? '' : `<button type="submit" id="askOk">${esc(opt.yes || '決定')}</button>`}</div></form>`;
+    bg.innerHTML = `<form class="ask" role="dialog" aria-modal="true"><b>${esc(ttl)}</b>${rest.filter(Boolean).map(x => `<small>${esc(x)}</small>`).join('')}${'yes' in opt ? '' : opt.long ? `<textarea id="askIn" rows="3" placeholder="${esc(ph)}"></textarea>` : `<input id="askIn" placeholder="${esc(ph)}" autocomplete="off" enterkeyhint="done">`}<div class="askb"><button type="button" id="askNo">${esc(opt.no || 'やめる')}</button>${opt.yes === '' ? '' : `<button type="submit" id="askOk">${esc(opt.yes || opt.yes2 || '決定')}</button>`}</div></form>`;
     const f = bg.firstElementChild, i = bg.querySelector('#askIn'), back = document.activeElement, pe = pressEl, il = inlLast;
     const end = v => { if (!bg.isConnected) return; bg.remove(); askEnd = null; if (pe && il && pe.closest('.sheet.inl')){ pressEl = pe; pressAt = Date.now(); inlLast = { loc:il.loc, at:Date.now() }; } if (back && back.isConnected && back.matches && back.matches('textarea.body')) back.focus(); res(v); };
     askEnd = end;
@@ -1475,13 +1477,13 @@ let prefs = { fs:17, sym:true, symMin:false, theme:'auto', indent:false, off:{} 
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch {}
 /* v18：部品「使う機能」：使わない機能を隠す（データは消さない。この端末だけ） */
 const FEATS = [
-  ['neta', 'ネタ帳', '作品のタブ・本文の💡・読みものの💡'],
-  ['ref', '資料', '本文の下の「資料」'],
-  ['find', 'さがす・置換', '本文の下の虫めがね'],
-  ['tate', '縦書きで見る', '本文の下の「縦」'],
-  ['goal', '1話の目標字数', '目標と残りの字数の表示'],
-  ['sym', '記号の帯', '書く画面の下の「」……など'],
-  ['yomi', '今日の読みもの', '作品一覧の下の記事'],
+  ['neta', 'ネタ帳', '作品のタブと、書く画面の下の「ネタ」'],
+  ['ref', '資料', '書く画面の下'],
+  ['find', 'さがす・置換', '書く画面の下'],
+  ['tate', '縦書き', '書く画面の下'],
+  ['goal', '1話の目標', '字数のとなり'],
+  ['sym', '記号の帯', '書く画面の「」……など'],
+  ['yomi', '今日の読みもの', '作品一覧'],
 ];
 function fon(k){
   if (k === 'sym') return !!prefs.sym;
@@ -1489,13 +1491,13 @@ function fon(k){
   return !(prefs.off && prefs.off[k]);
 }
 function featSheet(){
-  sheet('使う機能（この端末だけ）', FEATS.map(([k, l, d]) => ({ label:`${fon(k) ? '☑' : '☐'} ${l}（${d}）`, fn:() => {
+  sheet('使う機能（この端末だけ）', FEATS.map(([k, l, d]) => ({ html:`<span class="chk ${fon(k) ? 'on' : ''}">✓</span><span class="tname"><span>${l}</span><small>${d}</small></span>`, fn:() => {
     const v = !fon(k);
     if (k === 'sym'){ prefs.sym = v; prefs.symMin = false; }
     else if (k === 'yomi') prefs.yomi = v;
     else { prefs.off = prefs.off || {}; if (v) delete prefs.off[k]; else prefs.off[k] = true; }
     savePrefs(); route(true); featSheet(); toast(`${l}を${v ? '使います' : '隠しました'}`);
-  } })), '押すたびに出す・隠すが切り替わります。隠しても、書いた中身は消えません。');
+  } })), '隠しても、書いた中身は消えません。');
 }
 function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} applyPrefs(); }
 function applyPrefs(){
@@ -1523,6 +1525,7 @@ const HELP = [
     ['ルビ（ふりがな）', '文字を選んで「ルビ」→ ｜漢字《》 の《》の中に読みを打ちます（なろう・カクヨムの書き方）。選ばずに押したときは、漢字を打ってからもう一度「ルビ」'],
     ['傍点', '文字を選んで「傍点」→ 《《文字》》（カクヨムの書き方）'],
     ['前の版に戻す', '⋮ →「🕘 前の版を見る・戻す」。開いたとき・離れたとき・10分ごとに自動で控えます'],
+    ['ネタを書き留める', '「ネタ」→「＋ 思いついたネタを書き留める」。本文を離れずに書けて、この話に結びつきます。前のネタを押すと、本文の上の窓に出ます'],
     ['見直し', '⋮ →「✓ 見直し」。字下げ・かっこ・！？などの気になる所を一覧で（自動では直しません）'],
     ['投稿サイトに貼る', '⋮ →「📋 本文をコピー」'],
     ['話を分ける・つなげる・没にする', '分けたい所にカーソルを置く（没は文を長押しで選ぶ）→ ⋮ →「✂」。没にした文はネタ帳に入ります'],
@@ -2032,6 +2035,8 @@ function rwSrc(w, key){
   if (!key) return null;
   const txt = t => (t || '').trim() ? `<div class="rwt">${esc(t.replace(/\s+$/, ''))}</div>` : '<div class="rwt empty">（まだ書いていません）</div>';
   if (key === 'syn') return { key, kind:'syn', icon:'📝', title:'あらすじ', secs:[{ id:'syn', name:'あらすじ', html:txt(w.synopsis), n:'' }] };
+  if (key.startsWith('i:')){ const it = w.ideas.find(x => x.id === key.slice(2)); if (!it) return null; const { h, rest } = ideaHead(it.text), sum = h.slice(0, 20) || 'ネタ';   /* v67.2：ネタ */
+    return { key, kind:'i', it, icon:'💡', title:sum, secs:[{ id:it.id, name:sum, html:txt(it.text), n:'' }] }; }
   const m = /^([cx]):(.+)$/.exec(key);
   if (m){ const isC = m[1] === 'c', it = (isC ? w.characters : w.worldItems).find(x => x.id === m[2]); if (!it) return null;
     const sub = isC ? it.role : it.cat, pf = profOf(it).filter(q => !blank(q[1]));
@@ -2105,7 +2110,7 @@ function rwMount(w, fresh){
     { keep:true, label:'あ＋ 文字を大きく', fn:() => { S.fs = Math.min(22, (S.fs || 15) + 1); rwSave(); body.style.fontSize = S.fs + 'px'; } },
     { keep:true, label:'あ－ 文字を小さく', fn:() => { S.fs = Math.max(12, (S.fs || 15) - 1); rwSave(); body.style.fontSize = S.fs + 'px'; } },
     { label:S.dock ? '浮かせる（つかんで好きな所へ）' : '上に固定（本文と上下に分ける）', fn:() => { S.dock = !S.dock; rwSave(); rwMount(w); } },
-    { label:`✎ この${src.kind === 'plot' ? 'プロット' : src.kind === 'syn' ? 'あらすじ' : src.kind === 'c' ? '人物' : src.kind === 'e' ? '話' : '項目'}を開いて直す`, fn:() => rwEdit(w, src) },
+    { label:`✎ この${src.kind === 'plot' ? 'プロット' : src.kind === 'syn' ? 'あらすじ' : src.kind === 'c' ? '人物' : src.kind === 'e' ? '話' : src.kind === 'i' ? 'ネタ' : '項目'}を開いて直す`, fn:() => rwEdit(w, src) },
     { label:'位置と大きさを元に戻す', fn:() => { delete S.x; delete S.y; delete S.w; delete S.h; delete S.dr; rwSave(); rwMount(w); } },
   ], '上の帯をつかむと動かせます。下の角で大きさ。中の文を2回たたくと、その所を開いて直せます。', null, '閉じる');
   /* 2回たたく → その段（項目）を開いて直す（ジヘッドさん 2026-12-12「操作によってはその編集ページに飛べるのはありがたい」） */
@@ -2141,11 +2146,12 @@ function richText(t){ // ｜漢字《かな》→ふりがな、《《文字》�
     .replace(/[｜|]([^｜|《》\n]+?)《([^《》\n]+)》/g, '<ruby>$1<rt>$2</rt></ruby>')
     .replace(/([一-龠々〆ヵヶ]+)《([^《》\n]+)》/g, '<ruby>$1<rt>$2</rt></ruby>');
 }
-function vertView(title, text){
+function vertView(title, text, pos){   /* pos：いまのカーソル。その段落から見せる（前はいつも頭から） */
+  const k = pos > 0 ? text.lastIndexOf('\n', pos - 1) + 1 : 0, html = k ? richText(text.slice(0, k)) + '<span id="vcur"></span>' + richText(text.slice(k)) : richText(text);
   const v = document.createElement('div'); v.className = 'vview';
   v.innerHTML = `<div class="vhead"><b>${esc(title)}（縦書き・見るだけ）</b><button class="ibtn" id="vfs" aria-label="文字の大きさ" style="font-size:15px">あ</button><button class="ibtn" id="vclose" aria-label="閉じる">${I.x}</button></div>
-    <div class="vbody"><h2>${esc(title)}</h2>${richText(text)}</div>`;
-  document.body.appendChild(v);
+    <div class="vbody"><h2>${esc(title)}</h2>${html}</div>`;
+  document.body.appendChild(v); { const c = v.querySelector('#vcur'), vb = v.querySelector('.vbody'); if (c) vb.scrollLeft += c.getBoundingClientRect().right - vb.getBoundingClientRect().right + 40; }
   v.querySelector('#vclose').onclick = () => v.remove();
   v.querySelector('#vfs').onclick = () => fontSheet();
   history.pushState({ vview:1 }, '', location.hash);
@@ -2181,6 +2187,7 @@ function textSlots(w){
   return S;
 }
 function hitsIn(t, k){ const out = []; if (!k) return out; let i = t.indexOf(k); while (i >= 0){ out.push(i); i = t.indexOf(k, i + k.length); } return out; }
+let wfLast = {};
 function workFind(w, opt = {}){
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet wfsheet" style="min-height:70dvh"><div class="wfhead">
@@ -2213,7 +2220,7 @@ function workFind(w, opt = {}){
     out.forEach(o => {
       if (o.g !== g0){ g0 = o.g; const h = document.createElement('h4'); h.textContent = o.g; res.appendChild(h); }
       const b = document.createElement('button'); b.style.cssText = 'flex-direction:column;align-items:flex-start;gap:2px';
-      b.innerHTML = `<span>${esc(o.l)}</span>${o.s ? `<span style="font-size:13px;color:var(--sub)">${esc(o.s)}</span>` : ''}`;
+      b.innerHTML = `<span>${esc(o.l)}</span>${o.s ? `<span style="font-size:13px;color:var(--sub)">${esc(o.s).replace('【', '<mark>').replace('】', '</mark>')}</span>` : ''}`;
       b.onclick = () => { bg.remove(); pendingFind = o.find; if (o.syn){ try { const m = JSON.parse(localStorage.getItem(SYN_KEY) || '{}'); m[w.id] = o.syn; localStorage.setItem(SYN_KEY, JSON.stringify(m)); } catch {} if (location.hash === o.go) route(); } go(o.go); };
       res.appendChild(b);
     });
@@ -2261,12 +2268,12 @@ function workFind(w, opt = {}){
     toast(`${done}か所を置きかえました`, true);
   };
   const draw = () => {
-    const k = q.value; res.innerHTML = '';
+    const k = q.value; wfLast = { w:w.id, q:k }; res.innerHTML = '';
     if (!k){ goBar.hidden = true; res.innerHTML = `<div class="note">${mode === 'rep' ? '作品の全部（本文・題・あらすじ・人物・世界観・ネタ帳・相関図・企画・プロット・年表）から置きかえます。<br>置きかえる前に、アプリの中に控えを1つ自動で取ります（⋮ → 控えに戻す）。↶ でも全部戻せます。' : '本文・あらすじ・人物・世界観・ネタ帳をまとめてさがします。上の「置きかえる」で、名前などを作品全体で置きかえられます。'}</div>`; return; }
     if (mode === 'rep') drawRep(k); else { goBar.hidden = true; drawFind(k); }
   };
   q.addEventListener('input', () => { off.clear(); open.clear(); disarm(); draw(); }); r.addEventListener('input', () => { disarm(); draw(); });
-  if (opt.q) q.value = opt.q;
+  if (opt.q) q.value = opt.q; else if (wfLast.w === w.id && wfLast.q){ q.value = wfLast.q; setTimeout(() => q.select(), 0); }   /* v67.2：見つけた所を開いて戻ってきたとき、打ち直さない */
   setMode(mode); q.focus();
 }
 
@@ -3311,7 +3318,7 @@ function proofSheet(body){
   const lineOf = i => t.slice(0, i).split('\n').length;
   const snip2 = i => { const a = t.lastIndexOf('\n', i - 1) + 1, e = t.indexOf('\n', i); return t.slice(a, e < 0 ? t.length : e).slice(Math.max(0, i - a - 6), i - a + 14); };
   sheet(`見直し（${xs.length}か所）`, xs.slice(0, 200).map(x => ({ html:`<span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left"><span>${lineOf(x.i)}行目　${esc(x.why)}</span><small style="color:var(--sub)">${esc(snip2(x.i))}</small></span>`,
-    fn:() => { body.focus(); try { body.setSelectionRange(x.i, x.i + x.len); } catch {} const lh = parseFloat(getComputedStyle(body).lineHeight) || 30; body.scrollTop = Math.max(0, (lineOf(x.i) - 4) * lh); } })),
+    fn:() => { body.focus(); try { body.setSelectionRange(x.i, x.i + x.len); } catch {} body.scrollTop = Math.max(0, caretTop(body, x.i) - body.clientHeight / 3); } })),
     xs.length ? '押すとその場所が選ばれます。直すかどうかは自分で決めてください（自動では直しません）。字下げ・かっこ・…と―の数・！？・半角の空白を見ます。' : '気になる所はありませんでした（字下げ・かっこ・…と―の数・！？・半角の空白を見ました）。', null, '閉じる');
 }
 
@@ -3392,17 +3399,17 @@ function renderEpisode(wid, eid, caret){
     };
     (document.getElementById('findBtn') || {}).onclick = () => findBar(body, () => { ep.body = body.value; ep.updatedAt = now(); touch(w); upd(); saveSoon(); lastLen = body.value.length; });
     (document.getElementById('refBtn') || {}).onclick = () => { curRefTags = ep.tags; curRefEp = ep; refSheet(w, ep.tags, ep); };
-    (document.getElementById('tateBtn') || {}).onclick = () => { flushSave(); vertView(ep.title, body.value); };
+    (document.getElementById('tateBtn') || {}).onclick = () => { flushSave(); vertView(ep.title, body.value, body.selectionStart); };
     document.getElementById('tagBtn').onclick = () => tagSheet(w, ep, () => { touch(w); save(); foot.innerHTML = footHtml(); bindFoot(); upd(); });
     (document.getElementById('ideaBtn') || {}).onclick = () => {
       const list = ideas();
       sheet(`この話に結びついたネタ（${list.length}）`, [
-        ...list.map(i => ({ label:(i.used ? '✓ ' : '') + i.text.trim().slice(0, 40), fn:() => go(`#/i/${wid}/${i.id}`) })),
-        { label:'＋ この話用のネタを新しく作る', fn:() => {
-          rec(); const it = { id:uid(), text:'', tags:[...ep.tags], used:false, epIds:[ep.id], createdAt:now() };
-          w.ideas.unshift(it); touch(w); save(); go(`#/i/${wid}/${it.id}`);
+        { label:'＋ 思いついたネタを書き留める', fn:async () => {   /* v67.2：その場で書いて、すぐ本文に戻る */
+          const t = (await ask('ネタを書き留める（例：詩織の手紙が途中で途切れている）\nこの話に結びつけて、ネタ帳に入ります', '', { long:true, yes2:'書き留める' }) || '').trim(); if (!t) return;
+          rec(); w.ideas.unshift({ id:uid(), text:t, tags:[...ep.tags], used:false, epIds:[ep.id], createdAt:now() }); touch(w); save(); ftNum('ideaBtn', ideas().length); toast('ネタ帳に入れました', true);
         } },
-      ], list.length ? null : 'ネタ帳のネタを開いて「📄」からこの話にチェックを付けると、ここに並びます。');
+        ...list.map(i => ({ html:`<span class="tname"><span>${i.used ? '✓ ' : ''}${esc(ideaHead(i.text).h || '（空のメモ）')}</span></span>`, fn:() => rwOpen(w, 'i:' + i.id) })),   /* v67.2：本文の上の参照窓に出す（前は本文を離れてネタの画面へ行っていた） */
+      ], list.length ? null : '書き留めたネタと、ネタ帳でこの話を選んだネタが、ここに並びます。');
     };
   };
   bindFoot(); upd();
@@ -4493,7 +4500,7 @@ function renderIdea(wid, iid, caret){
   const it = w.ideas.find(i => i.id === iid); if (!it){ go(`#/w/${wid}/ideas`); return; }
   const footHtml = () => `${ftBtn('tagBtn', I.tag, 'タグ', it.tags.length)}${ftBtn('epBtn', I.page, esc((findEp(w, it.epIds[0]) || { e:{ title:'話' } }).e.title), it.epIds.length)}${ftBtn('imgBtn', I.img, '画像', imgsOf(it).length)}${ftBtn('usedBtn', I.check, it.used ? '使った' : '使った？', 0, it.used ? 'on' : '')}`;
   const tagLine = () => { const el = document.getElementById('ftags'); if (el) el.innerHTML = tagsHtml(w, it.tags); };   /* v67：付いているタグの名前は、上のフォルダの右に */
-  const { body, del } = editorShell({ back:`#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'1行目が題になります。会話の下書き・場面のかけら・テーマなど、長くてもOK',
+  const { body, del } = editorShell({ back:(editFrom && editFrom.id === iid && editFrom.back) || `#/w/${wid}/ideas`, title:null, bodyText:it.text, bodyPh:'1行目が題になります。会話の下書き・場面のかけら・テーマなど、長くてもOK',
     fields:`<div class="fields"><div class="frow"><button class="pill" id="fldBtn">${I.folder}<span id="fldName">${fName(w, 'ideas', fOf(w, 'ideas', it), true)}</span> ▾</button><button class="pill" id="tblBtn" hidden>${I.tbl}表<b></b></button><span class="ftags" id="ftags"></span></div><div class="istrip" id="istrip" hidden></div></div>`,
     menuExtra:[{ label:'◇ 世界観へ移す（設定だったとき）', fn:() => moveToWorld(w, it) }],
     foot:footHtml(), sym:true, delLabel:'このネタを削除' });
@@ -4958,8 +4965,9 @@ async function addCheckRoom(){
 ① 下の帯
 　この画面の下の帯に、印と名前（タグ・ネタ・さがす・資料・縦書き・字数）が付きました。人物・世界観・ネタの画面も同じ形です（中身は画面ごとに違います）。
 
-② 前の話を見ながら書く
-　第2話を開く → 下の「資料」→「📖 前の話」。第1話の終わりの所が、本文の上の窓に出ます。‹ › でほかの話へ。✕ で閉じます。
+② 本文を離れずに、ネタを書き留める・前の話を見る
+　下の「ネタ」→「＋ 思いついたネタを書き留める」。書いたら、そのまま本文に戻ります。
+　次に、第2話を開く → 下の「資料」→「📖 前の話」。第1話の終わりの所が、本文の上の窓に出ます。‹ › でほかの話へ。✕ で閉じます。
 
 ③ 人物のメモを書く（キーボードを出して）
 　人物タブ → アルス → 下の大きな欄を押す。キーボードが出ているあいだは、上のプロフィールの欄がしまわれて、書く所が広くなります。キーボードを閉じると戻ります。
